@@ -1,0 +1,19 @@
+# Never upload secrets or private docs to Vercel
+.env
+.env.*
+!.env.example
+env
+keys/
+secrets/
+*.key
+*.pem
+PRD.md
+PLAN.md
+docs/
+.agents/
+.claude/
+skills-lock.json
+proofs/
+coverage/
+contracts/artifacts/
+contracts/cache/
