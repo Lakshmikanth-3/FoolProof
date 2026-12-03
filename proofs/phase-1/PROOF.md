@@ -1,6 +1,6 @@
 # Phase 1: Hedera money layer, proof
 
-- **Phase commit:** recorded in the commit that follows the phase commit
+- **Phase commit:** `2c4dab9b145699602ddaa845c20bdd3c0a2b2068`
 - **Tests:** lint 0 problems · Vitest **30/30** · Hardhat **2/2** · forbidden-word grep: no matches. See [test-output.txt](test-output.txt).
 - **E2E on the real Hedera testnet:** `npm run e2e:phase1` → **pass**. See [e2e-run.txt](e2e-run.txt) and [e2e-result.json](e2e-result.json).
 
