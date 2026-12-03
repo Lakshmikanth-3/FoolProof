@@ -46,6 +46,17 @@ HCS records for this game, read back from the Mirror Node:
 
 **The ledger excludes own wallets.** `GET /ledger/0.0.11696553` labels the player-test payment `revenue-own` and leaves it out of `revenueOutside`; see [e2e-result.json](e2e-result.json), `ledger`. This payment came from our own test account, so it **does not count as outside revenue**.
 
+## Live deployment (Vercel, free Hobby plan)
+- **API:** https://foolproof-api.vercel.app. Try [/health](https://foolproof-api.vercel.app/health) and [/price/0.0.11696553](https://foolproof-api.vercel.app/price/0.0.11696553); `POST /attempt/0.0.11696553` returns 402.
+- **Database:** Neon Postgres (free plan `free_v3`), added through the Vercel Marketplace and connected to the project.
+- **Live e2e run against the public URL** (`E2E_BASE_URL=https://foolproof-api.vercel.app npm run e2e:phase1`): **pass**. All 7 health checks passed. See [e2e-live-run.txt](e2e-live-run.txt) and [e2e-live-result.json](e2e-live-result.json).
+  | What | Transaction |
+  |---|---|
+  | Paid attempt through the public URL (player-test → agent1, 0.104 HBAR at the adaptive price) | [HashScan](https://hashscan.io/testnet/transaction/0.0.7162784-1796325083-023888242) |
+  | Fee split agent1 → house | [HashScan](https://hashscan.io/testnet/transaction/0.0.11696553-1796325085-935247872) |
+  | Paid inference through the public URL (agent1 → relay; Gemini upstream id `974Ra_K-MbqsuMYPmd25oAU`) | [HashScan](https://hashscan.io/testnet/transaction/0.0.7162784-1796325101-645860652) |
+- **Facilitator outage seen once:** on one cold start, Blocky402's `/supported` did not answer within 90 s, and requests that waited on that sync got 502. The x402 SDK clears a failed sync and retries on the next request, and the following run passed. Blocky402 normally answers in about 0.7 s.
+
 ## How a judge reproduces this
 ```bash
 npm ci
@@ -56,10 +67,11 @@ npm run e2e:phase1       # real 402 → x402 pay → 200, split, HCS records, pa
 Or check without running anything: open the HashScan and Mirror Node links above.
 
 ## Known limits
-- **Outside revenue is not proven yet.** The paying wallet in this run is our own player-test. Proof needs other teams paying through the public URL, which comes after deployment.
+- **Outside revenue is not proven yet.** The paying wallet in these runs is our own player-test. The public URL is now live, so other teams can pay; that proof comes once they do.
 - **The pool is held in the house account for now.** The 50% pool share moves into the Base Sepolia vault in Phase 3 (a `pool-vault` record joins this gameId with the Base tx and the fixed rate).
 - **The attempt endpoint only sells the attempt so far.** The guard agent's reply arrives in Phase 2.
-- **Groq is not configured** (`GROQ_API_KEY` empty), so `/health` reports it as failing. Gemini works.
-- **No database yet** (`DATABASE_URL` empty), so `/health` reports it as failing.
+- **The Groq model is `openai/gpt-oss-120b`** (`llama-3.3-70b-versatile` is not in this account's live model list).
+- **Cold starts depend on the Blocky402 facilitator responding** (see Live deployment).
+- **The database is connected but has no tables yet.** Phase 1 does not query it.
 - **Upstream cost is $0** (Gemini free tier). The relay price of 0.005 HBAR is its stated margin (docs/INFERENCE.md §4).
 - **Hedera Agent Kit is not used.** Payments go through the official x402 SDK (`@x402/hedera`), and accounts and HCS through `@hiero-ledger/sdk` 2.90.1 (the SDK `@x402/hedera` depends on; `@hashgraph/sdk` 2.81.0 conflicts with it).

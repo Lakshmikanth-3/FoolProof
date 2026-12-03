@@ -9,7 +9,7 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | ENS clearly improves identity/discovery | ❌ | |
 | Names registered on Sepolia and resolving | ⚠️ | foolproof.eth (ENSv2) and spike.foolproof.eth resolve through the UniversalResolver: [proof](proofs/phase-0/ENS-SPIKE-PROOF.md) step 7. Real agent names come in Phase 4 |
 | Functional, no hard-coded values (subtree enumeration) | ⚠️ | Spike: Blockscout lists the events and Alchemy re-checks each receipt; this found spike.foolproof.eth ([proof](proofs/phase-0/ENS-SPIKE-PROOF.md) step 8). App integration comes in Phase 4 |
-| Live demo link | ❌ | |
+| Live demo link | ⚠️ | The API is live at https://foolproof-api.vercel.app (paid attempt through the public URL: [tx](https://hashscan.io/testnet/transaction/0.0.7162784-1796325083-023888242)). The web app comes in Phase 6 |
 | Fleet subtree, spawn/prune | ❌ | |
 | Enhanced Access Control (arena-only fp:*) | ⚠️ | Spike: the owner's write to fp:survived was rejected on-chain ([tx](https://sepolia.etherscan.io/tx/0xa599b160b4ff1d3654da0e76752ca6e7f43ab34a160c1870130cc1eebfb6dc4e)), [proof](proofs/phase-0/ENS-SPIKE-PROOF.md). The full fp: key list comes in Phase 4 |
 | MCP/A2A records (ENSIP-26) | ❌ | |
@@ -71,4 +71,4 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | Pool share → Base Sepolia vault (gameId, Hedera tx, Base tx, rate) | ⚠️ | Hedera side done. The Base side (pool-vault record) comes in Phase 3 |
 | Adaptive pricing and caps | ✅ | packages/shared/test/pricing.test.ts |
 | own-wallets excluded from revenue | ✅ | packages/shared/test/ledger.test.ts plus the e2e ledger check |
-| /health with live checks | ⚠️ | Mirror Node, facilitator, Base, ENS and Gemini pass. DB and Groq fail because they are not configured yet |
+| /health with live checks | ✅ | [https://foolproof-api.vercel.app/health](https://foolproof-api.vercel.app/health): all 7 checks pass (Mirror Node, facilitator, Base, ENS, DB, Gemini, Groq) |
