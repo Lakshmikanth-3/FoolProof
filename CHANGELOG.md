@@ -8,3 +8,12 @@
 - `.env.example` with empty placeholders; `config/own-wallets.json`.
 - docs/ENS-SPIKE.md (verdict b) and docs/INFERENCE.md (own pass-through relay).
 - TRACKS.md: all PRD §18 and §24 rows start at ❌.
+
+## Phase 1: Hedera money layer (2026-12-04)
+- Shared: exact 50/40/10 fee split, adaptive price with a 10× cap, a Mirror Node ledger that excludes own wallets, and HCS record formats.
+- API (Hono with the official @x402/hono): `POST /attempt/:agent` paid in HBAR through Blocky402; after settlement, the agent → house split and 4 HCS records.
+- Inference relay `POST /inference`: x402-paid, Gemini or Groq per the official docs, a per-call HCS record with tokens and upstream id.
+- `GET /price/:agent`, `GET /ledger/:agent` and `GET /health` (live checks of every dependency).
+- 6 HCS topics on testnet (submit key = house). `@hiero-ledger/sdk` 2.90.1 instead of `@hashgraph/sdk` (the version `@x402/hedera` depends on).
+- One key per LLM provider (the Groq AUP forbids extra accounts; Gemini limits are per project).
+- e2e: a real paid attempt, the split, and a paid Gemini call on Hedera testnet. Tests 30/30 + 2/2.
