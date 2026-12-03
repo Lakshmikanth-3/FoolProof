@@ -6,6 +6,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { OwnWallet, SplitBps } from "@foolproof/shared";
+// Static JSON imports so the bundler packs the config into the deployed function (Vercel).
+import economicsJson from "../../../config/economics.json" with { type: "json" };
+import ownWalletsJson from "../../../config/own-wallets.json" with { type: "json" };
+import modelsJson from "../../../config/models.json" with { type: "json" };
+import topicsJson from "../../../config/hedera-topics.json" with { type: "json" };
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -32,7 +37,7 @@ export interface Economics {
 }
 
 export function loadEconomics(): Economics {
-  const raw = readJson<{ mode1: { baseFeeTinybar: string; capMultiplier: number; splitBps: SplitBps }; relay: { priceTinybar: string; maxOutputTokens: number } }>("config/economics.json");
+  const raw: { mode1: { baseFeeTinybar: string; capMultiplier: number; splitBps: SplitBps }; relay: { priceTinybar: string; maxOutputTokens: number } } = economicsJson;
   return {
     mode1: { ...raw.mode1, baseFeeTinybar: BigInt(raw.mode1.baseFeeTinybar) },
     relay: { ...raw.relay, priceTinybar: BigInt(raw.relay.priceTinybar) },
@@ -40,12 +45,12 @@ export function loadEconomics(): Economics {
 }
 
 export function loadOwnWallets(): OwnWallet[] {
-  return readJson<{ hedera: OwnWallet[] }>("config/own-wallets.json").hedera;
+  return (ownWalletsJson as { hedera: OwnWallet[] }).hedera;
 }
 
 export type Provider = "gemini" | "groq";
 export function loadModels(): Record<string, Provider> {
-  const raw = readJson<Record<string, string>>("config/models.json");
+  const raw: Record<string, string> = modelsJson;
   const out: Record<string, Provider> = {};
   for (const [model, provider] of Object.entries(raw)) {
     if (model.startsWith("_")) continue;
@@ -58,7 +63,7 @@ export function loadModels(): Record<string, Provider> {
 export interface Topics { commits: string; results: string; pool: string; relay: string; ledger: Record<string, string> }
 export const TOPICS_FILE = "config/hedera-topics.json";
 export function loadTopics(): Topics {
-  return readJson<Topics>(TOPICS_FILE);
+  return topicsJson as Topics;
 }
 
 /** Env prefix of each own-wallet role that holds a key in .env. */
