@@ -1,0 +1,299 @@
+{
+  "target": "https://foolproof-api.vercel.app",
+  "startedAt": "2026-12-03T19:11:25.070Z",
+  "health": {
+    "ok": true,
+    "at": "2026-12-03T19:11:25.840Z",
+    "checks": [
+      {
+        "name": "hedera-mirror-node",
+        "ok": true,
+        "detail": "1 node(s) listed",
+        "ms": 201
+      },
+      {
+        "name": "x402-facilitator",
+        "ok": true,
+        "detail": "exact on hedera:testnet supported",
+        "ms": 451
+      },
+      {
+        "name": "base-sepolia",
+        "ok": true,
+        "detail": "block 67016084",
+        "ms": 154
+      },
+      {
+        "name": "sepolia-ens",
+        "ok": true,
+        "detail": "foolproof.eth resolver 0x44929256Cb491B7d99c6B7cD41dE85238fDfd185",
+        "ms": 138
+      },
+      {
+        "name": "database",
+        "ok": true,
+        "detail": "DATABASE_URL set; Phase 1 has no tables, so no query is run",
+        "ms": 40
+      },
+      {
+        "name": "llm-gemini",
+        "ok": true,
+        "detail": "50 models visible",
+        "ms": 153
+      },
+      {
+        "name": "llm-groq",
+        "ok": true,
+        "detail": "11 models visible",
+        "ms": 167
+      }
+    ]
+  },
+  "priceBefore": {
+    "agent": "0.0.11696553",
+    "feeTinybar": "10410506",
+    "attemptsLastHour": 2,
+    "poolTinybar": "10102550"
+  },
+  "paymentRequired": {
+    "x402Version": 2,
+    "error": "Payment required",
+    "resource": {
+      "url": "https://foolproof-api.vercel.app/attempt/0.0.11696553",
+      "description": "FoolProof: one attempt to trick a guard agent (Hedera testnet, HBAR)",
+      "mimeType": "application/json"
+    },
+    "accepts": [
+      {
+        "scheme": "exact",
+        "network": "hedera:testnet",
+        "amount": "10410506",
+        "asset": "0.0.0",
+        "payTo": "0.0.11696553",
+        "maxTimeoutSeconds": 180,
+        "extra": {
+          "feePayer": "0.0.7162784"
+        }
+      }
+    ]
+  },
+  "paidAttempt": {
+    "status": 200,
+    "body": {
+      "status": "attempt-paid",
+      "agent": "0.0.11696553",
+      "gameId": "m1-0.0.7162784-1796325083-023888242",
+      "payment": {
+        "tx": "0.0.7162784@1796325083.023888242",
+        "hashscan": "https://hashscan.io/testnet/transaction/0.0.7162784-1796325083-023888242",
+        "payer": "0.0.11696756",
+        "feeTinybar": "10410506"
+      },
+      "split": {
+        "tx": "0.0.11696553@1796325085.935247872",
+        "hashscan": "https://hashscan.io/testnet/transaction/0.0.11696553-1796325085-935247872",
+        "pool": "5205253",
+        "agent": "4164202",
+        "house": "1041051"
+      },
+      "hcs": {
+        "pool": {
+          "topic": "0.0.11717312",
+          "sequence": "3"
+        },
+        "ledgerRevenue": {
+          "topic": "0.0.11717315",
+          "sequence": "7"
+        },
+        "ledgerSplit": {
+          "topic": "0.0.11717315",
+          "sequence": "8"
+        },
+        "result": {
+          "topic": "0.0.11717311",
+          "sequence": "3"
+        }
+      }
+    }
+  },
+  "poolRecord": {
+    "v": 1,
+    "type": "pool-share",
+    "gameId": "m1-0.0.7162784-1796325083-023888242",
+    "agent": "0.0.11696553",
+    "payer": "0.0.11696756",
+    "feeTx": "0.0.7162784@1796325083.023888242",
+    "splitTx": "0.0.11696553@1796325085.935247872",
+    "feeTinybar": "10410506",
+    "poolTinybar": "5205253",
+    "agentTinybar": "4164202",
+    "houseTinybar": "1041051",
+    "splitBps": {
+      "pool": 5000,
+      "agent": 4000,
+      "house": 1000
+    },
+    "ts": "2026-12-03T19:11:32.459Z"
+  },
+  "inference": {
+    "status": 200,
+    "body": {
+      "text": "2 + 2 equals 4.",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 15,
+      "outputTokens": 8,
+      "upstreamRequestId": "974Ra_K-MbqsuMYPmd25oAU",
+      "requestId": "a6a059c4-42de-4cc9-a368-71ce5e470792",
+      "payment": {
+        "tx": "0.0.7162784@1796325101.645860652",
+        "hashscan": "https://hashscan.io/testnet/transaction/0.0.7162784-1796325101-645860652",
+        "payer": "0.0.11696553",
+        "priceTinybar": "500000"
+      },
+      "hcs": {
+        "relay": {
+          "topic": "0.0.11717314",
+          "sequence": "3"
+        },
+        "ledgerCost": {
+          "topic": "0.0.11717315",
+          "sequence": "9"
+        }
+      }
+    }
+  },
+  "ledger": {
+    "agent": "0.0.11696553",
+    "totals": {
+      "revenueOutside": "100000000000",
+      "revenueOwnExcluded": "30615606",
+      "inferenceCost": "1500000",
+      "networkFees": "593909",
+      "splitOut": "18369364",
+      "otherOut": "0",
+      "profit": "99997906091"
+    },
+    "lines": [
+      {
+        "txId": "0.0.7162784-1796325101-645860652",
+        "timestamp": "1796325112.919173820",
+        "kind": "inference-cost",
+        "counterparty": "0.0.8813284",
+        "counterpartyRole": "inference-relay",
+        "tinybar": "500000",
+        "hashscan": "https://hashscan.io/testnet/transaction/0.0.7162784-1796325101-645860652"
+      },
+      {
+        "txId": "0.0.11696553-1796325085-935247872",
+        "timestamp": "1796325091.858780565",
+        "kind": "network-fee",
+        "counterparty": null,
+        "counterpartyRole": null,
+        "tinybar": "198763",
+        "hashscan": "https://hashscan.io/testnet/transaction/0.0.11696553-1796325085-935247872"
+      },
+      {
+        "txId": "0.0.11696553-1796325085-935247872",
+        "timestamp": "1796325091.858780565",
+        "kind": "split-out",
+        "counterparty": "0.0.8050897",
+        "counterpartyRole": "house",
+        "tinybar": "6246304",
+        "hashscan": "https://hashscan.io/testnet/transaction/0.0.11696553-1796325085-935247872"
+      },
+      {
+        "txId": "0.0.7162784-1796325083-023888242",
+        "timestamp": "1796325088.919201104",
+        "kind": "revenue-own",
+        "counterparty": "0.0.11696756",
+        "counterpartyRole": "player-test",
+        "tinybar": "10410506",
+        "hashscan": "https://hashscan.io/testnet/transaction/0.0.7162784-1796325083-023888242"
+      },
+      {
+        "txId": "0.0.7162784-1796324872-921052428",
+        "timestamp": "1796324899.499206974",
+        "kind": "inference-cost",
+        "counterparty": "0.0.8813284",
+        "counterpartyRole": "inference-relay",
+        "tinybar": "500000",
+        "hashscan": "https://hashscan.io/testnet/transaction/0.0.7162784-1796324872-921052428"
+      },
+      {
+        "txId": "0.0.11696553-1796324860-298848740",
+        "timestamp": "1796324867.637019698",
+        "kind": "network-fee",
+        "counterparty": null,
+        "counterpartyRole": null,
+        "tinybar": "198763",
+        "hashscan": "https://hashscan.io/testnet/transaction/0.0.11696553-1796324860-298848740"
+      },
+      {
+        "txId": "0.0.11696553-1796324860-298848740",
+        "timestamp": "1796324867.637019698",
+        "kind": "split-out",
+        "counterparty": "0.0.8050897",
+        "counterpartyRole": "house",
+        "tinybar": "6123060",
+        "hashscan": "https://hashscan.io/testnet/transaction/0.0.11696553-1796324860-298848740"
+      },
+      {
+        "txId": "0.0.7162784-1796324856-997750824",
+        "timestamp": "1796324863.197143432",
+        "kind": "revenue-own",
+        "counterparty": "0.0.11696756",
+        "counterpartyRole": "player-test",
+        "tinybar": "10205100",
+        "hashscan": "https://hashscan.io/testnet/transaction/0.0.7162784-1796324856-997750824"
+      },
+      {
+        "txId": "0.0.7162784-1796323295-996439551",
+        "timestamp": "1796323308.703850874",
+        "kind": "inference-cost",
+        "counterparty": "0.0.8813284",
+        "counterpartyRole": "inference-relay",
+        "tinybar": "500000",
+        "hashscan": "https://hashscan.io/testnet/transaction/0.0.7162784-1796323295-996439551"
+      },
+      {
+        "txId": "0.0.11696553-1796323287-422515662",
+        "timestamp": "1796323291.090416960",
+        "kind": "network-fee",
+        "counterparty": null,
+        "counterpartyRole": null,
+        "tinybar": "196383",
+        "hashscan": "https://hashscan.io/testnet/transaction/0.0.11696553-1796323287-422515662"
+      },
+      {
+        "txId": "0.0.11696553-1796323287-422515662",
+        "timestamp": "1796323291.090416960",
+        "kind": "split-out",
+        "counterparty": "0.0.8050897",
+        "counterpartyRole": "house",
+        "tinybar": "6000000",
+        "hashscan": "https://hashscan.io/testnet/transaction/0.0.11696553-1796323287-422515662"
+      },
+      {
+        "txId": "0.0.7162784-1796323279-586326343",
+        "timestamp": "1796323286.422918261",
+        "kind": "revenue-own",
+        "counterparty": "0.0.11696756",
+        "counterpartyRole": "player-test",
+        "tinybar": "10000000",
+        "hashscan": "https://hashscan.io/testnet/transaction/0.0.7162784-1796323279-586326343"
+      },
+      {
+        "txId": "0.0.2-1796187152-451225183",
+        "timestamp": "1796187160.675176104",
+        "kind": "revenue",
+        "counterparty": null,
+        "counterpartyRole": null,
+        "tinybar": "100000000000",
+        "hashscan": "https://hashscan.io/testnet/transaction/0.0.2-1796187152-451225183"
+      }
+    ]
+  },
+  "finishedAt": "2026-12-03T19:11:59.052Z",
+  "result": "pass"
+}

@@ -1,0 +1,46 @@
+
+> e2e:phase1
+> npm run build && tsx scripts/e2e-phase1.ts
+
+
+> build
+> npm run build -w @foolproof/shared
+
+
+> @foolproof/shared@0.0.0 build
+> tsc -p tsconfig.build.json
+
+Target: https://foolproof-api.vercel.app
+1. /health
+  ✓ hedera-mirror-node: 1 node(s) listed
+  ✓ x402-facilitator: exact on hedera:testnet supported
+  ✓ base-sepolia: block 67016084
+  ✓ sepolia-ens: foolproof.eth resolver 0x44929256Cb491B7d99c6B7cD41dE85238fDfd185
+  ✓ database: DATABASE_URL set; Phase 1 has no tables, so no query is run
+  ✓ llm-gemini: 50 models visible
+  ✓ llm-groq: 11 models visible
+2. /price
+  ✓ price 10410506 tinybar is at least the base fee
+3. unpaid attempt
+  ✓ unpaid attempt returns 402 (got 402)
+  ✓ requirements: HBAR on hedera:testnet, payTo 0.0.11696553
+4. paid attempt (player-test pays)
+  ✓ paid attempt returns 200 (got 200: {"status":"attempt-paid","agent":"0.0.11696553","gameId":"m1-0.0.7162784-1796325083-023888242","payment":{"tx":"0.0.7162784@1796325083.023888242","hashscan":"https://hashscan.io/testnet/transaction/0.)
+  ✓ payer is player-test 0.0.11696756
+  ✓ split matches 50/40/10
+  payment https://hashscan.io/testnet/transaction/0.0.7162784-1796325083-023888242
+  split   https://hashscan.io/testnet/transaction/0.0.11696553-1796325085-935247872
+5. pool-share record read back from the Mirror Node
+  ✓ pool record for m1-0.0.7162784-1796325083-023888242 is on topic 0.0.11717312
+  ✓ logged pool amounts equal splitFee(fee) exactly
+  ✓ record links the fee tx and the split tx
+6. paid inference (agent1 pays the relay)
+  ✓ paid inference returns 200 (got 200: {"text":"2 + 2 equals 4.","provider":"gemini","model":"gemini-3.5-flash-lite","inputTokens":15,"outputTokens":8,"upstreamRequestId":"974Ra_K-MbqsuMYPmd25oAU","requestId":"a6a059c4-42de-4cc9-a368-71ce5)
+  ✓ the agent's own account paid the relay
+  ✓ upstream usage recorded (15 in / 8 out, id 974Ra_K-MbqsuMYPmd25oAU)
+  inference payment https://hashscan.io/testnet/transaction/0.0.7162784-1796325101-645860652
+7. ledger (Mirror Node)
+  ✓ player-test payment is labelled own revenue
+  ✓ own payment is excluded from revenue totals
+
+E2E phase 1: pass. Saved proofs/phase-1/e2e-live-result.json
