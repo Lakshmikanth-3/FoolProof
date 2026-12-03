@@ -20,14 +20,14 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 ## Hedera: Most Profitable Agent (PRD §18.2)
 | Requirement | Status | Proof |
 |---|---|---|
-| Own account earns and spends | ❌ | |
-| ≥ 1 payment for work (paid try) | ❌ | |
-| ≥ 1 own input paid (x402 inference) | ❌ | [docs/INFERENCE.md](docs/INFERENCE.md) (design only) |
-| Revenue/cost ledger on HashScan | ❌ | |
-| Revenue from others (own wallets excluded) | ❌ | |
+| Own account earns and spends | ✅ | agent1 0.0.11696553 earns 0.1 HBAR ([tx](https://hashscan.io/testnet/transaction/0.0.7162784-1796323279-586326343)) and pays for its own inference ([tx](https://hashscan.io/testnet/transaction/0.0.7162784-1796323295-996439551)). [proof](proofs/phase-1/PROOF.md) |
+| ≥ 1 payment for work (paid try) | ✅ | x402 402→pay→200 on /attempt ([tx](https://hashscan.io/testnet/transaction/0.0.7162784-1796323279-586326343)). [proof](proofs/phase-1/PROOF.md) |
+| ≥ 1 own input paid (x402 inference) | ✅ | agent1 paid the relay through x402 ([tx](https://hashscan.io/testnet/transaction/0.0.7162784-1796323295-996439551)); the Gemini upstream id is on HCS relay [0.0.11717314](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11717314/messages). [proof](proofs/phase-1/PROOF.md) |
+| Revenue/cost ledger on HashScan | ⚠️ | The API at GET /ledger/:agent builds it from the Mirror Node, with HashScan links on every line. The web page comes in Phase 6. [proof](proofs/phase-1/PROOF.md) |
+| Revenue from others (own wallets excluded) | ❌ | The exclusion is built and tested (own player-test payment labelled own, [proof](proofs/phase-1/PROOF.md)). There is no outside payer yet; that needs the public URL and other teams |
 | README: setup, architecture, economic model | ❌ | |
 | ≤ 5 min video | ❌ | |
-| Extra: ledger on HCS | ❌ | |
+| Extra: ledger on HCS | ✅ | Ledger topic agent1 [0.0.11717315](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11717315/messages): revenue, split-out and inference-cost lines. [proof](proofs/phase-1/PROOF.md) |
 | Extra: ERC-8004 / HCS-14 | ❌ | |
 | Extra: directory discovery | ❌ | |
 | Extra: other teams' agents | ❌ | |
@@ -59,3 +59,16 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | Requirement | Status | Proof |
 |---|---|---|
 | Scaffold + smoke tests green | ✅ | [proofs/phase-0/PROOF.md](proofs/phase-0/PROOF.md) (no on-chain activity in this phase) |
+
+## Phase 1
+| Requirement | Status | Proof |
+|---|---|---|
+| Hedera testnet accounts (house, relay, 2 agents) | ✅ | Keys matched against the Mirror Node; ids in config/own-wallets.json |
+| x402 paywall for one attempt | ✅ | [tx](https://hashscan.io/testnet/transaction/0.0.7162784-1796323279-586326343), [proof](proofs/phase-1/PROOF.md) |
+| Inference relay paid per call through x402 | ✅ | [tx](https://hashscan.io/testnet/transaction/0.0.7162784-1796323295-996439551), [proof](proofs/phase-1/PROOF.md) |
+| HCS topics commits, results, ledger/<agent> (+ pool, relay) | ✅ | [proof](proofs/phase-1/PROOF.md) topic table |
+| Fee split 50/40/10, with the pool share logged on HCS matching it exactly | ✅ | Unit tests plus pool record seq 1 on [0.0.11717312](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11717312/messages) |
+| Pool share → Base Sepolia vault (gameId, Hedera tx, Base tx, rate) | ⚠️ | Hedera side done. The Base side (pool-vault record) comes in Phase 3 |
+| Adaptive pricing and caps | ✅ | packages/shared/test/pricing.test.ts |
+| own-wallets excluded from revenue | ✅ | packages/shared/test/ledger.test.ts plus the e2e ledger check |
+| /health with live checks | ⚠️ | Mirror Node, facilitator, Base, ENS and Gemini pass. DB and Groq fail because they are not configured yet |
