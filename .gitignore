@@ -1,0 +1,34 @@
+# --- secrets (never commit) ---
+.env
+.env.*
+!.env.example
+keys/
+secrets/
+*.key
+*.pem
+*WIF*
+*wif*
+*.keystore
+broadcast/**/dry-run/
+
+# --- deps / build ---
+node_modules/
+dist/
+build/
+.next/
+out/
+cache/
+artifacts/
+typechain-types/
+.turbo/
+.vercel/
+
+# --- test / coverage ---
+coverage/
+playwright-report/
+test-results/
+
+# --- os / editor ---
+.DS_Store
+Thumbs.db
+*.log
