@@ -1,6 +1,6 @@
 # Phase 0: plan & scaffold, proof
 
-- **Phase commit:** recorded in the commit that follows this one
+- **Phase commit:** `470e03de8d8158b06f18ead672df692e9e4791f1`
 - **Tests:** lint 0 problems · Vitest 6/6 passed (5 files) · Hardhat Solidity 2/2 passed · **total 8/8, 0 failed, 0 skipped**
 - Full output: [test-output.txt](test-output.txt)
 
