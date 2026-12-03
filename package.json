@@ -12,7 +12,9 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:contracts": "npm --workspace contracts run test",
-    "test:all": "npm run lint && npm test && npm run test:contracts"
+    "test:all": "npm run lint && npm test && npm run test:contracts",
+    "e2e:phase1": "tsx scripts/e2e-phase1.ts",
+    "ens:spike": "tsx scripts/ens-spike.ts"
   },
   "engines": {
     "node": ">=22"
