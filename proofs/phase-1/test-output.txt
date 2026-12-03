@@ -1,0 +1,36 @@
+# Phase 1 test output — 2026-12-03T18:43:00Z
+## lint
+lint: 0 problems
+
+## forbidden-word grep
+no matches
+
+## npm test (vitest)
+
+ RUN  v5.1.2 C:/HACK/ETH
+
+
+ Test Files  9 passed (9)
+      Tests  30 passed (30)
+   Start at  00:13:08
+   Duration  5.24s (import 84%, transform 13%, worker 1%, tests 1%)
+
+
+## hardhat
+
+> @foolproof/contracts@0.0.0 test
+> hardhat test solidity
+
+No contracts to compile
+
+Running Solidity tests
+
+  contracts/Smoke.t.sol:SmokeTest
+    ✔ test_HashMatchesKeccak()
+    ✔ test_DifferentSecretsDiffer()
+
+
+  2 passing
+
+
+## e2e:phase1 (real Hedera testnet) — see e2e-run.txt
