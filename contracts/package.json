@@ -1,0 +1,13 @@
+{
+  "name": "@foolproof/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "hardhat build",
+    "test": "hardhat test solidity"
+  },
+  "devDependencies": {
+    "hardhat": "^3.24.0"
+  }
+}
