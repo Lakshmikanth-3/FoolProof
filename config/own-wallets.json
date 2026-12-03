@@ -1,0 +1,6 @@
+{
+  "_note": "Every wallet the FoolProof team controls. The ledger report labels these 'own' and EXCLUDES them from revenue totals. Public addresses only, never keys.",
+  "hedera": [],
+  "baseSepolia": [],
+  "sepolia": []
+}
