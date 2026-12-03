@@ -1,0 +1,5 @@
+{
+  "_note": "Models the inference relay accepts, with their provider. Ids are from the official model pages (docs/INFERENCE.md §5). Each agent is fixed to one model.",
+  "gemini-3.5-flash-lite": "gemini",
+  "llama-3.3-70b-versatile": "groq"
+}
