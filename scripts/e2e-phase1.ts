@@ -12,6 +12,7 @@
  *
  * Writes proofs/phase-1/e2e-result.json. Exits non-zero on any failure.
  * Run: npm run e2e:phase1
+ * Against the deployed API: E2E_BASE_URL=https://foolproof-api.vercel.app npm run e2e:phase1
  */
 import "dotenv/config";
 import fs from "node:fs";
@@ -30,11 +31,13 @@ import { REPO_ROOT, loadModels } from "../apps/api/src/config.js";
 import { providerKey } from "../apps/api/src/providers.js";
 
 const PORT = 8799;
-const BASE = `http://localhost:${PORT}`;
-const out: Record<string, unknown> = { startedAt: new Date().toISOString() };
+const LIVE = process.env.E2E_BASE_URL?.replace(/\/$/, "");
+const BASE = LIVE ?? `http://localhost:${PORT}`;
+const RESULT_FILE = LIVE ? "proofs/phase-1/e2e-live-result.json" : "proofs/phase-1/e2e-result.json";
+const out: Record<string, unknown> = { target: BASE, startedAt: new Date().toISOString() };
 const save = () => {
   fs.mkdirSync(path.join(REPO_ROOT, "proofs/phase-1"), { recursive: true });
-  fs.writeFileSync(path.join(REPO_ROOT, "proofs/phase-1/e2e-result.json"), JSON.stringify(out, null, 2) + "\n");
+  fs.writeFileSync(path.join(REPO_ROOT, RESULT_FILE), JSON.stringify(out, null, 2) + "\n");
 };
 function check(cond: unknown, msg: string): asserts cond {
   if (!cond) throw new Error(`CHECK FAILED: ${msg}`);
@@ -58,7 +61,8 @@ function payingFetch(role: string, maxTinybar: bigint) {
 async function main() {
   const deps = loadDeps();
   const agent1 = [...deps.agents.keys()][0];
-  const server = serve({ fetch: buildApp(deps).fetch, port: PORT });
+  const server = LIVE ? null : serve({ fetch: buildApp(deps).fetch, port: PORT });
+  console.log(`Target: ${BASE}`);
   try {
     console.log("1. /health");
     const health = await (await fetch(`${BASE}/health`)).json();
@@ -137,9 +141,9 @@ async function main() {
     out.finishedAt = new Date().toISOString();
     out.result = out.inference && (out.inference as { status: unknown }).status === 200 ? "pass" : "pass-except-inference";
     save();
-    console.log(`\nE2E phase 1: ${out.result}. Saved proofs/phase-1/e2e-result.json`);
+    console.log(`\nE2E phase 1: ${out.result}. Saved ${RESULT_FILE}`);
   } finally {
-    server.close();
+    server?.close();
     for (const a of deps.agents.values()) a.client.close();
     deps.houseClient.close();
   }
