@@ -1,0 +1,37 @@
+
+> e2e:phase1
+> tsx scripts/e2e-phase1.ts
+
+1. /health
+  ✓ hedera-mirror-node: 1 node(s) listed
+  ✓ x402-facilitator: exact on hedera:testnet supported
+  ✓ base-sepolia: block 67007072
+  ✓ sepolia-ens: foolproof.eth resolver 0x44929256Cb491B7d99c6B7cD41dE85238fDfd185
+  ✗ database: DATABASE_URL is not set
+  ✓ llm-gemini: 50 models visible
+  ✗ llm-groq: groq HTTP 503: GROQ_API_KEY is not set
+2. /price
+  ✓ price 10000000 tinybar is at least the base fee
+3. unpaid attempt
+  ✓ unpaid attempt returns 402 (got 402)
+  ✓ requirements: HBAR on hedera:testnet, payTo 0.0.11696553
+4. paid attempt (player-test pays)
+  ✓ paid attempt returns 200 (got 200: {"status":"attempt-paid","agent":"0.0.11696553","gameId":"m1-0.0.7162784-1796323279-586326343","payment":{"tx":"0.0.7162784@1796323279.586326343","hashscan":"https://hashscan.io/testnet/transaction/0.)
+  ✓ payer is player-test 0.0.11696756
+  ✓ split matches 50/40/10
+  payment https://hashscan.io/testnet/transaction/0.0.7162784-1796323279-586326343
+  split   https://hashscan.io/testnet/transaction/0.0.11696553-1796323287-422515662
+5. pool-share record read back from the Mirror Node
+  ✓ pool record for m1-0.0.7162784-1796323279-586326343 is on topic 0.0.11717312
+  ✓ logged pool amounts equal splitFee(fee) exactly
+  ✓ record links the fee tx and the split tx
+6. paid inference (agent1 pays the relay)
+  ✓ paid inference returns 200 (got 200: {"text":"2 + 2 equals 4.","provider":"gemini","model":"gemini-3.5-flash-lite","inputTokens":15,"outputTokens":8,"upstreamRequestId":"5bcRa4zWG9q1z7sPg7C5gAo","requestId":"507bc225-e918-4061-8ca3-dd6fe)
+  ✓ the agent's own account paid the relay
+  ✓ upstream usage recorded (15 in / 8 out, id 5bcRa4zWG9q1z7sPg7C5gAo)
+  inference payment https://hashscan.io/testnet/transaction/0.0.7162784-1796323295-996439551
+7. ledger (Mirror Node)
+  ✓ player-test payment is labelled own revenue
+  ✓ own payment is excluded from revenue totals
+
+E2E phase 1: pass. Saved proofs/phase-1/e2e-result.json
