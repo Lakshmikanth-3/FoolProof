@@ -33,3 +33,5 @@ test-results/
 Thumbs.db
 *.log
 env
+
+.vercel
