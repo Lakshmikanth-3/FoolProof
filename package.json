@@ -9,11 +9,13 @@
     "contracts"
   ],
   "scripts": {
+    "build": "npm run build -w @foolproof/shared",
+    "pretest": "npm run build",
     "lint": "eslint .",
     "test": "vitest run",
     "test:contracts": "npm --workspace contracts run test",
     "test:all": "npm run lint && npm test && npm run test:contracts",
-    "e2e:phase1": "tsx scripts/e2e-phase1.ts",
+    "e2e:phase1": "npm run build && tsx scripts/e2e-phase1.ts",
     "ens:spike": "tsx scripts/ens-spike.ts"
   },
   "engines": {
