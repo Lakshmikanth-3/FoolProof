@@ -2,7 +2,7 @@
  * Live dependency checks for GET /health. Each check calls the real service and reports what it got.
  * The overall status is ok only when every check passes. A dependency that is not configured is a failure.
  */
-import { createPublicClient, http, parseAbi } from "viem";
+import { createPublicClient, decodeFunctionResult, encodeFunctionData, http, parseAbi, type Hex } from "viem";
 import { sepolia, baseSepolia } from "viem/chains";
 import { optionalEnv } from "./config.js";
 import { mirrorReachable } from "./mirror.js";
@@ -48,7 +48,11 @@ export async function runHealthChecks(): Promise<{ ok: boolean; at: string; chec
     }),
     timed("sepolia-ens", async () => {
       const c = createPublicClient({ chain: sepolia, transport: http(rpc("SEPOLIA_RPC_URL")) });
-      const resolver = await c.readContract({ address: ETH_REGISTRY, abi: parseAbi(["function getResolver(string) view returns (address)"]), functionName: "getResolver", args: ["foolproof"] });
+      // A plain eth_call: encode, call, decode.
+      const abi = parseAbi(["function getResolver(string) view returns (address)"]);
+      const data = encodeFunctionData({ abi, functionName: "getResolver", args: ["foolproof"] });
+      const raw = (await c.request({ method: "eth_call", params: [{ to: ETH_REGISTRY, data }, "latest"] })) as Hex;
+      const resolver = decodeFunctionResult({ abi, functionName: "getResolver", data: raw });
       if (/^0x0{40}$/.test(resolver)) throw new Error("foolproof.eth has no resolver");
       return `foolproof.eth resolver ${resolver}`;
     }),
