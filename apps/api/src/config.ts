@@ -1,0 +1,71 @@
+/**
+ * Loads all runtime settings. Anything missing throws with the variable or file name.
+ * There are no defaults for secrets or account ids.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import type { OwnWallet, SplitBps } from "@foolproof/shared";
+
+export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+
+export function readJson<T>(rel: string): T {
+  const file = path.join(REPO_ROOT, rel);
+  if (!fs.existsSync(file)) throw new Error(`Missing config file ${rel}`);
+  return JSON.parse(fs.readFileSync(file, "utf8")) as T;
+}
+
+export function env(name: string): string {
+  const v = process.env[name]?.trim();
+  if (!v) throw new Error(`Missing environment variable ${name}`);
+  return v;
+}
+
+export function optionalEnv(name: string): string | undefined {
+  const v = process.env[name]?.trim();
+  return v ? v : undefined;
+}
+
+export interface Economics {
+  mode1: { baseFeeTinybar: bigint; capMultiplier: number; splitBps: SplitBps };
+  relay: { priceTinybar: bigint; maxOutputTokens: number };
+}
+
+export function loadEconomics(): Economics {
+  const raw = readJson<{ mode1: { baseFeeTinybar: string; capMultiplier: number; splitBps: SplitBps }; relay: { priceTinybar: string; maxOutputTokens: number } }>("config/economics.json");
+  return {
+    mode1: { ...raw.mode1, baseFeeTinybar: BigInt(raw.mode1.baseFeeTinybar) },
+    relay: { ...raw.relay, priceTinybar: BigInt(raw.relay.priceTinybar) },
+  };
+}
+
+export function loadOwnWallets(): OwnWallet[] {
+  return readJson<{ hedera: OwnWallet[] }>("config/own-wallets.json").hedera;
+}
+
+export type Provider = "gemini" | "groq";
+export function loadModels(): Record<string, Provider> {
+  const raw = readJson<Record<string, string>>("config/models.json");
+  const out: Record<string, Provider> = {};
+  for (const [model, provider] of Object.entries(raw)) {
+    if (model.startsWith("_")) continue;
+    if (provider !== "gemini" && provider !== "groq") throw new Error(`config/models.json: unknown provider ${provider} for ${model}`);
+    out[model] = provider;
+  }
+  return out;
+}
+
+export interface Topics { commits: string; results: string; pool: string; relay: string; ledger: Record<string, string> }
+export const TOPICS_FILE = "config/hedera-topics.json";
+export function loadTopics(): Topics {
+  return readJson<Topics>(TOPICS_FILE);
+}
+
+/** Env prefix of each own-wallet role that holds a key in .env. */
+export const ROLE_ENV: Record<string, string> = {
+  house: "HOUSE",
+  "inference-relay": "RELAY",
+  agent1: "AGENT1",
+  agent2: "AGENT2",
+  "player-test": "PLAYER_TEST",
+};
