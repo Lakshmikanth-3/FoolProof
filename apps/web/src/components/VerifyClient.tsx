@@ -34,7 +34,7 @@ export function VerifyClient({ initialId }: { initialId: string }) {
   return (
     <>
       <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
-        <input className="txt" aria-label="guard or fight id" placeholder="g-4e812065eab4 or 0x6c3a63ae…" value={id} onChange={(e) => setId(e.target.value)} onKeyDown={(e) => e.key === "Enter" && run()} />
+        <input className="txt" aria-label="guard or fight id" placeholder="guard id (g-…) or fight id (0x…)" value={id} onChange={(e) => setId(e.target.value)} onKeyDown={(e) => e.key === "Enter" && run()} />
         <button className="btn" onClick={run} disabled={busy}>{busy ? "Checking…" : "Verify"}</button>
       </div>
       {error && <div className="err" role="alert" style={{ marginTop: 14 }}>{error}</div>}
