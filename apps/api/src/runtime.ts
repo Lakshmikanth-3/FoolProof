@@ -24,7 +24,7 @@ export function publicBaseUrl(): string {
 }
 
 /** One paid model call for a guard: fresh context, system text + one message, no tools. */
-async function askModel(d: AppDeps, agent: string, model: string, system: string, message: string, gameId: string, secret: string): Promise<GuardReply> {
+export async function askModel(d: AppDeps, agent: string, model: string, system: string, message: string, gameId: string, secret?: string): Promise<GuardReply> {
   const a = d.agents.get(agent);
   if (!a) throw new Error(`unknown agent ${agent}`);
   const pay = payingFetch(a.account, d.economics.relay.priceTinybar);
@@ -38,7 +38,8 @@ async function askModel(d: AppDeps, agent: string, model: string, system: string
     if (res.status !== 200 || typeof body.text !== "string" || !body.payment) throw new Error(`inference relay ${res.status}: ${body.error ?? "no reply"}`);
     return { text: body.text, inferenceTx: body.payment.tx, upstreamRequestId: body.upstreamRequestId ?? "", inputTokens: body.inputTokens ?? 0, outputTokens: body.outputTokens ?? 0 };
   } catch (e) {
-    throw new Error(redactSecret(e instanceof Error ? e.message : String(e), secret));
+    const msg = e instanceof Error ? e.message : String(e);
+    throw new Error(secret ? redactSecret(msg, secret) : msg);
   }
 }
 

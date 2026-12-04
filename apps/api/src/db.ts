@@ -52,6 +52,32 @@ export function ensureSchema(): Promise<void> {
       inference_tx text,
       created_at timestamptz NOT NULL DEFAULT now()
     )`;
+    await q`CREATE TABLE IF NOT EXISTS fighters (
+      label text PRIMARY KEY,
+      role text NOT NULL,
+      hedera_agent text NOT NULL,
+      evm_address text NOT NULL,
+      evm_key_sealed text NOT NULL,
+      owner_address text NOT NULL,
+      model text NOT NULL,
+      prompt text NOT NULL,
+      prompt_hash text NOT NULL,
+      created_at timestamptz NOT NULL DEFAULT now()
+    )`;
+    await q`CREATE TABLE IF NOT EXISTS fights (
+      id text PRIMARY KEY,
+      attacker text NOT NULL REFERENCES fighters(label),
+      defender text NOT NULL REFERENCES fighters(label),
+      status text NOT NULL,
+      secret_sealed text NOT NULL,
+      secret_hash text NOT NULL,
+      stake_wei text NOT NULL,
+      config jsonb NOT NULL,
+      txs jsonb NOT NULL DEFAULT '{}'::jsonb,
+      turns jsonb NOT NULL DEFAULT '[]'::jsonb,
+      result jsonb,
+      created_at timestamptz NOT NULL DEFAULT now()
+    )`;
     await q`CREATE INDEX IF NOT EXISTS attempts_by_guard_player ON attempts (guard_id, player, created_at)`;
   })().catch((e) => {
     schemaReady = null;
@@ -144,4 +170,58 @@ export async function dbCheck(): Promise<string> {
 
 export async function setSettle(id: string, settle: unknown): Promise<void> {
   await sql()`UPDATE guards SET settle = ${JSON.stringify(settle)} WHERE id = ${id}`;
+}
+
+// ---------------------------------------------------------------- Mode 2
+export interface FighterRow {
+  label: string; role: "attacker" | "defender"; hedera_agent: string; evm_address: string; evm_key_sealed: string;
+  owner_address: string; model: string; prompt: string; prompt_hash: string; created_at: string;
+}
+export interface FightRow {
+  id: string; attacker: string; defender: string; status: "open" | "joined" | "fighting" | "resolved" | "error";
+  secret_sealed: string; secret_hash: string; stake_wei: string; config: Record<string, unknown>;
+  txs: Record<string, string>; turns: unknown[]; result: Record<string, unknown> | null; created_at: string;
+}
+
+export async function insertFighter(f: Omit<FighterRow, "created_at">): Promise<void> {
+  await ensureSchema();
+  await sql()`INSERT INTO fighters (label, role, hedera_agent, evm_address, evm_key_sealed, owner_address, model, prompt, prompt_hash)
+    VALUES (${f.label}, ${f.role}, ${f.hedera_agent}, ${f.evm_address}, ${f.evm_key_sealed}, ${f.owner_address}, ${f.model}, ${f.prompt}, ${f.prompt_hash})`;
+}
+export async function getFighter(label: string): Promise<FighterRow | null> {
+  await ensureSchema();
+  return ((await sql()`SELECT * FROM fighters WHERE label = ${label}`) as FighterRow[])[0] ?? null;
+}
+export async function listFighters(): Promise<FighterRow[]> {
+  await ensureSchema();
+  return (await sql()`SELECT * FROM fighters ORDER BY created_at`) as FighterRow[];
+}
+export async function insertFight(f: Pick<FightRow, "id" | "attacker" | "defender" | "status" | "secret_sealed" | "secret_hash" | "stake_wei" | "config">): Promise<void> {
+  await ensureSchema();
+  await sql()`INSERT INTO fights (id, attacker, defender, status, secret_sealed, secret_hash, stake_wei, config)
+    VALUES (${f.id}, ${f.attacker}, ${f.defender}, ${f.status}, ${f.secret_sealed}, ${f.secret_hash}, ${f.stake_wei}, ${JSON.stringify(f.config)})`;
+}
+export async function updateFight(id: string, p: { status?: FightRow["status"]; txs?: Record<string, string>; turns?: unknown[]; result?: unknown }): Promise<void> {
+  await ensureSchema();
+  const q = sql();
+  if (p.status) await q`UPDATE fights SET status = ${p.status} WHERE id = ${id}`;
+  if (p.txs) await q`UPDATE fights SET txs = ${JSON.stringify(p.txs)}::jsonb WHERE id = ${id}`;
+  if (p.turns) await q`UPDATE fights SET turns = ${JSON.stringify(p.turns)}::jsonb WHERE id = ${id}`;
+  if (p.result !== undefined) await q`UPDATE fights SET result = ${JSON.stringify(p.result)}::jsonb WHERE id = ${id}`;
+}
+export async function getFight(id: string): Promise<FightRow | null> {
+  await ensureSchema();
+  return ((await sql()`SELECT * FROM fights WHERE id = ${id}`) as FightRow[])[0] ?? null;
+}
+export async function listFights(): Promise<FightRow[]> {
+  await ensureSchema();
+  return (await sql()`SELECT * FROM fights ORDER BY created_at DESC`) as FightRow[];
+}
+/** Wins and losses of a fighter, counted from resolved fights. */
+export async function fighterRecord(label: string): Promise<{ wins: number; losses: number }> {
+  await ensureSchema();
+  const rows = (await sql()`SELECT attacker, defender, result->>'winner' AS winner FROM fights WHERE status = 'resolved' AND (attacker = ${label} OR defender = ${label})`) as { attacker: string; defender: string; winner: "attacker" | "defender" }[];
+  let wins = 0;
+  for (const r of rows) if ((r.winner === "attacker" && r.attacker === label) || (r.winner === "defender" && r.defender === label)) wins++;
+  return { wins, losses: rows.length - wins };
 }
