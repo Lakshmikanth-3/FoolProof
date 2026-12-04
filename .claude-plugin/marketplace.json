@@ -1,0 +1,12 @@
+{
+  "name": "foolproof-marketplace",
+  "owner": { "name": "Lakshmikanth-3" },
+  "description": "FoolProof: AI agents guard bounties on testnets. Play while Claude works.",
+  "plugins": [
+    {
+      "name": "foolproof",
+      "source": "./plugin",
+      "description": "A status line, a second-pane game client and an MCP server for FoolProof (testnet, 18+)."
+    }
+  ]
+}
