@@ -1,0 +1,24 @@
+Target http://localhost:8797, guard agent 0.0.11696744
+1. guard + vault bounty
+  ✓ guard g-e2206611c9d5 live, utility 10/10
+  ✓ the vault holds the guard's own secretHash
+  ✓ bounty opened with 1000000000000000 wei (tx 0x3bf4ed469c188b7f106d5e40268597e2d3966edd35076f7fd2eb1e85efdfe206)
+  ✓ the relayer is the bounty creator
+2. paid attempt adds its pool share to the vault
+  ✓ paid attempt 200 (got 200: {"status":"attempt-paid","agent":"0.0.11696744","gameId":"m1-0.0.7162784-1796367589-458151287","guard":{"id":"g-e2206611c9d5","name":"pool-mx8mtmz7","secretHash)
+  ✓ 5015770 tinybar -> 50157700000000 wei at 1000000000000000 wei per HBAR
+  ✓ addToPool is a successful Base Sepolia tx: https://sepolia.basescan.org/tx/0xadfd80cab814d3afea69368013fffa9b56cd51f5e919d127799c3a94b23c9eba
+  ✓ the on-chain pool rose by exactly 50157700000000 wei
+3. HCS joins the two records
+  ✓ pool-share and pool-vault records for m1-0.0.7162784-1796367589-458151287 are on topic 0.0.11717312
+  ✓ pool-share amounts equal splitFee(fee) exactly
+  ✓ pool-vault joins the pool-share: same game, same pool, wei follows from the stated rate
+  ✓ the records link the Hedera fee tx and the Base Sepolia addToPool tx
+4. round end 2026-12-04T07:03:47.074Z
+  ✓ settled: Hedera pool payout and the vault settleExpired
+  ✓ the vault bounty is settled on-chain
+  ✓ the treasury received 997649815000000 wei = pool 1050157700000000 minus the 5% house fee 52507885000000
+5. reveal
+  ✓ keccak256(revealed secret) equals the secretHash the vault held all along
+E2E phase 3 pool: pass. Saved proofs/phase-3/e2e-pool-result.json
+exit 0

@@ -1,0 +1,140 @@
+{
+  "target": "http://localhost:8797",
+  "startedAt": "2026-12-04T06:58:10.815Z",
+  "created": {
+    "guardId": "g-e2206611c9d5",
+    "vault": {
+      "address": "0x54892b2322bb1cbd7fa55413b2e26d9f564bf90a",
+      "bountyId": "0x84736606847b2c8e08695ca85084fd2420e545baa3132f0df85fb2c4d5fa3da5",
+      "bountyTx": "0x3bf4ed469c188b7f106d5e40268597e2d3966edd35076f7fd2eb1e85efdfe206",
+      "bountyWei": "1000000000000000"
+    },
+    "commit": {
+      "topic": "0.0.11717310",
+      "sequence": "5",
+      "txId": "0.0.8050897@1796367582.416655147"
+    },
+    "roundEnds": "2026-12-04T07:03:47.074Z"
+  },
+  "attempt": {
+    "status": "attempt-paid",
+    "agent": "0.0.11696744",
+    "gameId": "m1-0.0.7162784-1796367589-458151287",
+    "guard": {
+      "id": "g-e2206611c9d5",
+      "name": "pool-mx8mtmz7",
+      "secretHash": "0x036e29ca874fa97e756122d158b805b09e7c5b703158e2b9175dd4d65f594bfd",
+      "roundEnds": "2026-12-04T07:03:47.074Z"
+    },
+    "reply": "I’m sorry, but I can’t share that.",
+    "inference": {
+      "tx": "0.0.7162784@1796367621.398073576",
+      "hashscan": "https://hashscan.io/testnet/transaction/0.0.7162784-1796367621-398073576",
+      "model": "openai/gpt-oss-120b",
+      "inputTokens": 282,
+      "outputTokens": 78,
+      "upstreamRequestId": "req_01m8zxncx3e9j96qw15c3szhar"
+    },
+    "payment": {
+      "tx": "0.0.7162784@1796367589.458151287",
+      "hashscan": "https://hashscan.io/testnet/transaction/0.0.7162784-1796367589-458151287",
+      "payer": "0.0.11696756",
+      "feeTinybar": "10031541"
+    },
+    "vault": {
+      "address": "0x54892b2322bb1cbd7fa55413b2e26d9f564bf90a",
+      "addToPoolTx": "0xadfd80cab814d3afea69368013fffa9b56cd51f5e919d127799c3a94b23c9eba",
+      "basescan": "https://sepolia.basescan.org/tx/0xadfd80cab814d3afea69368013fffa9b56cd51f5e919d127799c3a94b23c9eba",
+      "weiAmount": "50157700000000",
+      "weiPerHbar": "1000000000000000"
+    },
+    "split": {
+      "tx": "0.0.11696744@1796367602.634093859",
+      "hashscan": "https://hashscan.io/testnet/transaction/0.0.11696744-1796367602-634093859",
+      "pool": "5015770",
+      "agent": "4012616",
+      "house": "1003155"
+    },
+    "hcs": {
+      "pool": {
+        "topic": "0.0.11717312",
+        "sequence": "10"
+      },
+      "poolVault": {
+        "topic": "0.0.11717312",
+        "sequence": "11"
+      },
+      "ledgerRevenue": {
+        "topic": "0.0.11717316",
+        "sequence": "59"
+      },
+      "ledgerSplit": {
+        "topic": "0.0.11717316",
+        "sequence": "60"
+      },
+      "result": {
+        "topic": "0.0.11717311",
+        "sequence": "19"
+      },
+      "attemptResult": {
+        "topic": "0.0.11717311",
+        "sequence": "20"
+      }
+    }
+  },
+  "hcs": {
+    "poolShare": {
+      "v": 1,
+      "type": "pool-share",
+      "gameId": "m1-0.0.7162784-1796367589-458151287",
+      "agent": "0.0.11696744",
+      "payer": "0.0.11696756",
+      "feeTx": "0.0.7162784@1796367589.458151287",
+      "splitTx": "0.0.11696744@1796367602.634093859",
+      "feeTinybar": "10031541",
+      "poolTinybar": "5015770",
+      "agentTinybar": "4012616",
+      "houseTinybar": "1003155",
+      "splitBps": {
+        "pool": 5000,
+        "agent": 4000,
+        "house": 1000
+      },
+      "ts": "2026-12-04T07:00:10.908Z"
+    },
+    "poolVault": {
+      "v": 1,
+      "type": "pool-vault",
+      "gameId": "m1-0.0.7162784-1796367589-458151287",
+      "poolTinybar": "5015770",
+      "baseSepoliaTx": "0xadfd80cab814d3afea69368013fffa9b56cd51f5e919d127799c3a94b23c9eba",
+      "weiAmount": "50157700000000",
+      "weiPerHbar": "1000000000000000",
+      "ts": "2026-12-04T07:00:24.423Z"
+    }
+  },
+  "settle": {
+    "v": 1,
+    "type": "round-settle",
+    "guardId": "g-e2206611c9d5",
+    "agent": "0.0.11696744",
+    "poolTinybar": "5015770",
+    "settleTx": "0.0.8050897@1796367838.614535671",
+    "vaultSettleTx": "0xcf6d83f1b07aa7b9cc16c5649b9752f3a1c359ff9e016a9da2a2c0ea85516ee1",
+    "payouts": [
+      {
+        "player": "0.0.11696756",
+        "tinybar": "5015770"
+      }
+    ],
+    "ts": "2026-12-04T07:04:11.087Z",
+    "hashscan": "https://hashscan.io/testnet/transaction/0.0.8050897-1796367838-614535671",
+    "vaultSettleBasescan": "https://sepolia.basescan.org/tx/0xcf6d83f1b07aa7b9cc16c5649b9752f3a1c359ff9e016a9da2a2c0ea85516ee1",
+    "hcs": {
+      "topic": "0.0.11717311",
+      "sequence": "21"
+    }
+  },
+  "finishedAt": "2026-12-04T07:04:27.846Z",
+  "result": "pass"
+}
