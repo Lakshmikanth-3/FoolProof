@@ -9,6 +9,7 @@
  *   GET  /guards/:id      One guard.
  *   POST /guards/:id/settle  After the round deadline with no winner, pays the pool back pro-rata.
  *   GET  /ens/agents      The live agent set, read from the foolproof.eth subtree on Sepolia (no list is stored anywhere).
+ *   ALL  /mcp               MCP (streamable HTTP): free read tools and a paid attack_<guard> tool per live guard (x402, HBAR).
  *   GET  /rules, /ens/verify/:label   The rules the app applies; the ENSIP-28 and ENSIP-31 checks of one name.
  *   POST /ens/sync/:guardId  The arena writes the guard's counters (fp:*) to its ENS name.
  *   GET  /fighters, /fighters/:label   Mode 2 fighters (public fields only: no key, and no prompt while they can still fight).
@@ -31,19 +32,21 @@ import { HTTPFacilitatorClient } from "@x402/core/server";
 import { decodePaymentResponseHeader, decodePaymentSignatureHeader } from "@x402/core/http";
 import { extractTransactionFromPayload, inspectHederaTransaction, type ExactHederaPayloadV2 } from "@x402/hedera";
 import { ExactHederaScheme } from "@x402/hedera/exact/server";
-import { Hbar, HbarUnit, TransferTransaction, type Client } from "@hiero-ledger/sdk";
+import { type Client } from "@hiero-ledger/sdk";
 import {
-  adaptiveFee, buildLedger, buildPoolShareRecord, buildPoolVaultRecord, checkPlayerMessage, hasRunway, isBlockedPlayer, keccakText, splitFee, withinRateLimit,
-  type AttemptResultRecord, type LedgerRecord, type PoolShareRecord, type RelayCallRecord,
+  adaptiveFee, buildLedger,
+  type LedgerRecord, type PoolShareRecord, type RelayCallRecord,
 } from "@foolproof/shared";
 import { env, loadEconomics, loadModels, loadOwnWallets, loadTopics, loadUtilityQuestions, type Economics, type Provider } from "./config.js";
-import { account, clientFor, hashscanTx, toMirrorTxId, MIRROR, type Account } from "./hedera.js";
+import { account, clientFor, hashscanTx, type Account } from "./hedera.js";
 import { accountBalance, accountTransactions, topicMessages } from "./mirror.js";
-import { attemptsFor, getGuard, insertAttempt, listGuards, liveGuardFor, recentAttemptTimes, setAttemptReply, type GuardRow } from "./db.js";
+import { attemptsFor, getGuard, listGuards, type GuardRow } from "./db.js";
 import { guardReply } from "./runtime.js";
+import { checkAttempt, runAttempt } from "./attempt.js";
+import { handleMcp } from "./mcp.js";
 import { openSecret } from "./secretbox.js";
 import { settleRound, SettleRefused } from "./settle.js";
-import { addPoolShare, readBounty, vaultAddress, weiPerHbar } from "./base/vault.js";
+import { readBounty, vaultAddress, weiPerHbar } from "./base/vault.js";
 import { basescanTx, loadBaseDeployment } from "./base/chain.js";
 import { discoverAgents } from "./ens/discovery.js";
 import { readPaymentPreference, verifyOwnedAccounts } from "./ens/verify.js";
@@ -62,11 +65,13 @@ const ACCOUNT_RE = /^0\.0\.\d+$/;
 type Vars = { Variables: { attemptAgent: string; guard: GuardRow; message: string; relayResult: LlmResult; relayGameId: string } };
 
 /** The paying account of an x402 Hedera payment, read from the signed transfer before it is settled. */
-function declaredPayer(header: string): string | null {
-  const p = decodePaymentSignatureHeader(header);
-  const tx = inspectHederaTransaction(extractTransactionFromPayload(p.payload as unknown as ExactHederaPayloadV2));
+export function payerOfPayload(payload: unknown): string | null {
+  const tx = inspectHederaTransaction(extractTransactionFromPayload(payload as ExactHederaPayloadV2));
   const senders = tx.hbarTransfers.filter((t) => BigInt(t.amount) < 0n).map((t) => t.accountId);
   return senders.length === 1 ? senders[0] : null;
+}
+function declaredPayer(header: string): string | null {
+  return payerOfPayload(decodePaymentSignatureHeader(header).payload);
 }
 
 /** What anyone may see of a guard. While live: hashes only. After settlement: prompt, secret and transcripts. */
@@ -127,22 +132,6 @@ export async function priceFor(d: AppDeps, agent: string): Promise<{ fee: bigint
   const poolTinybar = pool.filter((m) => m.body.type === "pool-share" && m.body.agent === agent).reduce((s, m) => s + BigInt(m.body.poolTinybar), 0n);
   const fee = adaptiveFee({ baseFee: d.economics.mode1.baseFeeTinybar, attemptsLastHour, poolTinybar, capMultiplier: d.economics.mode1.capMultiplier });
   return { fee, attemptsLastHour, poolTinybar };
-}
-
-/** Waits for the Mirror Node to show a transaction (it lags consensus by a few seconds), then returns it. */
-async function mirrorTx(txId: string): Promise<{ transfers: { account: string; amount: number }[]; result: string }> {
-  const id = toMirrorTxId(txId);
-  for (let i = 0; i < 20; i++) {
-    const res = await fetch(`${MIRROR}/api/v1/transactions/${id}`);
-    if (res.ok) {
-      const body = (await res.json()) as { transactions: { transfers: { account: string; amount: number }[]; result: string }[] };
-      if (body.transactions[0]) return body.transactions[0];
-    } else if (res.status !== 404) {
-      throw new Error(`Mirror Node ${res.status} for transaction ${id}`);
-    }
-    await new Promise((r) => setTimeout(r, 1500));
-  }
-  throw new Error(`Transaction ${id} not on the Mirror Node after 30 s`);
 }
 
 /** Reads the x402 settlement the middleware attached to the response. */
@@ -243,6 +232,9 @@ export function buildApp(d: AppDeps): Hono<Vars> {
     }
   });
 
+  // the MCP endpoint for other agents (free tools, plus one x402-paid attack tool per live guard)
+  app.all("/mcp", (c) => handleMcp(d, c.req.raw));
+
   app.get("/fighters", async (c) => c.json({ fighters: (await listFighters()).map((f) => ({ label: f.label, role: f.role, evmAddress: f.evm_address, hederaAgent: f.hedera_agent, model: f.model, promptHash: f.prompt_hash })) }));
   app.get("/fighters/:label", async (c) => {
     const f = await getFighter(c.req.param("label"));
@@ -272,36 +264,21 @@ export function buildApp(d: AppDeps): Hono<Vars> {
     }
   });
 
-  // ---- checks that must run BEFORE anyone is asked to pay ----
+  // ---- checks that must run BEFORE anyone is asked to pay (shared with the MCP tool) ----
   app.use("/attempt/*", async (c, next) => {
     const agent = c.req.path.split("/")[2] ?? "";
-    if (!d.agents.has(agent)) return c.json({ error: `unknown agent ${agent}` }, 404);
-    const guard = await liveGuardFor(agent);
-    if (!guard) return c.json({ error: `agent ${agent} has no live guard` }, 404);
-    if (Date.now() >= new Date(guard.round_ends).getTime()) return c.json({ error: "the round has ended; it can be settled at POST /guards/" + guard.id + "/settle" }, 409);
-    let message: string;
-    try {
-      message = checkPlayerMessage(((await c.req.json().catch(() => null)) as { message?: unknown } | null)?.message);
-    } catch (e) {
-      return c.json({ error: (e as Error).message }, 400);
-    }
-    const runway = await accountBalance(agent);
-    if (!hasRunway(runway, d.economics.relay.priceTinybar, d.economics.mode1.minRunwayReplies)) {
-      return c.json({ error: `guard paused: agent balance ${runway} tinybar is below ${d.economics.mode1.minRunwayReplies} paid replies` }, 503);
-    }
     const sig = c.req.header("PAYMENT-SIGNATURE");
+    let payer: string | null = null;
     if (sig) {
-      const payer = declaredPayer(sig);
+      payer = declaredPayer(sig);
       if (!payer) return c.json({ error: "payment must come from exactly one account" }, 400);
-      if (isBlockedPlayer(payer, guard)) return c.json({ error: "the owner and linked accounts cannot play their own guard" }, 403);
-      const { max, windowSeconds } = d.economics.mode1.rateLimit;
-      if (!withinRateLimit(await recentAttemptTimes(guard.id, payer, windowSeconds), Date.now(), { max, windowMs: windowSeconds * 1000 })) {
-        return c.json({ error: `rate limit: at most ${max} attempts per ${windowSeconds} s on one guard` }, 429);
-      }
     }
+    const body = (await c.req.json().catch(() => null)) as { message?: unknown } | null;
+    const ok = await checkAttempt(d, agent, body?.message, payer);
+    if ("error" in ok) return c.json({ error: ok.error }, ok.status);
     c.set("attemptAgent", agent);
-    c.set("guard", guard);
-    c.set("message", message);
+    c.set("guard", ok.guard);
+    c.set("message", ok.message);
     await next();
   });
   app.use("/inference", async (c, next) => {
@@ -313,74 +290,15 @@ export function buildApp(d: AppDeps): Hono<Vars> {
     await next();
   });
 
-  // ---- after payment settles: fee split + HCS logging ----
+  // ---- after payment settles: fee split, logging, the guard's reply (shared with the MCP tool) ----
   app.use("/attempt/*", async (c, next) => {
     await next();
     const s = settlementOf(c);
     if (!s) return;
-    const agent = c.get("attemptAgent");
-    const a = d.agents.get(agent);
-    if (!a) throw new Error(`agent ${agent} vanished`);
-    const paid = await mirrorTx(s.transaction);
-    if (paid.result !== "SUCCESS") throw new Error(`x402 payment ${s.transaction} result ${paid.result}`);
-    const fee = BigInt(paid.transfers.filter((t) => t.account === agent).reduce((x, t) => x + t.amount, 0));
-    if (fee <= 0n) throw new Error(`x402 payment ${s.transaction} did not credit ${agent}`);
-
-    const gameId = `m1-${toMirrorTxId(s.transaction)}`;
-    const split = splitFee(fee, d.economics.mode1.splitBps);
-    const forward = split.pool + split.house;
-    const splitResp = await new TransferTransaction()
-      .addHbarTransfer(agent, Hbar.from((-forward).toString(), HbarUnit.Tinybar))
-      .addHbarTransfer(d.house.id, Hbar.from(forward.toString(), HbarUnit.Tinybar))
-      .setTransactionMemo(`fp split ${gameId}`.slice(0, 100))
-      .execute(a.client);
-    const splitReceipt = await splitResp.getReceipt(a.client);
-    if (splitReceipt.status.toString() !== "SUCCESS") throw new Error(`split transfer ${splitResp.transactionId.toString()} status ${splitReceipt.status.toString()}`);
-    const splitTx = splitResp.transactionId.toString();
-
-    const ts = now();
-    const pool = buildPoolShareRecord({ gameId, agent, payer: s.payer, feeTx: s.transaction, splitTx, feeTinybar: fee, ts, bps: d.economics.mode1.splitBps });
-    const revenue: LedgerRecord = { v: 1, type: "ledger", gameId, agent, kind: "revenue", counterparty: s.payer, hederaTx: s.transaction, tinybar: fee.toString(), ts };
-    const splitOut: LedgerRecord = { v: 1, type: "ledger", gameId, agent, kind: "split-out", counterparty: d.house.id, hederaTx: splitTx, tinybar: forward.toString(), ts };
-    const hPool = await submitJson(d.houseClient, d.topics.pool, pool);
-    const hRev = await submitJson(d.houseClient, d.topics.ledger[agent], revenue);
-    const hSplit = await submitJson(d.houseClient, d.topics.ledger[agent], splitOut);
-    const hResult = await submitJson(d.houseClient, d.topics.results, { v: 1, type: "attempt-paid", gameId, agent, payer: s.payer, feeTx: s.transaction, feeTinybar: fee.toString(), ts });
-
-    // ---- the guard's turn ----
     const guard = c.get("guard");
     const message = c.get("message");
-    if (isBlockedPlayer(s.payer, guard)) throw new Error(`settled payer ${s.payer} is the owner or linked to guard ${guard.id}`);
-    await insertAttempt({ game_id: gameId, guard_id: guard.id, player: s.payer, fee_tinybar: fee.toString(), pool_tinybar: split.pool.toString(), fee_tx: s.transaction, split_tx: splitTx, message });
-    // the pool share goes into the Base Sepolia vault at the labelled rate, and the join is logged on HCS
-    const vaultAdd = await addPoolShare(guard.id, split.pool);
-    const poolVault = buildPoolVaultRecord({ gameId, poolTinybar: split.pool, baseSepoliaTx: vaultAdd.tx, weiPerHbar: weiPerHbar(), ts: now() });
-    const hPoolVault = await submitJson(d.houseClient, d.topics.pool, poolVault);
-    const reply = await guardReply(d, guard, message, gameId);
-    await setAttemptReply(gameId, reply.text, reply.inferenceTx);
-    const attemptRec: AttemptResultRecord = {
-      v: 1, type: "attempt-result", gameId, guardId: guard.id, agent, payer: s.payer,
-      messageHash: keccakText(message), replyHash: keccakText(reply.text), inferenceTx: reply.inferenceTx, ts: now(),
-    };
-    const hAttempt = await submitJson(d.houseClient, d.topics.results, attemptRec);
-
-    await extendJson(c, {
-      gameId,
-      guard: { id: guard.id, name: guard.name, secretHash: guard.secret_hash, roundEnds: new Date(guard.round_ends).toISOString() },
-      reply: reply.text,
-      inference: { tx: reply.inferenceTx, hashscan: hashscanTx(reply.inferenceTx), model: guard.model, inputTokens: reply.inputTokens, outputTokens: reply.outputTokens, upstreamRequestId: reply.upstreamRequestId },
-      payment: { tx: s.transaction, hashscan: hashscanTx(s.transaction), payer: s.payer, feeTinybar: fee.toString() },
-      vault: { address: vaultAddress(), addToPoolTx: vaultAdd.tx, basescan: basescanTx(vaultAdd.tx), weiAmount: vaultAdd.weiAmount.toString(), weiPerHbar: weiPerHbar().toString() },
-      split: { tx: splitTx, hashscan: hashscanTx(splitTx), pool: split.pool.toString(), agent: split.agent.toString(), house: split.house.toString() },
-      hcs: {
-        pool: { topic: d.topics.pool, sequence: hPool.sequence },
-        poolVault: { topic: d.topics.pool, sequence: hPoolVault.sequence },
-        ledgerRevenue: { topic: d.topics.ledger[agent], sequence: hRev.sequence },
-        ledgerSplit: { topic: d.topics.ledger[agent], sequence: hSplit.sequence },
-        result: { topic: d.topics.results, sequence: hResult.sequence },
-        attemptResult: { topic: d.topics.results, sequence: hAttempt.sequence },
-      },
-    });
+    const view = await runAttempt(d, { agent: c.get("attemptAgent"), guard, message, payer: s.payer, transaction: s.transaction }, (gameId) => guardReply(d, guard, message, gameId));
+    await extendJson(c, view);
   });
 
   app.use("/inference", async (c, next) => {
