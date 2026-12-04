@@ -18,7 +18,8 @@
     "e2e:phase1": "npm run build && tsx scripts/e2e-phase1.ts",
     "ens:spike": "tsx scripts/ens-spike.ts",
     "e2e:phase2": "npm run build && tsx scripts/e2e-phase2.ts",
-    "guard:create": "tsx scripts/create-guard.ts"
+    "guard:create": "tsx scripts/create-guard.ts",
+    "e2e:phase3": "npm run build && tsx scripts/e2e-phase3.ts"
   },
   "engines": {
     "node": ">=22"
