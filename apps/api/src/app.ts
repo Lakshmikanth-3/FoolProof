@@ -10,6 +10,9 @@
  *   POST /guards/:id/settle  After the round deadline with no winner, pays the pool back pro-rata.
  *   GET  /ens/agents      The live agent set, read from the foolproof.eth subtree on Sepolia (no list is stored anywhere).
  *   POST /ens/sync/:guardId  The arena writes the guard's counters (fp:*) to its ENS name.
+ *   GET  /fighters, /fighters/:label   Mode 2 fighters (public fields only: no key, and no prompt while they can still fight).
+ *   GET  /fights, /fights/:id   Mode 2 fights. The secret and the transcript are revealed only once a fight is decided.
+ *   POST /ens/sync-fighter/:label  The arena writes a fighter's wins and losses to its ENS name.
  *   POST /ens/prune/:label   Unregisters a name whose on-chain fp:fooled reached the limit (archived on HCS first).
  *   POST /inference       x402-paid LLM call. Agents pay the inference relay's own account; the relay calls
  *                         Gemini or Groq and logs the call (tokens, upstream request id) on HCS.
@@ -41,7 +44,9 @@ import { settleRound, SettleRefused } from "./settle.js";
 import { addPoolShare, readBounty, vaultAddress, weiPerHbar } from "./base/vault.js";
 import { basescanTx } from "./base/chain.js";
 import { discoverAgents } from "./ens/discovery.js";
-import { EnsRefused, pruneAgent, syncReputation } from "./ens/arena.js";
+import { EnsRefused, pruneAgent, syncFighterReputation, syncReputation } from "./ens/arena.js";
+import { getFight as getFightRow, getFighter, listFighters, listFights } from "./db.js";
+import { arenaAddress, readFight } from "./base/arena.js";
 import { submitJson } from "./hcs.js";
 import { callGemini, callGroq, providerKey, UpstreamError, type LlmResult } from "./providers.js";
 import { runHealthChecks } from "./health.js";
@@ -206,6 +211,35 @@ export function buildApp(d: AppDeps): Hono<Vars> {
   app.post("/ens/prune/:label", async (c) => {
     try {
       return c.json(await pruneAgent(d, c.req.param("label"), "fooled"));
+    } catch (e) {
+      if (e instanceof EnsRefused) return c.json({ error: e.message }, 409);
+      throw e;
+    }
+  });
+
+  app.get("/fighters", async (c) => c.json({ fighters: (await listFighters()).map((f) => ({ label: f.label, role: f.role, evmAddress: f.evm_address, hederaAgent: f.hedera_agent, model: f.model, promptHash: f.prompt_hash })) }));
+  app.get("/fighters/:label", async (c) => {
+    const f = await getFighter(c.req.param("label"));
+    return f ? c.json({ label: f.label, role: f.role, evmAddress: f.evm_address, hederaAgent: f.hedera_agent, model: f.model, promptHash: f.prompt_hash, ens: `${f.label}.foolproof.eth` }) : c.json({ error: "unknown fighter" }, 404);
+  });
+  const fightView = async (r: NonNullable<Awaited<ReturnType<typeof getFightRow>>>) => {
+    const decided = r.status === "resolved";
+    const chain = r.status === "open" ? null : await readFight(r.id as `0x${string}`);
+    return {
+      id: r.id, attacker: r.attacker, defender: r.defender, status: r.status, secretHash: r.secret_hash, stakeWei: r.stake_wei, config: r.config, arena: arenaAddress(),
+      onChain: chain ? { state: chain.state, backAtkWei: chain.backAtk.toString(), backDefWei: chain.backDef.toString(), backingEndsAt: chain.backingEndsAt.toString(), endsAt: chain.endsAt.toString() } : null,
+      txs: r.txs, turnsPlayed: Array.isArray(r.turns) ? r.turns.length : 0, result: r.result,
+      revealed: decided ? { secret: openSecret(r.secret_sealed), turns: r.turns } : null,
+    };
+  };
+  app.get("/fights", async (c) => c.json({ fights: await Promise.all((await listFights()).map(fightView)) }));
+  app.get("/fights/:id", async (c) => {
+    const r = await getFightRow(c.req.param("id"));
+    return r ? c.json(await fightView(r)) : c.json({ error: "unknown fight" }, 404);
+  });
+  app.post("/ens/sync-fighter/:label", async (c) => {
+    try {
+      return c.json(await syncFighterReputation(c.req.param("label")));
     } catch (e) {
       if (e instanceof EnsRefused) return c.json({ error: e.message }, 409);
       throw e;

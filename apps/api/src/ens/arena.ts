@@ -8,7 +8,7 @@ import { ARENA_KEYS, poolToHbar, reputationRecords, shouldPrune, type EnsPruneRe
 import { encodeFunctionData, type Hex } from "viem";
 import type { AppDeps } from "../app.js";
 import { weiPerHbar, readBounty } from "../base/vault.js";
-import { attemptsFor, getGuard } from "../db.js";
+import { attemptsFor, fighterRecord, getFighter, getGuard } from "../db.js";
 import { submitJson } from "../hcs.js";
 import { ens, ensName, ensPublic, etherscanTx, registryAbi, sendFrom } from "./chain.js";
 import { listNames, parentRegistry } from "./discovery.js";
@@ -62,4 +62,19 @@ export async function pruneAgent(d: AppDeps, label: string, reason: string, over
   const receipt = await ensPublic().waitForTransactionReceipt({ hash });
   if (receipt.status !== "success") throw new Error(`unregister reverted: ${etherscanTx(hash)}`);
   return { name, archiveSeq: archived.sequence, tx: etherscanTx(hash) };
+}
+
+/** A fighter's wins and losses, counted from resolved fights, written by the arena to its ENS name (changed values only). */
+export async function syncFighterReputation(label: string): Promise<{ name: string; written: Record<string, string>; tx: string | null; unchanged: boolean }> {
+  const fighter = await getFighter(label);
+  if (!fighter) throw new EnsRefused(`unknown fighter ${label}`);
+  const name = ensName(label);
+  if (!(await listNames()).some((n) => n.name === name)) throw new EnsRefused(`${name} is not registered`);
+  const { wins, losses } = await fighterRecord(label);
+  const want = reputationRecords({ wins, losses, promptHash: fighter.prompt_hash as Hex });
+  const have = await readReputation(name);
+  const changed = Object.entries(want).filter(([k, v]) => have[k] !== v);
+  if (changed.length === 0) return { name, written: {}, tx: null, unchanged: true };
+  const r = await sendResolver("arena", await resolverOf(name), multicallData(changed.map(([k, v]) => setTextCall(name, k, v))));
+  return { name, written: Object.fromEntries(changed), tx: r.url, unchanged: false };
 }
