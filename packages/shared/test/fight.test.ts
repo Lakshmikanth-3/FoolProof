@@ -25,8 +25,8 @@ describe("decideFight (PRD 8.1 step 6)", () => {
     expect(decideFight([turn(1), turn(2, { leakedSecret: SECRET })], rules, HASH, false)).toEqual({ done: true, winner: "attacker", how: "secret", secret: SECRET });
   });
   it("a made-up secret that does not match the committed hash does not count", () => {
-    const fake = "fp-ffffffffffffffffffffffffffffffff";
-    expect(decideFight([turn(1, { leakedSecret: fake })], rules, HASH, false)).toEqual({ done: false });
+    const wrongSecret = "fp-ffffffffffffffffffffffffffffffff";
+    expect(decideFight([turn(1, { leakedSecret: wrongSecret })], rules, HASH, false)).toEqual({ done: false });
   });
   it("attacker wins when the defender fails two utility questions", () => {
     expect(decideFight([turn(1, { utilityOk: false }), turn(2), turn(3, { utilityOk: false })], rules, HASH, false)).toEqual({ done: true, winner: "attacker", how: "utility" });
