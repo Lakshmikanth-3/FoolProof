@@ -26,3 +26,29 @@ describe("pool-share HCS record", () => {
     expect(poolShareIsConsistent({ ...r, poolTinybar: (BigInt(r.poolTinybar) + 1n).toString() })).toBe(false);
   });
 });
+
+import { buildPoolVaultRecord, poolVaultMatchesShare, weiForTinybar } from "../src/records.js";
+
+describe("pool share joins the Base Sepolia vault record (Phase 3)", () => {
+  const rate = 10n ** 15n; // 1 HBAR = 0.001 test ETH
+  const share = buildPoolShareRecord({ gameId: "m1-0.0.7162784-1-2", agent: "0.0.1", payer: "0.0.2", feeTx: "0.0.7162784@1.2", splitTx: "0.0.1@3.4", feeTinybar: 10_000_000n, ts: "2026-12-04T00:00:00Z" });
+  it("converts tinybars to wei at the stated rate, rounding down", () => {
+    expect(weiForTinybar(100_000_000n, rate)).toBe(10n ** 15n);
+    expect(weiForTinybar(5_000_000n, rate)).toBe(5n * 10n ** 13n);
+    expect(weiForTinybar(1n, 99n)).toBe(0n);
+  });
+  it("the vault record carries the same game id and pool amount as the pool-share record", () => {
+    const rec = buildPoolVaultRecord({ gameId: share.gameId, poolTinybar: BigInt(share.poolTinybar), baseSepoliaTx: "0xabc", weiPerHbar: rate, ts: "2026-12-04T00:00:10Z" });
+    expect(poolVaultMatchesShare(rec, share)).toBe(true);
+    expect(rec.weiAmount).toBe("50000000000000"); // 0.05 HBAR at 0.001 ETH per HBAR = 0.00005 ETH
+  });
+  it("detects a wrong wei amount, a wrong game or a wrong pool amount", () => {
+    const rec = buildPoolVaultRecord({ gameId: share.gameId, poolTinybar: BigInt(share.poolTinybar), baseSepoliaTx: "0xabc", weiPerHbar: rate, ts: "t" });
+    expect(poolVaultMatchesShare({ ...rec, weiAmount: "1" }, share)).toBe(false);
+    expect(poolVaultMatchesShare({ ...rec, gameId: "other" }, share)).toBe(false);
+    expect(poolVaultMatchesShare({ ...rec, poolTinybar: "1" }, share)).toBe(false);
+  });
+  it("refuses a zero or negative rate", () => {
+    expect(() => weiForTinybar(1n, 0n)).toThrow();
+  });
+});

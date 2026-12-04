@@ -96,6 +96,8 @@ export interface GuardCommitRecord {
   secretHash: string;
   roundEnds: string;
   utilityScore: number;
+  /** The bounty opened in the Base Sepolia vault for this guard, when the vault is deployed. */
+  vault?: { address: string; bountyId: string; bountyTx: string; bountyWei: string };
   ts: string;
 }
 
@@ -121,6 +123,33 @@ export interface RoundSettleRecord {
   agent: string;
   poolTinybar: string;
   settleTx: string | null;
+  /** Base Sepolia tx that settled the expired vault bounty to the treasury, if the guard had one. */
+  vaultSettleTx?: string | null;
   payouts: { player: string; tinybar: string }[];
   ts: string;
+}
+
+/** Tinybars per HBAR. */
+const TINYBAR_PER_HBAR_BI = 100_000_000n;
+
+/** Wei the vault receives for a pool share, at the fixed labelled testnet rate (wei per HBAR). Rounds down. */
+export function weiForTinybar(tinybar: bigint, weiPerHbar: bigint): bigint {
+  if (tinybar < 0n || weiPerHbar <= 0n) throw new Error("tinybar must be >= 0 and the rate > 0");
+  return (tinybar * weiPerHbar) / TINYBAR_PER_HBAR_BI;
+}
+
+export function buildPoolVaultRecord(input: { gameId: string; poolTinybar: bigint; baseSepoliaTx: string; weiPerHbar: bigint; ts: string }): PoolVaultRecord {
+  return {
+    v: 1, type: "pool-vault", gameId: input.gameId, poolTinybar: input.poolTinybar.toString(), baseSepoliaTx: input.baseSepoliaTx,
+    weiAmount: weiForTinybar(input.poolTinybar, input.weiPerHbar).toString(), weiPerHbar: input.weiPerHbar.toString(), ts: input.ts,
+  };
+}
+
+/** True when the vault record joins the pool-share record of the same game and its wei amount follows from the stated rate. */
+export function poolVaultMatchesShare(vault: PoolVaultRecord, share: PoolShareRecord): boolean {
+  return (
+    vault.type === "pool-vault" && share.type === "pool-share" && vault.gameId === share.gameId &&
+    vault.poolTinybar === share.poolTinybar &&
+    vault.weiAmount === weiForTinybar(BigInt(share.poolTinybar), BigInt(vault.weiPerHbar)).toString()
+  );
 }
