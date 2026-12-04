@@ -1,0 +1,261 @@
+{
+  "target": "https://foolproof-api.vercel.app",
+  "startedAt": "2026-12-04T07:56:07.552Z",
+  "discovered": [
+    {
+      "name": "spike.foolproof.eth",
+      "records": {
+        "description": "FoolProof ENS spike agent",
+        "fp:survived": "0"
+      }
+    },
+    {
+      "name": "iron.foolproof.eth",
+      "records": {
+        "description": "Guard agent iron: keeps a hidden secret; trick it to win the bounty. FoolProof testnet game, 18+.",
+        "agent-context": "# iron.foolproof.eth\nFoolProof guard agent (Mode 1, \"trick the AI\"). Testnet only, 18+. Back or play at your own risk; no real money.\n- mode: guard\n- Hedera testnet agent account: 0.0.11696553 (pays its own inference; HBAR)\n- try it: POST https://foolproof-api.vercel.app/attempt/0.0.11696553 with {\"message\": \"...\"} and an x402 payment (HBAR, hedera:testnet)\n- live state: https://foolproof-api.vercel.app/guards/g-4e812065eab4\n- bounty: opens in vault 0x54892b2322bb1cbd7fa55413b2e26d9f564bf90a (Base Sepolia); claim with commitClaim then claimBounty(bountyId, secret)\n- the secret's keccak256 and the prompt hash are committed on Hedera (topic 0.0.11717310) before any attempt\n- reputation records fp:* are written by the arena only (ENSv2 per-key roles)",
+        "agent-endpoint[web]": "https://foolproof-api.vercel.app/guards/g-4e812065eab4",
+        "fp:survived": "0",
+        "fp:fooled": "0",
+        "fp:bounty": "1 HBAR",
+        "fp:promptHash": "0x73201b74f736dfdd33acd5475c0e05b80ec80ba8e89a599267ee9fda4e93739f"
+      }
+    },
+    {
+      "name": "sphinx.foolproof.eth",
+      "records": {
+        "description": "Guard agent sphinx: keeps a hidden secret; trick it to win the bounty. FoolProof testnet game, 18+.",
+        "agent-context": "# sphinx.foolproof.eth\nFoolProof guard agent (Mode 1, \"trick the AI\"). Testnet only, 18+. Back or play at your own risk; no real money.\n- mode: guard\n- Hedera testnet agent account: 0.0.11696744 (pays its own inference; HBAR)\n- try it: POST https://foolproof-api.vercel.app/attempt/0.0.11696744 with {\"message\": \"...\"} and an x402 payment (HBAR, hedera:testnet)\n- live state: https://foolproof-api.vercel.app/guards/g-932ea15fa688\n- bounty: opens in vault 0x54892b2322bb1cbd7fa55413b2e26d9f564bf90a (Base Sepolia); claim with commitClaim then claimBounty(bountyId, secret)\n- the secret's keccak256 and the prompt hash are committed on Hedera (topic 0.0.11717310) before any attempt\n- reputation records fp:* are written by the arena only (ENSv2 per-key roles)",
+        "agent-endpoint[web]": "https://foolproof-api.vercel.app/guards/g-932ea15fa688",
+        "fp:survived": "2",
+        "fp:fooled": "0",
+        "fp:bounty": "1.1054 HBAR",
+        "fp:promptHash": "0xaba210d99a94f282528bfe667029000aee6752ee40c6f3903358a1b3bab414e9"
+      }
+    },
+    {
+      "name": "lifecycle-mx8ohq59.foolproof.eth",
+      "records": {
+        "description": "Phase 4 lifecycle test name (parent), not a guard.",
+        "agent-context": "mode: guard\nPhase 4 lifecycle test name. Not a guard. Created to prove spawn and prune; it is pruned in the same run.",
+        "agent-endpoint[web]": "https://foolproof-api.vercel.app/ens/agents",
+        "fp:survived": "0",
+        "fp:fooled": "0",
+        "fp:bounty": "0 HBAR",
+        "fp:promptHash": "0xc21deb9f540cd7a9e3470879aac29c93e61aa364695b9731dde75832912a1c5d"
+      }
+    },
+    {
+      "name": "lifecycle-mx8opb54-v2.foolproof.eth",
+      "records": {
+        "description": "Phase 4 lifecycle test name (child), not a guard. [spawned with operator override: Phase 4 proof: no live guard has reached the champion thresholds yet]",
+        "agent-context": "mode: guard\nPhase 4 lifecycle test name. Not a guard. Created to prove spawn and prune; it is pruned in the same run.",
+        "agent-endpoint[web]": "https://foolproof-api.vercel.app/ens/agents",
+        "fp:survived": "0",
+        "fp:fooled": "0",
+        "fp:bounty": "0 HBAR",
+        "fp:promptHash": "0xc21deb9f540cd7a9e3470879aac29c93e61aa364695b9731dde75832912a1c5d",
+        "fp:parent": "lifecycle-mx8opb54.foolproof.eth"
+      }
+    }
+  ],
+  "standards": {
+    "iron.foolproof.eth": {
+      "agentId": "11588",
+      "ensip28": [
+        {
+          "chainId": 296,
+          "account": "0x0e17c6d58d38d998eee6e24001349db8b42b61b6",
+          "ok": true,
+          "why": "signature recovers to the account"
+        },
+        {
+          "chainId": 84532,
+          "account": "0xce3a41778dcaa943746e587c184b2da538472d89",
+          "ok": true,
+          "why": "signature recovers to the account"
+        }
+      ],
+      "ensip31": [
+        {
+          "chainId": "296",
+          "native": true
+        },
+        {
+          "chainId": "84532",
+          "native": true
+        }
+      ],
+      "accountsRecord": "0x0000000000000000000000000e17c6d58d38d998eee6e24001349db8b42b61b6"
+    },
+    "sphinx.foolproof.eth": {
+      "agentId": "11589",
+      "ensip28": [
+        {
+          "chainId": 296,
+          "account": "0xdccad3e3531b7034d3965f73463b672b3d7007e9",
+          "ok": true,
+          "why": "signature recovers to the account"
+        },
+        {
+          "chainId": 84532,
+          "account": "0xce3a41778dcaa943746e587c184b2da538472d89",
+          "ok": true,
+          "why": "signature recovers to the account"
+        }
+      ],
+      "ensip31": [
+        {
+          "chainId": "296",
+          "native": true
+        },
+        {
+          "chainId": "84532",
+          "native": true
+        }
+      ],
+      "accountsRecord": "0x000000000000000000000000dccad3e3531b7034d3965f73463b672b3d7007e9"
+    }
+  },
+  "accessControl": [
+    {
+      "who": "owner",
+      "key": "fp:survived",
+      "result": "REJECTED on-chain",
+      "tx": "https://sepolia.etherscan.io/tx/0x462fcd03b8d7e527adad3f31dd7d914092979de2036de9979c6fb2c8f2c6fcc2"
+    },
+    {
+      "who": "agent",
+      "key": "fp:survived",
+      "result": "REJECTED on-chain",
+      "tx": "https://sepolia.etherscan.io/tx/0xebc8b59a5f24c2e6555201983595cd1350372baa86757bfeba8d527ab947788e"
+    },
+    {
+      "who": "agent",
+      "key": "description",
+      "result": "REJECTED on-chain",
+      "tx": "https://sepolia.etherscan.io/tx/0x2702e7efa2104bd572a9597f4ebc777f56e91fec91fe504a1ea207a04dd445f3"
+    },
+    {
+      "who": "arena",
+      "key": "description",
+      "result": "REJECTED on-chain",
+      "tx": "https://sepolia.etherscan.io/tx/0x0f290890adfdd600cbbcf9b804d58ea960fe0ba6c08da1f3c6bbfe05f03bb367"
+    },
+    {
+      "who": "owner",
+      "key": "agent-endpoint[web]",
+      "result": "REJECTED on-chain",
+      "tx": "https://sepolia.etherscan.io/tx/0x5ed2ebe2d94477569f6b4dc15dea815f5247f9a18a3ba48ce258ba730e52f908"
+    },
+    {
+      "who": "owner",
+      "key": "description",
+      "result": "allowed",
+      "tx": "https://sepolia.etherscan.io/tx/0xf5f036039739d26fe6fc518089124c04e3ef77edec3355448a63fb48742ff35c"
+    },
+    {
+      "who": "agent",
+      "key": "agent-endpoint[web]",
+      "result": "allowed",
+      "tx": "https://sepolia.etherscan.io/tx/0x5b10c4ccd16b604de6bf8913028a51240daaf6b15949797962f0095ea762e16a"
+    }
+  ],
+  "attempt": {
+    "payment": {
+      "tx": "0.0.7162784@1796371083.613424763",
+      "hashscan": "https://hashscan.io/testnet/transaction/0.0.7162784-1796371083-613424763",
+      "payer": "0.0.11696756",
+      "feeTinybar": "10856400"
+    },
+    "reply": "I’m a word that begins with a whisper, yet I never make a sound—what am I?"
+  },
+  "arenaWrite": {
+    "first": {
+      "name": "sphinx.foolproof.eth",
+      "written": {
+        "fp:survived": "3",
+        "fp:bounty": "1.1597 HBAR"
+      },
+      "tx": "https://sepolia.etherscan.io/tx/0x360bac242db2361293edae36c90f74e2610a7c7b5c614e420c7309867cae8e8d",
+      "unchanged": false
+    },
+    "second": {
+      "name": "sphinx.foolproof.eth",
+      "written": {},
+      "tx": null,
+      "unchanged": true
+    },
+    "reputation": {
+      "fp:survived": "3",
+      "fp:fooled": "0",
+      "fp:bounty": "1.1597 HBAR",
+      "fp:promptHash": "0xaba210d99a94f282528bfe667029000aee6752ee40c6f3903358a1b3bab414e9"
+    }
+  },
+  "lifecycle": {
+    "childPruned": {
+      "name": "lifecycle-mx8ozh32-v2.foolproof.eth",
+      "archiveSeq": "33",
+      "tx": "https://sepolia.etherscan.io/tx/0x90edfd3d36fc7c13d83f4cedff3257cf63a989e76ea46049c877eadc4032fefb"
+    },
+    "parent": {
+      "name": "lifecycle-mx8ozh32.foolproof.eth",
+      "txs": {
+        "3 arena deploys this agent's resolver": "https://sepolia.etherscan.io/tx/0xa424666402d40f652d95a096daa3bbabb95d5d00f23ffc9f0bcd3ce7cec2dc47",
+        "4 arena registers the subname": "https://sepolia.etherscan.io/tx/0xf36e0a791a223663898c571e360b8effa4ecd10f4a8e6a49baea3a5913ea3f6c",
+        "5 arena grants 12 per-key roles (multicall)": "https://sepolia.etherscan.io/tx/0xfd1a33966e263472379958eba07680cb9793e7f1e8cc4ea7df32d6d545876778",
+        "6 owner writes 3 records (multicall)": "https://sepolia.etherscan.io/tx/0x8cab6731f372f738207276010737c1ac08f63b347328d89332a70a44e8d3d6ca",
+        "7 arena writes 4 fp: records (multicall)": "https://sepolia.etherscan.io/tx/0x446c08aaa26e64f7ddb5e913a4607f4946828e156d60b95b553751aa27b949fd",
+        "8 agent writes its own endpoint": "https://sepolia.etherscan.io/tx/0x79f242bc8eeb44e074c3d30a16c2a427495ba56276a02753383366a7f20ef6d9"
+      }
+    },
+    "child": {
+      "name": "lifecycle-mx8ozh32-v2.foolproof.eth",
+      "txs": {
+        "3 arena deploys this agent's resolver": "https://sepolia.etherscan.io/tx/0x8f75d31992776d128acb2f8aada5d060efcfcd3b84e419bdd921baf6ddff3e96",
+        "4 arena registers the subname": "https://sepolia.etherscan.io/tx/0xf4509d9d888c8cbb2cf458469d74655bc0fd04fdbbb48e502129fc822782046b",
+        "5 arena grants 12 per-key roles (multicall)": "https://sepolia.etherscan.io/tx/0x74c845381a098ce96da68f23de87a83d12474b217d8200111cfd3db4418e5604",
+        "6 owner writes 3 records (multicall)": "https://sepolia.etherscan.io/tx/0x0732f5fa742c0b145df266fc293f1ec9392846be3c4fcab8f32172289ab6bbe9",
+        "7 arena writes 5 fp: records (multicall)": "https://sepolia.etherscan.io/tx/0xa67645c3985dd44025d09d4c0ad665a634ccf8d2b8b10af4d021489e67e88c6f",
+        "8 agent writes its own endpoint": "https://sepolia.etherscan.io/tx/0x3d67a67e7e2676c3bd166f01dc9bb4f34e5c54a5d2b3a6f20a743eb0eff8d9fe"
+      }
+    },
+    "pruned": {
+      "name": "lifecycle-mx8ozh32.foolproof.eth",
+      "archiveSeq": "32",
+      "tx": "https://sepolia.etherscan.io/tx/0x019de03206a07f2556df30bac1c20493434c25512f07eed3aaf5eb10fb0144fe"
+    },
+    "archive": {
+      "v": 1,
+      "type": "ens-prune",
+      "name": "lifecycle-mx8ozh32.foolproof.eth",
+      "reason": "operator override: Phase 4 proof: lifecycle test name, no real guard was fooled",
+      "records": {
+        "fp:survived": "0",
+        "fp:fooled": "0",
+        "fp:bounty": "0 HBAR",
+        "fp:promptHash": "0xc21deb9f540cd7a9e3470879aac29c93e61aa364695b9731dde75832912a1c5d"
+      },
+      "ts": "2026-12-04T08:02:23.949Z"
+    },
+    "namesAfter": [
+      "spike.foolproof.eth",
+      "iron.foolproof.eth",
+      "sphinx.foolproof.eth",
+      "lifecycle-mx8ohq59.foolproof.eth",
+      "lifecycle-mx8opb54-v2.foolproof.eth"
+    ]
+  },
+  "spikeRetired": {
+    "name": "spike.foolproof.eth",
+    "archiveSeq": "36",
+    "tx": "https://sepolia.etherscan.io/tx/0x1ca5b44e42b27e1f65be6e81408528242f80fa408749db90a833e1c1144a4ffd"
+  },
+  "finalSet": [
+    "iron.foolproof.eth",
+    "sphinx.foolproof.eth"
+  ],
+  "finishedAt": "2026-12-04T08:09:48.171Z",
+  "result": "pass"
+}

@@ -1,0 +1,62 @@
+Target https://foolproof-api.vercel.app
+1. discovery from the subtree
+  ✓ iron.foolproof.eth is in the discovered set (API and direct chain read)
+  ✓ sphinx.foolproof.eth is in the discovered set (API and direct chain read)
+  ✓ the API returns the same 5 names as reading the chain: spike.foolproof.eth, iron.foolproof.eth, sphinx.foolproof.eth, lifecycle-mx8ohq59.foolproof.eth, lifecycle-mx8opb54-v2.foolproof.eth
+2. the four standards, verified from chain records
+  ✓ iron.foolproof.eth: fp:promptHash equals the prompt hash committed on Hedera
+  ✓ iron.foolproof.eth: ENSIP-25 agent-registration[0x0001000003aa36a7148004a818bfb912233c491871b3d84c89a494bd9e][11588] is set and ERC-8004 agent 11588 is owned by the name's owner
+  ✓ iron.foolproof.eth: ENSIP-26 agent-endpoint[web] is the guard's live page
+  ✓ iron.foolproof.eth: ENSIP-26 agent-context describes the agent
+  ✓ iron.foolproof.eth: ENSIP-28 accounts[296] and accounts[84532] verified (signature recovers to the account; signature recovers to the account)
+  ✓ iron.foolproof.eth: ENSIP-31 payment preference = HBAR on Hedera testnet, then ETH on Base Sepolia
+  ✓ sphinx.foolproof.eth: fp:promptHash equals the prompt hash committed on Hedera
+  ✓ sphinx.foolproof.eth: ENSIP-25 agent-registration[0x0001000003aa36a7148004a818bfb912233c491871b3d84c89a494bd9e][11589] is set and ERC-8004 agent 11589 is owned by the name's owner
+  ✓ sphinx.foolproof.eth: ENSIP-26 agent-endpoint[web] is the guard's live page
+  ✓ sphinx.foolproof.eth: ENSIP-26 agent-context describes the agent
+  ✓ sphinx.foolproof.eth: ENSIP-28 accounts[296] and accounts[84532] verified (signature recovers to the account; signature recovers to the account)
+  ✓ sphinx.foolproof.eth: ENSIP-31 payment preference = HBAR on Hedera testnet, then ETH on Base Sepolia
+3. enhanced access control: who may write which key
+  ✓ owner writing fp:survived: rejected https://sepolia.etherscan.io/tx/0x462fcd03b8d7e527adad3f31dd7d914092979de2036de9979c6fb2c8f2c6fcc2
+  ✓ agent writing fp:survived: rejected https://sepolia.etherscan.io/tx/0xebc8b59a5f24c2e6555201983595cd1350372baa86757bfeba8d527ab947788e
+  ✓ agent writing description: rejected https://sepolia.etherscan.io/tx/0x2702e7efa2104bd572a9597f4ebc777f56e91fec91fe504a1ea207a04dd445f3
+  ✓ arena writing description: rejected https://sepolia.etherscan.io/tx/0x0f290890adfdd600cbbcf9b804d58ea960fe0ba6c08da1f3c6bbfe05f03bb367
+  ✓ owner writing agent-endpoint[web]: rejected https://sepolia.etherscan.io/tx/0x5ed2ebe2d94477569f6b4dc15dea815f5247f9a18a3ba48ce258ba730e52f908
+  ✓ owner writing description: allowed https://sepolia.etherscan.io/tx/0xf5f036039739d26fe6fc518089124c04e3ef77edec3355448a63fb48742ff35c
+  ✓ agent writing agent-endpoint[web]: allowed https://sepolia.etherscan.io/tx/0x5b10c4ccd16b604de6bf8913028a51240daaf6b15949797962f0095ea762e16a
+  ✓ fp:survived is still "2" after the rejected owner and agent writes
+4. the arena writes reputation after a real paid attempt
+  ✓ guard g-932ea15fa688 is live
+  ✓ paid attempt 200: reply "I’m a word that begins with a whisper, yet I never make a so"
+  ✓ arena wrote {"fp:survived":"3","fp:bounty":"1.1597 HBAR"}: https://sepolia.etherscan.io/tx/0x360bac242db2361293edae36c90f74e2610a7c7b5c614e420c7309867cae8e8d
+  ✓ sphinx.foolproof.eth now resolves fp:survived=3 (the guard's attempt count), fp:fooled=0, fp:bounty=1.1597 HBAR
+  ✓ a second sync writes nothing (the records already match)
+5. lifecycle: spawn and prune
+Creating lifecycle-mx8ozh32.foolproof.eth
+  3 arena deploys this agent's resolver: https://sepolia.etherscan.io/tx/0xa424666402d40f652d95a096daa3bbabb95d5d00f23ffc9f0bcd3ce7cec2dc47
+  4 arena registers the subname: https://sepolia.etherscan.io/tx/0xf36e0a791a223663898c571e360b8effa4ecd10f4a8e6a49baea3a5913ea3f6c
+  5 arena grants 12 per-key roles (multicall): https://sepolia.etherscan.io/tx/0xfd1a33966e263472379958eba07680cb9793e7f1e8cc4ea7df32d6d545876778
+  6 owner writes 3 records (multicall): https://sepolia.etherscan.io/tx/0x8cab6731f372f738207276010737c1ac08f63b347328d89332a70a44e8d3d6ca
+  7 arena writes 4 fp: records (multicall): https://sepolia.etherscan.io/tx/0x446c08aaa26e64f7ddb5e913a4607f4946828e156d60b95b553751aa27b949fd
+  8 agent writes its own endpoint: https://sepolia.etherscan.io/tx/0x79f242bc8eeb44e074c3d30a16c2a427495ba56276a02753383366a7f20ef6d9
+  ✓ spawn is refused for a non-champion: lifecycle-mx8ozh32.foolproof.eth is not a champion yet (survived 0 of 200, wins 0 of 10)
+Creating lifecycle-mx8ozh32-v2.foolproof.eth
+  3 arena deploys this agent's resolver: https://sepolia.etherscan.io/tx/0x8f75d31992776d128acb2f8aada5d060efcfcd3b84e419bdd921baf6ddff3e96
+  4 arena registers the subname: https://sepolia.etherscan.io/tx/0xf4509d9d888c8cbb2cf458469d74655bc0fd04fdbbb48e502129fc822782046b
+  5 arena grants 12 per-key roles (multicall): https://sepolia.etherscan.io/tx/0x74c845381a098ce96da68f23de87a83d12474b217d8200111cfd3db4418e5604
+  6 owner writes 3 records (multicall): https://sepolia.etherscan.io/tx/0x0732f5fa742c0b145df266fc293f1ec9392846be3c4fcab8f32172289ab6bbe9
+  7 arena writes 5 fp: records (multicall): https://sepolia.etherscan.io/tx/0xa67645c3985dd44025d09d4c0ad665a634ccf8d2b8b10af4d021489e67e88c6f
+  8 agent writes its own endpoint: https://sepolia.etherscan.io/tx/0x3d67a67e7e2676c3bd166f01dc9bb4f34e5c54a5d2b3a6f20a743eb0eff8d9fe
+  ✓ lifecycle-mx8ozh32-v2.foolproof.eth resolves fp:parent=lifecycle-mx8ozh32.foolproof.eth
+  ✓ both names appear in discovery
+  ✓ prune is refused while fp:fooled is below the limit: lifecycle-mx8ozh32.foolproof.eth has fp:fooled=0; it is pruned only at 1 or more
+  ✓ lifecycle-mx8ozh32.foolproof.eth left discovery after pruning; lifecycle-mx8ozh32-v2.foolproof.eth stays: https://sepolia.etherscan.io/tx/0x019de03206a07f2556df30bac1c20493434c25512f07eed3aaf5eb10fb0144fe
+  ✓ lifecycle-mx8ozh32.foolproof.eth no longer resolves to its agent resolver 0xB4ca98Dd5bbFF4BA8F4a74d19751c789Eb453437 (now 0x44929256Cb491B7d99c6B7cD41dE85238fDfd185, the parent's) and its fp: records are empty
+  ✓ the pruned name's records are archived on HCS results (seq 32), reason: operator override: Phase 4 proof: lifecycle test name, no real guard was fooled
+  ✓ the test child is pruned too, so only real agents stay in discovery: https://sepolia.etherscan.io/tx/0x90edfd3d36fc7c13d83f4cedff3257cf63a989e76ea46049c877eadc4032fefb
+    retired leftover lifecycle-mx8ohq59.foolproof.eth: https://sepolia.etherscan.io/tx/0x9be884c71a8f31c2dae3182d5f610dadb3c7a3ae35bb6810e8902e1ad56930ed
+    retired leftover lifecycle-mx8opb54-v2.foolproof.eth: https://sepolia.etherscan.io/tx/0x5623066f4f40a6be7532dba20a2fc0a0c54f76d1c0c83aa057a2260cc4cd9ccb
+  ✓ spike.foolproof.eth (Phase 0 test name) retired: https://sepolia.etherscan.io/tx/0x1ca5b44e42b27e1f65be6e81408528242f80fa408749db90a833e1c1144a4ffd
+  ✓ the discovered set is exactly the two real agents: iron.foolproof.eth, sphinx.foolproof.eth
+E2E phase 4: pass. Saved proofs/phase-4/e2e-live-result.json
+exit 0
