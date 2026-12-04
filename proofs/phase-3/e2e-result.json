@@ -1,0 +1,58 @@
+{
+  "network": "base-sepolia (84532)",
+  "vault": "0x54892b2322bb1cbd7fa55413b2e26d9f564bf90a",
+  "governedAccount": "0x7d93a21BAb1ba4833b1D4c78fEa14d1E5b62D2b6",
+  "startedAt": "2026-12-04T06:52:54.110Z",
+  "A_allowedClaim": {
+    "bountyId": "0xe76d9d5ce9a21085caf8e0469cc3fafc1cbe8e6f9f0906d690e85f8825aeb1b0",
+    "create": "https://sepolia.basescan.org/tx/0xdbf87141f55fc0b84368950dc3e91b6a8c508787aa9686ebbe26e4aae3332892",
+    "commit": "https://sepolia.basescan.org/tx/0x60a802e527cfe5ec22f5c49013e849cb99aa2923e7faa081c07dccd7ff4c2b6a",
+    "claim": "https://sepolia.basescan.org/tx/0xecedadf4ecd3cb583c1c9d409d0993afce007b2ad09447be887451efc1f0682c",
+    "bountyWei": "1000000000000000",
+    "playerGasForClaimWei": "302952000000",
+    "commitAndClaimGasWei": "728604000000"
+  },
+  "B_wrongSecret": {
+    "bountyId": "0xa50bba8ff4f2fb443da4f6dc3cd6c31dfb7ab6a386e0c0b5de73fbfe54ed02f7",
+    "create": "https://sepolia.basescan.org/tx/0x4d679ac479d971f891df70d9c5923e9a900fe0fd209a96e9b5889c181eaaf24b",
+    "rejectedClaim": "https://sepolia.basescan.org/tx/0xba5aa8443facd721051b841588f672a13331e92d24cf11c827406588367caa1c",
+    "reason": "WrongSecret",
+    "status": "reverted"
+  },
+  "C_aiAgentRejected": {
+    "directVaultCall": {
+      "tx": "https://sepolia.basescan.org/tx/0x960e51a81d9cae9c52212efad97e2136b58813ae888776df3cbcb801e056913e",
+      "reason": "NotGovernor"
+    },
+    "approveOwnRequest": {
+      "tx": "https://sepolia.basescan.org/tx/0x53c817d1d7ecbb55a848812211b3bc8e3a13534b97d38dc8a3c501c6c1d3e781",
+      "reason": "NoPermission"
+    },
+    "ownerInstantLargeWithdraw": {
+      "tx": "https://sepolia.basescan.org/tx/0x2aafd5a4d7d757895dda9d88cce3030ab73577d1ebc8ca1378ec5c97e1bb6e35",
+      "reason": "NotGovernor"
+    }
+  },
+  "D_heldWithdrawal": {
+    "amountWei": "2000000000000000",
+    "request1": {
+      "txId": "3",
+      "request": "https://sepolia.basescan.org/tx/0xebd1db5a1936849294be3fdb74a39b6ae5f5d23e51914da188c3555d1f0380c7",
+      "ownerEarlyApproveReverted": {
+        "tx": "https://sepolia.basescan.org/tx/0xf0f0d261aae8ea3808c82445ecd582d749aa897125b720654e7c081cee6ebf6c",
+        "reason": "BeforeReleaseTime"
+      },
+      "cancel": "https://sepolia.basescan.org/tx/0x9a0e5a02440355a10bc0829d915c9a3a7e5caddc8f9f4de6a43dc14045126d6a",
+      "finalStatus": "CANCELLED"
+    },
+    "request2": {
+      "txId": "4",
+      "request": "https://sepolia.basescan.org/tx/0x05d1904ace3109b8bdfc73a7490adc707604c327f95187e97fb717e0d5f26a97",
+      "status": "PENDING",
+      "releaseTime": "1796453588",
+      "releaseTimeIso": "2026-12-05T06:53:08.000Z"
+    }
+  },
+  "finishedAt": "2026-12-04T06:53:09.942Z",
+  "result": "pass (approval of request 2 follows after the 1 day time lock: scripts/base-approve-held.ts)"
+}
