@@ -45,3 +45,11 @@ export async function mirrorReachable(): Promise<number> {
   const body: { nodes: unknown[] } = await getJson("/api/v1/network/nodes?limit=1");
   return body.nodes.length;
 }
+
+/** Current HBAR balance of an account, in tinybars. */
+export async function accountBalance(accountId: string): Promise<bigint> {
+  const body: { balances: { account: string; balance: number }[] } = await getJson(`/api/v1/balances?account.id=${accountId}`);
+  const row = body.balances.find((b) => b.account === accountId);
+  if (!row) throw new Error(`Mirror Node has no balance for ${accountId}`);
+  return BigInt(row.balance);
+}
