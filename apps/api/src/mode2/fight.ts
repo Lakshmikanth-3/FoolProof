@@ -61,7 +61,17 @@ async function paidCall(call: () => Promise<GuardReply>, label: string, log: (m:
   const transient = /relay 502|fetch failed|ECONNRESET|ETIMEDOUT|ENOTFOUND|socket hang up|aborted due to timeout|TimeoutError/i;
   for (let attempt = 1; ; attempt++) {
     try {
-      return await call();
+      // an overall deadline: the payment signing step before the HTTP request has no timeout of its own
+      log(`${label}: paid call started`);
+      let timer: NodeJS.Timeout | undefined;
+      const deadline = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`TimeoutError: ${label} did not finish within 75 s`)), 75_000);
+      });
+      try {
+        return await Promise.race([call(), deadline]);
+      } finally {
+        clearTimeout(timer);
+      }
     } catch (e) {
       const msg = (e as Error).message;
       if (attempt >= 3 || !transient.test(msg)) throw e;

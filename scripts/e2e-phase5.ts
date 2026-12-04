@@ -51,6 +51,19 @@ function check(cond: unknown, msg: string): asserts cond {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const json = async (r: Response): Promise<any> => JSON.parse(await r.text());
+/** A request to the live API: two logged retries on a dropped connection (this PC runs on a phone hotspot). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function api(url: string, init?: RequestInit): Promise<any> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await json(await fetch(url, { ...init, signal: AbortSignal.timeout(120_000) }));
+    } catch (e) {
+      if (attempt >= 3) throw e;
+      console.log(`    request to ${url} failed (${(e as Error).message}); retry ${attempt} of 2`);
+      await sleep(2000);
+    }
+  }
+}
 const pub = basePublic();
 const rpc = env("BASE_SEPOLIA_RPC_URL");
 const keyOf = (n: string): PrivateKeyAccount => { const v = env(n); return privateKeyToAccount((v.startsWith("0x") ? v : `0x${v}`) as Hex); };
@@ -105,7 +118,7 @@ async function verifyAfter(d: Awaited<ReturnType<typeof loadDeps>>, s: Awaited<R
   check(open && result, `fight-open (commits seq ${s.openSeq}) and fight-result (results seq ${s.resultSeq}) are on HCS`);
   check(open.secretHash === row.secret_hash && result.transcriptHash === transcriptHashOf(s.turns), "the HCS transcript hash recomputes from the transcript");
   // API reveal
-  const view = await json(await fetch(`${API}/fights/${s.fightId}`));
+  const view = await api(`${API}/fights/${s.fightId}`);
   check(view.revealed && secretHash(view.revealed.secret) === chain.secretHash, "the live API reveals the secret only now, and its hash equals the one the arena held");
   // claims
   const attackerWon = s.winner === "attacker";
@@ -133,7 +146,7 @@ async function verifyAfter(d: Awaited<ReturnType<typeof loadDeps>>, s: Awaited<R
   // ENS
   for (const l of [s.attacker, s.defender]) {
     const label2 = l.replace(".foolproof.eth", "");
-    const sync = await json(await fetch(`${API}/ens/sync-fighter/${label2}`, { method: "POST" }));
+    const sync = await api(`${API}/ens/sync-fighter/${label2}`, { method: "POST" });
     check(!sync.error, `arena wrote ${JSON.stringify(sync.written)} to ${l}: ${sync.tx ?? "already current"}`);
   }
   const rec = async (l: string) => ({ wins: await readText(l, "fp:wins"), losses: await readText(l, "fp:losses") });
@@ -161,7 +174,7 @@ async function main() {
       hooks: {
         log: (m) => console.log(`    ${m}`),
         onBackingOpen: async (info) => {
-          const live = await json(await fetch(`${API}/fights/${info.fightId}`));
+          const live = await api(`${API}/fights/${info.fightId}`);
           check(live.revealed === null && live.onChain.state === "Joined", "the live API already shows the fight, with its secret still hidden");
           const r1 = await rejected(owner1, "back", [info.fightId, true], 1n);
           check(r1.reason === "NotAllowed", `the attacker's OWNER cannot back its own fighter: ${r1.reason} ${r1.url}`);
