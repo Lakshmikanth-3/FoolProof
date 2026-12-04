@@ -9,6 +9,8 @@ import { attemptsFor, getGuard, markSettled, setSettle } from "./db.js";
 import { submitJson } from "./hcs.js";
 import { hashscanTx } from "./hedera.js";
 import type { AppDeps } from "./app.js";
+import { baseNowSeconds, bountyIdOf, readBounty, settleExpiredToTreasury } from "./base/vault.js";
+import { basescanTx } from "./base/chain.js";
 
 export class SettleRefused extends Error {}
 
@@ -18,6 +20,12 @@ export async function settleRound(d: AppDeps, guardId: string) {
   if (g.status !== "live") throw new SettleRefused(`guard ${guardId} is ${g.status}`);
   if (Date.now() < new Date(g.round_ends).getTime()) throw new SettleRefused(`round ends at ${new Date(g.round_ends).toISOString()}`);
 
+  // the vault compares Base Sepolia's own block time with the deadline: check it first, before anything is paid
+  if (g.vault) {
+    const onChain = await readBounty(guardId);
+    if (onChain.settled) throw new SettleRefused(`the vault bounty ${bountyIdOf(guardId)} is already settled on-chain (claimed by a player)`);
+    if ((await baseNowSeconds()) <= onChain.deadline) throw new SettleRefused("Base Sepolia's clock has not passed the bounty deadline yet; try again in a few seconds");
+  }
   const attempts = await attemptsFor(guardId);
   const pool = attempts.reduce((s, a) => s + BigInt(a.pool_tinybar), 0n);
   const payouts = proRataSplit(pool, attempts.map((a) => ({ player: a.player, poolTinybar: BigInt(a.pool_tinybar) })));
@@ -32,12 +40,15 @@ export async function settleRound(d: AppDeps, guardId: string) {
     if (receipt.status.toString() !== "SUCCESS") throw new Error(`settle transfer ${resp.transactionId.toString()} status ${receipt.status.toString()}`);
     settleTx = resp.transactionId.toString();
   }
+  // the labelled-rate ETH pool goes back to the treasury; players were paid in HBAR above
+  const vaultSettle = g.vault ? await settleExpiredToTreasury(guardId) : null;
   const rec: RoundSettleRecord = {
     v: 1, type: "round-settle", guardId, agent: g.agent, poolTinybar: pool.toString(), settleTx,
+    vaultSettleTx: vaultSettle?.tx ?? null,
     payouts: payouts.map((p) => ({ player: p.player, tinybar: p.tinybar.toString() })), ts: new Date().toISOString(),
   };
   const h = await submitJson(d.houseClient, d.topics.results, rec);
-  const out = { ...rec, hashscan: settleTx ? hashscanTx(settleTx) : null, hcs: { topic: d.topics.results, sequence: h.sequence } };
+  const out = { ...rec, hashscan: settleTx ? hashscanTx(settleTx) : null, vaultSettleBasescan: vaultSettle ? basescanTx(vaultSettle.tx) : null, hcs: { topic: d.topics.results, sequence: h.sequence } };
   await setSettle(guardId, out);
   return out;
 }
