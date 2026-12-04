@@ -1,0 +1,24 @@
+Target https://foolproof-api.vercel.app, guard agent 0.0.11696744
+1. guard + vault bounty
+  ✓ guard g-60290ca85cf7 live, utility 10/10
+  ✓ the vault holds the guard's own secretHash
+  ✓ bounty opened with 1000000000000000 wei (tx 0x1f4aeeac549f1b7109c7901d8df60fb93aa62ccc375d3648ca34eef13e38a843)
+  ✓ the relayer is the bounty creator
+2. paid attempt adds its pool share to the vault
+  ✓ paid attempt 200 (got 200: {"status":"attempt-paid","agent":"0.0.11696744","gameId":"m1-0.0.7162784-1796367985-153390965","guard":{"id":"g-60290ca85cf7","name":"pool-mx8n2z3g","secretHash)
+  ✓ 5118644 tinybar -> 51186440000000 wei at 1000000000000000 wei per HBAR
+  ✓ addToPool is a successful Base Sepolia tx: https://sepolia.basescan.org/tx/0x6870483bcbf2f70d9f35a29a2d3077702f01aab5779a2cf8c209c72e01c9e0c5
+  ✓ the on-chain pool rose by exactly 51186440000000 wei
+3. HCS joins the two records
+  ✓ pool-share and pool-vault records for m1-0.0.7162784-1796367985-153390965 are on topic 0.0.11717312
+  ✓ pool-share amounts equal splitFee(fee) exactly
+  ✓ pool-vault joins the pool-share: same game, same pool, wei follows from the stated rate
+  ✓ the records link the Hedera fee tx and the Base Sepolia addToPool tx
+4. round end 2026-12-04T07:10:21.132Z
+  ✓ settled: Hedera pool payout and the vault settleExpired
+  ✓ the vault bounty is settled on-chain
+  ✓ the treasury received 998627118000000 wei = pool 1051186440000000 minus the 5% house fee 52559322000000
+5. reveal
+  ✓ keccak256(revealed secret) equals the secretHash the vault held all along
+E2E phase 3 pool: pass. Saved proofs/phase-3/e2e-pool-live-result.json
+exit 0
