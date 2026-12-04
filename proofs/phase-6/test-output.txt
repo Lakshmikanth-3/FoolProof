@@ -1,0 +1,74 @@
+# Phase 6 test output, 2026-12-04T09:56:50Z
+## lint
+
+> lint
+> eslint .
+
+## unit and component tests (vitest)
+
+> pretest
+> npm run build
+
+
+> build
+> npm run build -w @foolproof/shared
+
+
+> @foolproof/shared@0.0.0 build
+> tsc -p tsconfig.build.json
+
+
+> test
+> vitest run
+
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (apps/web/vitest.config.ts:8:41). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 C:/HACK/ETH
+
+
+ Test Files  18 passed (18)
+      Tests  139 passed (139)
+   Start at  15:27:00
+   Duration  4.44s (import 66%, transform 16%, environment 9%, setup 5%, tests 3%, worker 1%)
+
+    Isolate  18 workers spawned · ~435ms startup each (spawn + environment, per file)
+             at least ~277ms faster with isolate: false — reuses workers across files instead of one per file
+
+## contract tests (hardhat solidity)
+
+
+  65 passing
+
+## Playwright smoke over every page, against https://foolproof-web.vercel.app
+
+Running 15 tests using 1 worker
+
+  ok  1 e2e\smoke.spec.ts:24:3 › every page › home shows the live numbers and the live guards (3.2s)
+  ok  2 e2e\smoke.spec.ts:35:3 › every page › mode 1 lists the guards and explains how to play (1.2s)
+  ok  3 e2e\smoke.spec.ts:45:3 › every page › a guard page shows its hashes and the vault (1.6s)
+  ok  4 e2e\smoke.spec.ts:58:3 › every page › a settled guard reveals its secret, prompt and transcripts (1.3s)
+  ok  5 e2e\smoke.spec.ts:70:3 › every page › mode 2 shows the fights, the winners and the fighters (842ms)
+  ok  6 e2e\smoke.spec.ts:80:3 › every page › a decided fight shows its transcript (1.3s)
+  ok  7 e2e\smoke.spec.ts:91:3 › every page › an agent profile reads its records from ENS and verifies its accounts (1.2s)
+  ok  8 e2e\smoke.spec.ts:102:3 › every page › the leaderboard is built from ENS records (709ms)
+  ok  9 e2e\smoke.spec.ts:112:3 › every page › the ledger shows HashScan lines and excludes own wallets (1.5s)
+  ok 10 e2e\smoke.spec.ts:123:3 › every page › unknown routes do not crash the site (1.0s)
+  ok 11 e2e\smoke.spec.ts:131:3 › verify › recomputes a real decided fight in the browser: every check passes (5.8s)
+  ok 12 e2e\smoke.spec.ts:146:3 › verify › recomputes a real settled guard with a vault bounty: every check passes (5.7s)
+  ok 13 e2e\smoke.spec.ts:160:3 › verify › a live guard verifies what can be checked and says what is still hidden (5.8s)
+  ok 14 e2e\smoke.spec.ts:171:3 › verify › a tampered id is rejected before anything is fetched (1.2s)
+  ok 15 e2e\smoke.spec.ts:179:1 › the site works on a phone-sized screen (999ms)
+
+  15 passed (34.7s)
+## forbidden-word grep
+apps/web/src/components/VerifyClient.tsx:37:        <input className="txt" aria-label="guard or fight id" placeholder="guard id (g-…) or fight id (0x…)" value={id} onChange={(e) => setId(e.target.value)} onKeyDown={(e) => e.key === "Enter" && run()} />
+apps/web/test/components.test.tsx:50:    vi.useFakeTimers();
+scripts/e2e-phase3.ts:54:      await pub.simulateContract({ address: vault, abi, functionName, args, account: acct, value });
+scripts/e2e-phase3.ts:142:    await gcAgent.approveTimeLockExecution(req1.txId, { from: agent.address, simulationMode: "strict" });
+scripts/e2e-phase3.ts:146:  const c2 = await gcAgent.approveTimeLockExecution(req1.txId, { from: agent.address, gas: 800_000n, simulationMode: "skip" });
+scripts/e2e-phase3.ts:155:    await gcOwner.approveTimeLockExecution(req1.txId, { from: owner, simulationMode: "strict" });
+scripts/e2e-phase3.ts:159:  const early = await gcOwner.approveTimeLockExecution(req1.txId, { from: owner, gas: 800_000n, simulationMode: "skip" });
+scripts/e2e-phase5.ts:80:    await pub.simulateContract({ address: arenaAddress(), abi: arenaAbi, functionName, args, account: acct, value } as never);
+grep exit 0 (1 = no matches; remaining hits are real library names: the SDK option simulationMode, viem simulateContract, and Vitest's fake timers)
