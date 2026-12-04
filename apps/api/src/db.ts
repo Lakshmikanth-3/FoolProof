@@ -2,12 +2,28 @@
  * Neon Postgres (Vercel Marketplace, free plan) over HTTPS. Holds guards (secret sealed with AES-256-GCM)
  * and attempt transcripts. The public truth stays on HCS; this is the runtime's own store.
  */
-import { neon } from "@neondatabase/serverless";
+import { neon, neonConfig } from "@neondatabase/serverless";
 import { env } from "./config.js";
 
 type Sql = ReturnType<typeof neon>;
 let sqlClient: Sql | null = null;
 let schemaReady: Promise<void> | null = null;
+
+/**
+ * Every database request has a 30 s timeout and is retried at most twice on a dropped or stalled connection (each retry is
+ * logged), so a flaky network cannot hang a long job. A third failure, or any HTTP answer, is returned to the caller as is.
+ */
+neonConfig.fetchFunction = async (url: string, init: RequestInit): Promise<Response> => {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await fetch(url, { ...init, signal: AbortSignal.timeout(30_000) });
+    } catch (e) {
+      if (attempt >= 3) throw e;
+      console.warn(`[db] request failed (${(e as Error).message}); retry ${attempt} of 2`);
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+  }
+};
 
 function sql(): Sql {
   sqlClient ??= neon(env("DATABASE_URL"));
