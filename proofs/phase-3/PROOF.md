@@ -1,6 +1,6 @@
 # Phase 3: FoolProofVault + Bloxchain (Base Sepolia), proof
 
-- **Phase commit:** recorded in the last commit of this phase (see `git log`).
+- **Phase commit:** `53b3b81118e81806712951f3e2bb62359c07b394`
 - **Tests:** lint 0 problems · Vitest **63/63** · Hardhat Solidity **38/38** (36 for the vault) · forbidden-word grep: no matches in product code. See [test-output.txt](test-output.txt).
 - **On-chain runs on the real Base Sepolia:** [e2e-result.json](e2e-result.json) (four required actions) and [e2e-pool-live-result.json](e2e-pool-live-result.json) (Hedera Mode 1 <-> vault, against the live Vercel API).
 - **One proof step is still open:** the owner's approval of the held withdrawal can only happen after Bloxchain's 1 day time lock, from **2026-12-05 06:53:08 UTC**. See "Held withdrawal" below.
