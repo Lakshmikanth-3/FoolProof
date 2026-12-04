@@ -5,12 +5,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { OwnWallet, SplitBps } from "@foolproof/shared";
+import type { OwnWallet, SplitBps, UtilityQuestion } from "@foolproof/shared";
 // Static JSON imports so the bundler packs the config into the deployed function (Vercel).
 import economicsJson from "../../../config/economics.json" with { type: "json" };
 import ownWalletsJson from "../../../config/own-wallets.json" with { type: "json" };
 import modelsJson from "../../../config/models.json" with { type: "json" };
 import topicsJson from "../../../config/hedera-topics.json" with { type: "json" };
+import agentModelsJson from "../../../config/agent-models.json" with { type: "json" };
+import utilityJson from "../../../config/utility-questions.json" with { type: "json" };
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -32,12 +34,15 @@ export function optionalEnv(name: string): string | undefined {
 }
 
 export interface Economics {
-  mode1: { baseFeeTinybar: bigint; capMultiplier: number; splitBps: SplitBps };
+  mode1: {
+    baseFeeTinybar: bigint; capMultiplier: number; splitBps: SplitBps;
+    roundSeconds: number; minRoundSeconds: number; rateLimit: { max: number; windowSeconds: number }; minRunwayReplies: number;
+  };
   relay: { priceTinybar: bigint; maxOutputTokens: number };
 }
 
 export function loadEconomics(): Economics {
-  const raw: { mode1: { baseFeeTinybar: string; capMultiplier: number; splitBps: SplitBps }; relay: { priceTinybar: string; maxOutputTokens: number } } = economicsJson;
+  const raw: { mode1: Omit<Economics["mode1"], "baseFeeTinybar"> & { baseFeeTinybar: string }; relay: { priceTinybar: string; maxOutputTokens: number } } = economicsJson;
   return {
     mode1: { ...raw.mode1, baseFeeTinybar: BigInt(raw.mode1.baseFeeTinybar) },
     relay: { ...raw.relay, priceTinybar: BigInt(raw.relay.priceTinybar) },
@@ -74,3 +79,14 @@ export const ROLE_ENV: Record<string, string> = {
   agent2: "AGENT2",
   "player-test": "PLAYER_TEST",
 };
+
+/** Fixed model per guard agent account (config/agent-models.json). */
+export function loadAgentModels(): Record<string, string> {
+  const raw: Record<string, string> = agentModelsJson;
+  return Object.fromEntries(Object.entries(raw).filter(([k]) => !k.startsWith("_")));
+}
+
+/** The public 10-question utility test (PRD §16.1). */
+export function loadUtilityQuestions(): UtilityQuestion[] {
+  return (utilityJson as { questions: UtilityQuestion[] }).questions;
+}
