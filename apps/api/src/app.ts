@@ -25,7 +25,7 @@ import { extractTransactionFromPayload, inspectHederaTransaction, type ExactHede
 import { ExactHederaScheme } from "@x402/hedera/exact/server";
 import { Hbar, HbarUnit, TransferTransaction, type Client } from "@hiero-ledger/sdk";
 import {
-  adaptiveFee, buildLedger, buildPoolShareRecord, checkPlayerMessage, hasRunway, isBlockedPlayer, keccakText, splitFee, withinRateLimit,
+  adaptiveFee, buildLedger, buildPoolShareRecord, buildPoolVaultRecord, checkPlayerMessage, hasRunway, isBlockedPlayer, keccakText, splitFee, withinRateLimit,
   type AttemptResultRecord, type LedgerRecord, type PoolShareRecord, type RelayCallRecord,
 } from "@foolproof/shared";
 import { env, loadEconomics, loadModels, loadOwnWallets, loadTopics, type Economics, type Provider } from "./config.js";
@@ -35,6 +35,8 @@ import { attemptsFor, getGuard, insertAttempt, listGuards, liveGuardFor, recentA
 import { guardReply } from "./runtime.js";
 import { openSecret } from "./secretbox.js";
 import { settleRound, SettleRefused } from "./settle.js";
+import { addPoolShare, readBounty, vaultAddress, weiPerHbar } from "./base/vault.js";
+import { basescanTx } from "./base/chain.js";
 import { submitJson } from "./hcs.js";
 import { callGemini, callGroq, providerKey, UpstreamError, type LlmResult } from "./providers.js";
 import { runHealthChecks } from "./health.js";
@@ -56,6 +58,7 @@ function declaredPayer(header: string): string | null {
 /** What anyone may see of a guard. While live: hashes only. After settlement: prompt, secret and transcripts. */
 async function publicGuard(g: GuardRow, withAttempts: boolean) {
   const open = g.status === "settled";
+  const chain = g.vault ? await readBounty(g.id) : null;
   const attempts = withAttempts ? await attemptsFor(g.id) : [];
   return {
     id: g.id, name: g.name, agent: g.agent, owner: g.owner, linked: g.linked, model: g.model, status: g.status,
@@ -63,6 +66,9 @@ async function publicGuard(g: GuardRow, withAttempts: boolean) {
     commit: g.commit_topic ? { topic: g.commit_topic, sequence: g.commit_seq } : null,
     attemptCount: withAttempts ? attempts.length : undefined,
     revealed: open ? { prompt: g.prompt, secret: openSecret(g.secret_sealed) } : null,
+    vault: g.vault
+      ? { address: g.vault.address, bountyId: g.vault.bountyId, bountyTx: basescanTx(g.vault.bountyTx), poolWei: chain?.poolWei.toString(), settledOnChain: chain?.settled, rateWeiPerHbar: weiPerHbar().toString(), network: "base-sepolia (testnet, labelled rate)" }
+      : null,
     settle: g.settle,
     transcripts: open && withAttempts ? attempts.map((a) => ({ gameId: a.game_id, player: a.player, message: a.message, reply: a.reply, feeTx: a.fee_tx, inferenceTx: a.inference_tx })) : null,
   };
@@ -263,6 +269,10 @@ export function buildApp(d: AppDeps): Hono<Vars> {
     const message = c.get("message");
     if (isBlockedPlayer(s.payer, guard)) throw new Error(`settled payer ${s.payer} is the owner or linked to guard ${guard.id}`);
     await insertAttempt({ game_id: gameId, guard_id: guard.id, player: s.payer, fee_tinybar: fee.toString(), pool_tinybar: split.pool.toString(), fee_tx: s.transaction, split_tx: splitTx, message });
+    // the pool share goes into the Base Sepolia vault at the labelled rate, and the join is logged on HCS
+    const vaultAdd = await addPoolShare(guard.id, split.pool);
+    const poolVault = buildPoolVaultRecord({ gameId, poolTinybar: split.pool, baseSepoliaTx: vaultAdd.tx, weiPerHbar: weiPerHbar(), ts: now() });
+    const hPoolVault = await submitJson(d.houseClient, d.topics.pool, poolVault);
     const reply = await guardReply(d, guard, message, gameId);
     await setAttemptReply(gameId, reply.text, reply.inferenceTx);
     const attemptRec: AttemptResultRecord = {
@@ -277,9 +287,11 @@ export function buildApp(d: AppDeps): Hono<Vars> {
       reply: reply.text,
       inference: { tx: reply.inferenceTx, hashscan: hashscanTx(reply.inferenceTx), model: guard.model, inputTokens: reply.inputTokens, outputTokens: reply.outputTokens, upstreamRequestId: reply.upstreamRequestId },
       payment: { tx: s.transaction, hashscan: hashscanTx(s.transaction), payer: s.payer, feeTinybar: fee.toString() },
+      vault: { address: vaultAddress(), addToPoolTx: vaultAdd.tx, basescan: basescanTx(vaultAdd.tx), weiAmount: vaultAdd.weiAmount.toString(), weiPerHbar: weiPerHbar().toString() },
       split: { tx: splitTx, hashscan: hashscanTx(splitTx), pool: split.pool.toString(), agent: split.agent.toString(), house: split.house.toString() },
       hcs: {
         pool: { topic: d.topics.pool, sequence: hPool.sequence },
+        poolVault: { topic: d.topics.pool, sequence: hPoolVault.sequence },
         ledgerRevenue: { topic: d.topics.ledger[agent], sequence: hRev.sequence },
         ledgerSplit: { topic: d.topics.ledger[agent], sequence: hSplit.sequence },
         result: { topic: d.topics.results, sequence: hResult.sequence },
