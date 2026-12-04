@@ -21,3 +21,5 @@
 
 ## Why some rows are ⚠️ and not ✅
 Videos, the Bloxchain Feedback Form and the ETHGlobal form need the owner; outside revenue needs other teams to pay; the time-locked owner approval opens 2026-12-05 06:53 UTC; an attacker winning a live fight with an extracted secret is covered by contract tests only; HCS-14 is not implemented.
+
+Phase commit: `b5fa788bd01fc6c848fc50cc56a8d2c965eb8b23`
