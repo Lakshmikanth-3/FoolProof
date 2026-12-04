@@ -60,7 +60,9 @@ export async function addPoolShare(guardId: string, poolTinybar: bigint): Promis
 export interface OnChainBounty { creator: Address; secretHash: Hex; poolWei: bigint; deadline: bigint; settled: boolean }
 
 export async function readBounty(guardId: string): Promise<OnChainBounty> {
-  const [creator, secretHash, poolWei, deadline, settled] = await basePublic().readContract({ address: vaultAddress(), abi: vaultAbi, functionName: "bounties", args: [bountyIdOf(guardId)] });
+  // cast: viem's readContract typing differs between local and Vercel's type check (same issue as the ENS health check)
+  const row = (await basePublic().readContract({ address: vaultAddress(), abi: vaultAbi, functionName: "bounties", args: [bountyIdOf(guardId)] } as never)) as readonly [Address, Hex, bigint, bigint, boolean];
+  const [creator, secretHash, poolWei, deadline, settled] = row;
   return { creator, secretHash, poolWei, deadline, settled };
 }
 
