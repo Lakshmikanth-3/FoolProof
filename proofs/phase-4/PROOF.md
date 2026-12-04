@@ -1,6 +1,6 @@
 # Phase 4: ENS identity and reputation (Sepolia, ENSv2), proof
 
-- **Phase commit:** recorded in the last commit of this phase (see `git log`).
+- **Phase commit:** `504c79011387e90d3158482cfbb84d909c028bbb`
 - **Tests:** lint 0 problems · Vitest **88/88** · Hardhat **38/38** · forbidden-word grep: only the names of real library functions (`simulationMode`, `simulateContract`, pre-flight `eth_call`) in a test script. See [test-output.txt](test-output.txt).
 - **E2E against the live API on the real Sepolia, Hedera and Base Sepolia:** [e2e-live-run.txt](e2e-live-run.txt) · [e2e-live-result.json](e2e-live-result.json): **pass**.
 
