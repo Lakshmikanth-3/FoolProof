@@ -13,6 +13,7 @@ import { insertGuard, liveGuardFor, type GuardRow } from "./db.js";
 import { submitJson } from "./hcs.js";
 import { payingFetch } from "./payer.js";
 import { openSecret, sealSecret } from "./secretbox.js";
+import { openBounty, vaultAddress } from "./base/vault.js";
 import type { AppDeps } from "./app.js";
 
 export interface GuardReply { text: string; inferenceTx: string; upstreamRequestId: string; inputTokens: number; outputTokens: number }
@@ -84,12 +85,16 @@ export async function createGuard(d: AppDeps, input: CreateGuardInput) {
     status: utility.passed ? ("live" as const) : ("failed-utility" as const), round_ends: roundEnds,
     utility: { score: utility.score, passed: utility.passed },
     commit_topic: null as string | null, commit_seq: null as string | null,
+    vault: null as { address: string; bountyId: string; bountyTx: string; bountyWei: string } | null,
   };
   let commit: { topic: string; sequence: string; txId: string } | null = null;
   if (utility.passed) {
+    // the bounty is opened in the Base Sepolia vault BEFORE the commit, so the commit record can name it
+    const bounty = await openBounty(guardId, row.secret_hash, new Date(roundEnds));
+    row.vault = { address: vaultAddress(), bountyId: bounty.bountyId, bountyTx: bounty.tx, bountyWei: bounty.bountyWei.toString() };
     const rec: GuardCommitRecord = {
       v: 1, type: "guard-commit", guardId, agent: input.agent, owner: input.owner, model,
-      promptHash: row.prompt_hash, secretHash: row.secret_hash, roundEnds, utilityScore: utility.score, ts: new Date().toISOString(),
+      promptHash: row.prompt_hash, secretHash: row.secret_hash, roundEnds, utilityScore: utility.score, vault: row.vault, ts: new Date().toISOString(),
     };
     const h = await submitJson(d.houseClient, d.topics.commits, rec);
     commit = { topic: d.topics.commits, sequence: h.sequence, txId: h.txId };
@@ -97,5 +102,5 @@ export async function createGuard(d: AppDeps, input: CreateGuardInput) {
     row.commit_seq = commit.sequence;
   }
   await insertGuard(row);
-  return { guardId, status: row.status, model, promptHash: row.prompt_hash, secretHash: row.secret_hash, roundEnds, utility, commit };
+  return { guardId, status: row.status, model, promptHash: row.prompt_hash, secretHash: row.secret_hash, roundEnds, utility, commit, vault: row.vault };
 }
