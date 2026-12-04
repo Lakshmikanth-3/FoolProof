@@ -37,3 +37,5 @@ npx foolproof                         # terminal client (needs a funded Hedera t
 # any MCP client with x402 support:  https://foolproof-api.vercel.app/mcp
 npm run e2e:phase7                    # needs the project .env (owner keys); runs every step above live
 ```
+
+Phase commit: `3912c0746a3f6b211c3ea9b84564c80947dcb065`
