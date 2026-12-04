@@ -17,3 +17,10 @@
 - 6 HCS topics on testnet (submit key = house). `@hiero-ledger/sdk` 2.90.1 instead of `@hashgraph/sdk` (the version `@x402/hedera` depends on).
 - One key per LLM provider (the Groq AUP forbids extra accounts; Gemini limits are per project).
 - e2e: a real paid attempt, the split, and a paid Gemini call on Hedera testnet. Tests 30/30 + 2/2.
+
+## Phase 2: Agent runtime + Mode 1 (2026-12-04)
+- Shared: 128-bit secret + keccak256 commit, utility gate (10 Q, ≥ 8/10), pro-rata round split, owner-cannot-play, rate limit, runway, guard input builder.
+- API: guards stored in Neon Postgres with the secret sealed (AES-256-GCM); the guard pays the inference relay from its own account; attempt flow with checks before payment; round-end settlement; `GET /guards`, `GET /guards/:id`, `POST /guards/:id/settle`.
+- HCS: guard-commit, attempt-result, round-settle records.
+- Scripts: create-guard, settle-guard, e2e:phase2. Live guard iron (48 h).
+- Tests 59/59 + 2/2; live e2e pass on foolproof-api.vercel.app.

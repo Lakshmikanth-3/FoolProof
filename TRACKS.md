@@ -24,7 +24,7 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | ≥ 1 payment for work (paid try) | ✅ | x402 402→pay→200 on /attempt ([tx](https://hashscan.io/testnet/transaction/0.0.7162784-1796323279-586326343)). [proof](proofs/phase-1/PROOF.md) |
 | ≥ 1 own input paid (x402 inference) | ✅ | agent1 paid the relay through x402 ([tx](https://hashscan.io/testnet/transaction/0.0.7162784-1796323295-996439551)); the Gemini upstream id is on HCS relay [0.0.11717314](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11717314/messages). [proof](proofs/phase-1/PROOF.md) |
 | Revenue/cost ledger on HashScan | ⚠️ | The API at GET /ledger/:agent builds it from the Mirror Node, with HashScan links on every line. The web page comes in Phase 6. [proof](proofs/phase-1/PROOF.md) |
-| Revenue from others (own wallets excluded) | ❌ | The exclusion is built and tested (own player-test payment labelled own, [proof](proofs/phase-1/PROOF.md)). There is no outside payer yet; that needs the public URL and other teams |
+| Revenue from others (own wallets excluded) | ❌ | The exclusion is built and tested ([proof](proofs/phase-1/PROOF.md)). The live guard iron is open to outside players; no outside payer yet |
 | README: setup, architecture, economic model | ❌ | |
 | ≤ 5 min video | ❌ | |
 | Extra: ledger on HCS | ✅ | Ledger topic agent1 [0.0.11717315](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11717315/messages): revenue, split-out and inference-cost lines. [proof](proofs/phase-1/PROOF.md) |
@@ -72,3 +72,17 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | Adaptive pricing and caps | ✅ | packages/shared/test/pricing.test.ts |
 | own-wallets excluded from revenue | ✅ | packages/shared/test/ledger.test.ts plus the e2e ledger check |
 | /health with live checks | ✅ | [https://foolproof-api.vercel.app/health](https://foolproof-api.vercel.app/health): all 7 checks pass (Mirror Node, facilitator, Base, ENS, DB, Gemini, Groq) |
+
+## Phase 2: Agent runtime + Mode 1
+| Requirement | Status | Proof |
+|---|---|---|
+| Hidden 128-bit secret, hash committed on HCS | ✅ | commits seq 3 [tx](https://hashscan.io/testnet/transaction/0.0.8050897-1796360365-146873392); reveal matches the hash. [proof](proofs/phase-2/PROOF.md) |
+| Isolated context, no tools, message limits | ✅ | packages/shared/src/guard.ts + tests; 501 chars refused live |
+| Utility gate (10 Q, ≥ 8/10) | ✅ | 10/10 live with 10 paid model calls; unit tests for 7/10 and refuse-all |
+| Failed attempt: transcript + HCS + ledger | ✅ | [pay](https://hashscan.io/testnet/transaction/0.0.7162784-1796360375-845703589) · [model](https://hashscan.io/testnet/transaction/0.0.7162784-1796360381-696691016), results seq 15, ledger seq 43–44. [proof](proofs/phase-2/PROOF.md) |
+| Round end, pro-rata split | ✅ | [payout](https://hashscan.io/testnet/transaction/0.0.8050897-1796360608-084538244), equals proRataSplit exactly |
+| Owner cannot play | ✅ | 403 before payment (live e2e step 4) + unit tests |
+| Rate limits | ✅ | 5/60 s per player per guard, unit tests |
+| Adaptive price after attempts | ✅ | 0.1082 → 0.1103 HBAR between the two live attempts |
+| Secret never in logs/API/HCS before reveal | ✅ | live e2e step 10: 61 responses/logs, 108 HCS records |
+| Public live guard | ✅ | iron `g-4e812065eab4`, 48 h round to 2026-12-06 05:05 UTC |
