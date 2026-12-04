@@ -5,6 +5,12 @@ import { createWalletClient, http } from "viem";
 import { env } from "../config.js";
 
 export const arenaAbi = parseAbi([
+  "error NotRelayer()", "error NotOwner()", "error NotGovernor()", "error ZeroAddress()", "error FeeTooHigh()", "error BadWindow()", "error FightExists()",
+  "error BadFightState()", "error WrongStake()", "error BackingClosed()", "error BackingNotClosed()", "error FightEnded()", "error FightNotEnded()",
+  "error NotFightParty()", "error NotAllowed()", "error OwnersNotAttested()", "error OwnersAlreadyAttested()", "error SameOwner()", "error WrongSecret()",
+  "error NothingToClaim()", "error OverInstantLimit()", "error InsufficientHouseBalance()", "error TransferFailed()",
+  "event BackingClaimed(bytes32 indexed fightId, address indexed backer, uint256 amount)",
+  "event FightResolved(bytes32 indexed fightId, address indexed winner, bool attackerWon, uint8 how, bytes32 attestation, uint256 prize, uint256 fee)",
   "function openFight(bytes32 fightId, bytes32 secretHash, uint64 backingSecs, uint64 fightSecs) payable",
   "function joinFight(bytes32 fightId) payable",
   "function attestOwners(bytes32 fightId, address atkOwner, address defOwner)",

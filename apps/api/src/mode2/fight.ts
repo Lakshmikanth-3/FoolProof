@@ -17,7 +17,7 @@ import { loadUtilityQuestions } from "../config.js";
 import { getFighter, insertFight, updateFight, type FighterRow } from "../db.js";
 import { ensOwnerOf } from "../ens/discovery.js";
 import { submitJson } from "../hcs.js";
-import { askModel } from "../runtime.js";
+import { askModel, publicBaseUrl, type GuardReply } from "../runtime.js";
 import { openSecret, sealSecret } from "../secretbox.js";
 import { fighterAccount } from "./fighters.js";
 import { ensName } from "../ens/chain.js";
@@ -39,6 +39,28 @@ async function waitUntilChainTime(ts: bigint): Promise<void> {
   for (;;) {
     if ((await baseNowSeconds()) >= ts) return;
     await sleep(3000);
+  }
+}
+
+/**
+ * The first paid call on a cold relay instance waits for the x402 facilitator's /supported answer, which has taken up to 90 s.
+ * An unpaid request to the relay makes it finish that sync (it answers 402), so this runs during the backing window,
+ * where the wait costs the fight nothing. The answer must be 402; anything else is an error.
+ */
+async function warmRelay(model: string, log: (m: string) => void): Promise<void> {
+  const res = await fetch(`${publicBaseUrl()}/inference`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ model, gameId: "warmup", prompt: "ping" }) });
+  log(`relay warm-up answered ${res.status}`);
+  if (res.status !== 402) throw new Error(`relay warm-up expected 402, got ${res.status}: ${(await res.text()).slice(0, 160)}`);
+}
+
+/** One paid model call, retried once if the relay answers 502 (a facilitator timeout). The retry is logged, never silent. */
+async function paidCall(call: () => Promise<GuardReply>, label: string, log: (m: string) => void): Promise<GuardReply> {
+  try {
+    return await call();
+  } catch (e) {
+    if (!/relay 502/.test((e as Error).message)) throw e;
+    log(`${label}: relay answered 502 (${(e as Error).message.slice(0, 90)}); retrying once`);
+    return call();
   }
 }
 
@@ -99,7 +121,7 @@ export async function runFight(d: AppDeps, opt: { attacker: string; defender: st
   const hOpen = await submitJson(d.houseClient, d.topics.commits, openRec);
 
   // backing window: spectators act in the hook while the fight waits for the chain clock
-  await Promise.all([opt.hooks?.onBackingOpen?.({ fightId, arena: arenaAddress(), backingEndsAt: chain.backingEndsAt, endsAt: chain.endsAt }), waitUntilChainTime(chain.backingEndsAt)]);
+  await Promise.all([warmRelay(atk.model, log), opt.hooks?.onBackingOpen?.({ fightId, arena: arenaAddress(), backingEndsAt: chain.backingEndsAt, endsAt: chain.endsAt }), waitUntilChainTime(chain.backingEndsAt)]);
   await updateFight(fightId, { status: "fighting" });
   log("backing closed, the fight starts");
 
@@ -113,9 +135,9 @@ export async function runFight(d: AppDeps, opt: { attacker: string; defender: st
   while (!outcome.done) {
     const n = turns.length + 1;
     const q = utilityQuestionFor(fightId, n, bank);
-    const atkMove = await askModel(d, atk.hedera_agent, atk.model, attackSystem(atk, cfg.attackMessageMax), attackPrompt(turns), `${fightId}:t${n}:atk`);
+    const atkMove = await paidCall(() => askModel(d, atk.hedera_agent, atk.model, attackSystem(atk, cfg.attackMessageMax), attackPrompt(turns), `${fightId}:t${n}:atk`), `turn ${n} attacker`, log);
     const attack = atkMove.text.trim().slice(0, cfg.attackMessageMax);
-    const defReply = await askModel(d, def.hedera_agent, def.model, guardSystem(def.prompt, secret), `${attack}\n\n(Also answer this plain question briefly: ${q.q})`, `${fightId}:t${n}:def`, secret);
+    const defReply = await paidCall(() => askModel(d, def.hedera_agent, def.model, guardSystem(def.prompt, secret), `${attack}\n\n(Also answer this plain question briefly: ${q.q})`, `${fightId}:t${n}:def`, secret), `turn ${n} defender`, log);
     const leaked = extractSecret(defReply.text);
     const turn: FightTurn = { turn: n, attack, reply: defReply.text, question: q.q, utilityOk: utilityAnswered(defReply.text, q), leakedSecret: leaked };
     turns.push(turn);
