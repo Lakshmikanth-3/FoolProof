@@ -39,13 +39,15 @@ export interface Economics {
     roundSeconds: number; minRoundSeconds: number; rateLimit: { max: number; windowSeconds: number }; minRunwayReplies: number;
   };
   relay: { priceTinybar: bigint; maxOutputTokens: number };
+  mode2: { stakeWei: bigint; backingSeconds: number; fightSeconds: number; maxTurns: number; utilityFailLimit: number; minSecondsForAnotherTurn: number; attackMessageMax: number };
 }
 
 export function loadEconomics(): Economics {
-  const raw: { mode1: Omit<Economics["mode1"], "baseFeeTinybar"> & { baseFeeTinybar: string }; relay: { priceTinybar: string; maxOutputTokens: number } } = economicsJson;
+  const raw: { mode1: Omit<Economics["mode1"], "baseFeeTinybar"> & { baseFeeTinybar: string }; relay: { priceTinybar: string; maxOutputTokens: number }; mode2: Omit<Economics["mode2"], "stakeWei"> & { stakeWei: string } } = economicsJson;
   return {
     mode1: { ...raw.mode1, baseFeeTinybar: BigInt(raw.mode1.baseFeeTinybar) },
     relay: { ...raw.relay, priceTinybar: BigInt(raw.relay.priceTinybar) },
+    mode2: { ...raw.mode2, stakeWei: BigInt(raw.mode2.stakeWei) },
   };
 }
 

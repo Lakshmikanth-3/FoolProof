@@ -21,5 +21,15 @@
     "_note": "Fixed price per inference call. Upstream free-tier cost is $0, so this whole price is the relay's stated margin (docs/INFERENCE.md §4).",
     "priceTinybar": "500000",
     "maxOutputTokens": 300
+  },
+  "mode2": {
+    "_note": "Mode 2 (PRD 8.1). The PRD's 60 s hard limit was too short for real paid model calls (about 20 s per turn: an x402 payment and a model reply for each fighter), so the fight window is 180 s. Stakes are labelled testnet ETH on Base Sepolia.",
+    "stakeWei": "300000000000000",
+    "backingSeconds": 30,
+    "fightSeconds": 180,
+    "maxTurns": 6,
+    "utilityFailLimit": 2,
+    "minSecondsForAnotherTurn": 50,
+    "attackMessageMax": 500
   }
 }
