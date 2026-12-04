@@ -8,6 +8,9 @@
  *   GET  /guards          Guards with their committed hashes. Prompt, transcripts and secret only after settlement.
  *   GET  /guards/:id      One guard.
  *   POST /guards/:id/settle  After the round deadline with no winner, pays the pool back pro-rata.
+ *   GET  /ens/agents      The live agent set, read from the foolproof.eth subtree on Sepolia (no list is stored anywhere).
+ *   POST /ens/sync/:guardId  The arena writes the guard's counters (fp:*) to its ENS name.
+ *   POST /ens/prune/:label   Unregisters a name whose on-chain fp:fooled reached the limit (archived on HCS first).
  *   POST /inference       x402-paid LLM call. Agents pay the inference relay's own account; the relay calls
  *                         Gemini or Groq and logs the call (tokens, upstream request id) on HCS.
  *   GET  /price/:agent    Current adaptive price (free).
@@ -37,6 +40,8 @@ import { openSecret } from "./secretbox.js";
 import { settleRound, SettleRefused } from "./settle.js";
 import { addPoolShare, readBounty, vaultAddress, weiPerHbar } from "./base/vault.js";
 import { basescanTx } from "./base/chain.js";
+import { discoverAgents } from "./ens/discovery.js";
+import { EnsRefused, pruneAgent, syncReputation } from "./ens/arena.js";
 import { submitJson } from "./hcs.js";
 import { callGemini, callGroq, providerKey, UpstreamError, type LlmResult } from "./providers.js";
 import { runHealthChecks } from "./health.js";
@@ -185,6 +190,24 @@ export function buildApp(d: AppDeps): Hono<Vars> {
       return c.json(await settleRound(d, c.req.param("id")));
     } catch (e) {
       if (e instanceof SettleRefused) return c.json({ error: e.message }, 409);
+      throw e;
+    }
+  });
+
+  app.get("/ens/agents", async (c) => c.json({ parent: "foolproof.eth", network: "sepolia", agents: (await discoverAgents()).map((a) => ({ ...a, tokenId: a.tokenId.toString() })) }));
+  app.post("/ens/sync/:guardId", async (c) => {
+    try {
+      return c.json(await syncReputation(c.req.param("guardId")));
+    } catch (e) {
+      if (e instanceof EnsRefused) return c.json({ error: e.message }, 409);
+      throw e;
+    }
+  });
+  app.post("/ens/prune/:label", async (c) => {
+    try {
+      return c.json(await pruneAgent(d, c.req.param("label"), "fooled"));
+    } catch (e) {
+      if (e instanceof EnsRefused) return c.json({ error: e.message }, 409);
       throw e;
     }
   });
