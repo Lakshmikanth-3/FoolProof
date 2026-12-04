@@ -15,7 +15,9 @@
   },
   "txs": {
     "mint-governed-account": "0x63b4e5fda34ea98b787552c359785c1ee89979d91279cb5c586ed554e06debeb",
-    "deploy-vault": "0x2f10da7bb8ae02f5a00b2ac92109853a12876f5044ab0361daece9539635d161"
+    "deploy-vault": "0x2f10da7bb8ae02f5a00b2ac92109853a12876f5044ab0361daece9539635d161",
+    "guard-batch-register-and-whitelist": "0x21cb4b72837feed7576f93e3db509be491959e6599dbf5482e20efda5f16b2dc",
+    "role-batch-ai-agent-and-owner": "0x5280030527d17d737b504c4eaa658b8dc45dd33df400bcca0eeef705f30b28ce"
   },
   "governedAccount": "0x7d93a21BAb1ba4833b1D4c78fEa14d1E5b62D2b6",
   "vault": "0x54892b2322bb1cbd7fa55413b2e26d9f564bf90a",
