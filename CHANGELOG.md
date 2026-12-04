@@ -31,3 +31,10 @@
 - Mode 1 now opens a vault bounty per guard, adds each attempt's pool share at the labelled rate, logs a `pool-vault` record on HCS and settles an expired bounty to the treasury.
 - On-chain proofs: allowed claim, wrong secret, AI agent rejected, withdrawal held then cancelled. The approval step opens after the 1 day time lock.
 - Tests 63/63 + 38/38.
+
+## Phase 4: ENS identity and reputation (2026-12-04)
+- Shared: ENSIP-25/26/28/31 record encoders tested against the spec examples, arena key list, spawn and prune rules.
+- API: per-agent PermissionedResolver with per-key grants (arena fp:*, owner, agent), agent name creation with an ERC-8004 identity, discovery from the subtree only, arena reputation sync, prune with an HCS archive, spawn of -v2, and a verifier for the standards. Routes: `GET /ens/agents`, `POST /ens/sync/:guardId`, `POST /ens/prune/:label`.
+- Live names: iron.foolproof.eth and sphinx.foolproof.eth (ERC-8004 agents 11588 and 11589); a second live guard, sphinx, with its own vault bounty.
+- Proved on Sepolia: owner and agent writes to fp:* rejected, arena write succeeds, spawn and prune (labelled test names), discovery equals a direct chain read. The Phase 0 name spike.foolproof.eth was retired.
+- Tests 88/88 + 38/38.

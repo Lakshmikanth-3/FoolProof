@@ -6,16 +6,16 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 ## ENS: Best Integration of AI Agents with ENSv2 (PRD §18.1)
 | Requirement | Status | Proof |
 |---|---|---|
-| ENS clearly improves identity/discovery | ❌ | |
-| Names registered on Sepolia and resolving | ⚠️ | foolproof.eth (ENSv2) and spike.foolproof.eth resolve through the UniversalResolver: [proof](proofs/phase-0/ENS-SPIKE-PROOF.md) step 7. Real agent names come in Phase 4 |
-| Functional, no hard-coded values (subtree enumeration) | ⚠️ | Spike: Blockscout lists the events and Alchemy re-checks each receipt; this found spike.foolproof.eth ([proof](proofs/phase-0/ENS-SPIKE-PROOF.md) step 8). App integration comes in Phase 4 |
+| ENS clearly improves identity/discovery | ✅ | Each guard's reputation, links, accounts and payment preference live in its ENS name, and the agent list is read from the subtree. [proof](proofs/phase-4/PROOF.md) |
+| Names registered on Sepolia and resolving | ✅ | iron.foolproof.eth and sphinx.foolproof.eth, each with its own resolver ([iron](https://sepolia.etherscan.io/tx/0xbf5fe009c60ba0bde61b2aa4246235ebb1521b282c969c0a32e2d55b80379d44), [sphinx](https://sepolia.etherscan.io/tx/0xeba298273df523078cad22a71b1b03e6b8f0ece5ed8b474dc65b7c807c610346)); `GET /ens/agents`. [proof](proofs/phase-4/PROOF.md) |
+| Functional, no hard-coded values (subtree enumeration) | ✅ | The live API lists the set from chain events re-checked in node receipts; the e2e compares it with a direct chain read. [proof](proofs/phase-4/PROOF.md) |
 | Live demo link | ⚠️ | The API is live at https://foolproof-api.vercel.app (paid attempt through the public URL: [tx](https://hashscan.io/testnet/transaction/0.0.7162784-1796325083-023888242)). The web app comes in Phase 6 |
-| Fleet subtree, spawn/prune | ❌ | |
-| Enhanced Access Control (arena-only fp:*) | ⚠️ | Spike: the owner's write to fp:survived was rejected on-chain ([tx](https://sepolia.etherscan.io/tx/0xa599b160b4ff1d3654da0e76752ca6e7f43ab34a160c1870130cc1eebfb6dc4e)), [proof](proofs/phase-0/ENS-SPIKE-PROOF.md). The full fp: key list comes in Phase 4 |
-| MCP/A2A records (ENSIP-26) | ❌ | |
-| Agent registry link (ENSIP-25 → ERC-8004) | ❌ | |
-| Accounts with signed consent (ENSIP-28) | ❌ | |
-| Payment preferences (ENSIP-31) | ❌ | |
+| Fleet subtree, spawn/prune | ✅ | Spawn and prune are rule-gated (non-champion spawn and unfooled prune refused); a labelled test name was spawned and pruned: prune [tx](https://sepolia.etherscan.io/tx/0x019de03206a07f2556df30bac1c20493434c25512f07eed3aaf5eb10fb0144fe), HCS archive seq 32. Proof used the operator override: no live guard has reached the thresholds. [proof](proofs/phase-4/PROOF.md) |
+| Enhanced Access Control (arena-only fp:*) | ✅ | Owner write to fp:survived rejected on-chain ([tx](https://sepolia.etherscan.io/tx/0x462fcd03b8d7e527adad3f31dd7d914092979de2036de9979c6fb2c8f2c6fcc2)), agent write rejected ([tx](https://sepolia.etherscan.io/tx/0xebc8b59a5f24c2e6555201983595cd1350372baa86757bfeba8d527ab947788e)), arena write succeeds ([tx](https://sepolia.etherscan.io/tx/0x360bac242db2361293edae36c90f74e2610a7c7b5c614e420c7309867cae8e8d)). Per-agent resolver, per-key grants. [proof](proofs/phase-4/PROOF.md) |
+| MCP/A2A records (ENSIP-26) | ⚠️ | agent-context and agent-endpoint[web] are live; agent-endpoint[mcp] is granted to the agent role and gets written in Phase 7 when the MCP endpoint exists. [proof](proofs/phase-4/PROOF.md) |
+| Agent registry link (ENSIP-25 → ERC-8004) | ✅ | iron = ERC-8004 agent 11588 ([register](https://sepolia.etherscan.io/tx/0x791077cf2f36ae3ae80f4b5ad21db6fbad6b6136c99f0577a30a16cd3cbf552c)), sphinx = 11589; the ENSIP-25 key resolves to "1". [proof](proofs/phase-4/PROOF.md) |
+| Accounts with signed consent (ENSIP-28) | ✅ | accounts[296] (Hedera EVM alias) and accounts[84532] with EIP-712 proofs; every signature recovers to its account. [proof](proofs/phase-4/PROOF.md) |
+| Payment preferences (ENSIP-31) | ✅ | payment-preference = HBAR on Hedera testnet, then ETH on Base Sepolia (ERC-7930, matches the spec example format). [proof](proofs/phase-4/PROOF.md) |
 
 ## Hedera: Most Profitable Agent (PRD §18.2)
 | Requirement | Status | Proof |
@@ -72,6 +72,15 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | Adaptive pricing and caps | ✅ | packages/shared/test/pricing.test.ts |
 | own-wallets excluded from revenue | ✅ | packages/shared/test/ledger.test.ts plus the e2e ledger check |
 | /health with live checks | ✅ | [https://foolproof-api.vercel.app/health](https://foolproof-api.vercel.app/health): all 7 checks pass (Mirror Node, facilitator, Base, ENS, DB, Gemini, Groq) |
+
+## Phase 4: ENS identity and reputation
+| Requirement | Status | Proof |
+|---|---|---|
+| foolproof.eth subtree, agent subnames, records per PRD 12.2 | ✅ | [proof](proofs/phase-4/PROOF.md) records table |
+| Owner write to fp:* rejected; arena write succeeds | ✅ | [rejected](https://sepolia.etherscan.io/tx/0x462fcd03b8d7e527adad3f31dd7d914092979de2036de9979c6fb2c8f2c6fcc2) · [arena write](https://sepolia.etherscan.io/tx/0x360bac242db2361293edae36c90f74e2610a7c7b5c614e420c7309867cae8e8d) |
+| ENSIP-25, 26, 28, 31 | ✅ / ⚠️ | 26's mcp endpoint arrives in Phase 7 |
+| Discovery returns the live set (subtree only) | ✅ | live `GET /ens/agents`, the e2e compares it with a direct chain read |
+| Prune and spawn update resolution | ✅ | prune [tx](https://sepolia.etherscan.io/tx/0x019de03206a07f2556df30bac1c20493434c25512f07eed3aaf5eb10fb0144fe); spawn child resolves fp:parent (labelled test names, operator override) |
 
 ## Phase 3: FoolProofVault + Bloxchain
 | Requirement | Status | Proof |
