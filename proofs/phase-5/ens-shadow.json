@@ -1,0 +1,49 @@
+{
+  "name": "shadow.foolproof.eth",
+  "label": "shadow",
+  "agentId": "11590",
+  "resolver": "0xC09EFED7E42862218BD63891D4ccE039ABF3D63a",
+  "registry": "0x7a68ED241791700a85164aAd7a531D530B044d28",
+  "txs": {
+    "1 owner registers the agent in ERC-8004": "https://sepolia.etherscan.io/tx/0x31ba3ea2fdd6b50721708eaf66e9b6e9591f21b94089adc521bcb61eed4b9b68",
+    "2 owner sets the ERC-8004 agentURI": "https://sepolia.etherscan.io/tx/0xd85e87200b68952cb129e2d1bb2a18f53a2ec637c7c0edaf24b4d0f316333993",
+    "3 arena deploys this agent's resolver": "https://sepolia.etherscan.io/tx/0x7e7261dc907ed84474ea5f31ca60a4a89a959bb3a5350084d7932206b80a4275",
+    "4 arena registers the subname": "https://sepolia.etherscan.io/tx/0x0d47583e021e98cb3656112b5e6133ba33bf111df18103821433feb975231819",
+    "5 arena grants 17 per-key roles (multicall)": "https://sepolia.etherscan.io/tx/0x84b5201b0aeb9aaea148fed04c9c9674727b6dc0ff63ec8b41d9868827bb7d93",
+    "6 owner writes 8 records (multicall)": "https://sepolia.etherscan.io/tx/0xfe7352b21378a078733b6efda1bfa737f7d6e4c4ab2a98452e3446abb0f21b7b",
+    "7 arena writes 3 fp: records (multicall)": "https://sepolia.etherscan.io/tx/0x073f3d0a58295848b06de29a57073f2d7488d529c008dd165cb97f85c4d31057",
+    "8 agent writes its own endpoint": "https://sepolia.etherscan.io/tx/0x6e959f20749f00ea8a86d1c2d76571ea64eef3ba65fdfa882bb62943b48f0372"
+  },
+  "keys": {
+    "arena": [
+      "fp:survived",
+      "fp:fooled",
+      "fp:wins",
+      "fp:losses",
+      "fp:bounty",
+      "fp:promptHash",
+      "fp:parent"
+    ],
+    "owner": [
+      "description",
+      "agent-context",
+      "agent-registration[0x0001000003aa36a7148004a818bfb912233c491871b3d84c89a494bd9e][11590]"
+    ],
+    "ownerData": [
+      "accounts[296]",
+      "accounts[296][0x0e17c6d58d38d998eee6e24001349db8b42b61b6]",
+      "accounts[84532]",
+      "accounts[84532][0xb3ea104aa4941003868f9c3825a95a69465a5c68]",
+      "payment-preference"
+    ],
+    "agent": [
+      "agent-endpoint[mcp]",
+      "agent-endpoint[web]"
+    ]
+  },
+  "role": "attacker",
+  "ownerAddress": "0xB879Eb9061D48f7B0e14155dB18d39bd1430d6F8",
+  "wallet": "0xb3eA104aA4941003868F9C3825A95A69465a5C68",
+  "fundTx": "https://sepolia.basescan.org/tx/0x9438af5dca1c44a706ac70429c59448d3a0c2f5922239e96ae2f49da42e1a25b",
+  "createdAt": "2026-12-04T08:28:53.481Z"
+}
