@@ -29,3 +29,5 @@ Send the invite message (kept in `docs/INVITE-MESSAGE.txt`, local) to other team
 npm ci && npm test
 npm run ledger:report        # needs only public Mirror Node data plus config; writes proofs/phase-8/LEDGER.md
 ```
+
+Phase commit: `19ebd3fffe7435805d04c68c6c6864b0e254a5ae`
