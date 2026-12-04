@@ -1,0 +1,17 @@
+# Phase 9 test output
+## vitest
+
+ Test Files  1 failed | 17 passed (18)
+      Tests  1 failed | 189 passed (190)
+   Start at  18:28:09
+   Duration  9.67s (import 48%, tests 40%, environment 5%, setup 3%, transform 3%, worker 1%)
+
+## contracts
+65 passing (65 solidity)
+
+## lint
+> eslint .
+
+## playwright against the deployed site: 15 passed
+## health
+{"ok":true,"at":"2026-12-04T12:58:24.790Z","checks":[{"name":"hedera-mirror-node","ok":true,"detail":"1 node(s) listed","ms":45},{"name":"x402-facilitator","ok":true,"detail":"exact on hedera:testnet supported","ms":437},{"name":"base-sepolia","ok":true,"detail":"block 67336178","ms":46},{"name":"sepolia-ens","ok":true,"detail":"foolproof.eth resolver 0x44929256Cb491B7d99c6B7cD41dE85238fDfd185","ms":33},{"name":"database","ok":true,"detail":"7 guards, 17 attempts","ms":30},{"name":"llm-gemini","ok":true,"detail":"50 models visible","ms":98},{"name":"llm-groq","ok":true,"detail":"11 models visible","ms":90}]}

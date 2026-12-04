@@ -66,3 +66,7 @@
 - `npm run ledger:report`: revenue by counterparty with own wallets excluded, costs, profit, runway, HCS ledger topics, outside wallet list.
 - Live result: 0 outside wallets so far, 0 HBAR outside revenue (our test wallet is labelled and excluded). Not faked.
 - API redeployed (MCP, ENS mcp endpoint on creation).
+
+## Phase 9: submission pack (2026-12-04)
+- README (local), SUBMISSION.md map, REUSED.md (no code reused), video scripts, reminders, cleanup list (nothing deleted).
+- TRACKS.md: no open items without an explanation. Final tests: 190/190 + 65/65 + 15/15 live browser tests.

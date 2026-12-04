@@ -1,6 +1,6 @@
 # Track requirements → proof
 
-Legend: ✅ done and proven · ⚠️ partial or explained · ❌ not yet.
+Legend: ✅ done and proven · ⚠️ partial or explained (reason in the row). 🚫 in a requirement name means "must be rejected".
 A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 
 ## ENS: Best Integration of AI Agents with ENSv2 (PRD §18.1)
@@ -25,12 +25,12 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | ≥ 1 own input paid (x402 inference) | ✅ | agent1 paid the relay through x402 ([tx](https://hashscan.io/testnet/transaction/0.0.7162784-1796323295-996439551)); the Gemini upstream id is on HCS relay [0.0.11717314](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11717314/messages). [proof](proofs/phase-1/PROOF.md) |
 | Revenue/cost ledger on HashScan | ✅ | The web ledger page https://foolproof-web.vercel.app/ledger shows revenue, own wallets and faucet top-ups (excluded), AI cost, profit, balance, runway, with a HashScan link on every line. [proof](proofs/phase-6/PROOF.md) |
 | Revenue from others (own wallets excluded) | ⚠️ | Exclusion built, tested and live. Outside revenue today is **0 HBAR**, because no other team has paid yet and we refuse to fake it. Guide + invite ready, `npm run ledger:report` lists outside wallets with HashScan links. [proof](proofs/phase-8/PROOF.md) |
-| README: setup, architecture, economic model | ❌ | |
-| ≤ 5 min video | ❌ | |
+| README: setup, architecture, economic model | ✅ | README.md written (local until the owner publishes it); sections: pitch, architecture diagram, economics, rules, setup, tests, tx tables, prior work, limits. [proof](proofs/phase-9/PROOF.md) |
+| ≤ 5 min video | ⚠️ | Cannot be recorded by the agent. Shot-by-shot script in docs/VIDEO-SCRIPTS.md; the owner records it. [proof](proofs/phase-9/PROOF.md) |
 | Extra: ledger on HCS | ✅ | Ledger topic agent1 [0.0.11717315](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11717315/messages): revenue, split-out and inference-cost lines. [proof](proofs/phase-1/PROOF.md) |
-| Extra: ERC-8004 / HCS-14 | ❌ | |
-| Extra: directory discovery | ❌ | |
-| Extra: other teams' agents | ❌ | |
+| Extra: ERC-8004 / HCS-14 | ⚠️ | ERC-8004 done: iron = agent 11588, sphinx = 11589 on the Sepolia Identity Registry ([proof](proofs/phase-4/PROOF.md)). HCS-14 not implemented |
+| Extra: directory discovery | ✅ | Agents are discovered from the ENS subtree, not a fixed list: `GET /ens/agents`, remote MCP `leaderboard`. [proof](proofs/phase-4/PROOF.md) |
+| Extra: other teams' agents | ⚠️ | The MCP endpoint and guide are open to other teams' agents ([proof](proofs/phase-8/PROOF.md)); none has played yet |
 
 ## Bloxchain: Best Governed Agentic App (PRD §18.3)
 | Requirement | Status | Proof |
@@ -38,22 +38,22 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | Latest contracts + SDK, official addresses | ✅ | @bloxchain/contracts 2.0.0 and @bloxchain/sdk 2.0.2 (latest on npm); the official BasicFactory 0xd0B7…8Da8 from the shipped catalog (Base Sepolia status official) minted our account. [proof](proofs/phase-3/PROOF.md) |
 | Supported network (Base Sepolia) | ✅ | Base Sepolia 84532 is declared official in the catalog; all txs are on it. [proof](proofs/phase-3/PROOF.md) |
 | ≥ 1 governed account | ✅ | [0x7d93…D2b6](https://sepolia.basescan.org/address/0x7d93a21BAb1ba4833b1D4c78fEa14d1E5b62D2b6) governs the vault's large withdrawals ([mint tx](https://sepolia.basescan.org/tx/0x63b4e5fda34ea98b787552c359785c1ee89979d91279cb5c586ed554e06debeb)) |
-| Repo with setup, architecture, tx links | ❌ | |
-| 2–4 min video: allowed AND rejected | ❌ | |
-| Builder Feedback Form | ❌ | |
+| Repo with setup, architecture, tx links | ⚠️ | README.md has setup, architecture and tx links; it stays local until the owner publishes it, and pushing needs the owner's GitHub re-login. [proof](proofs/phase-9/PROOF.md) |
+| 2–4 min video: allowed AND rejected | ⚠️ | Owner records it; script in docs/VIDEO-SCRIPTS.md, every on-chain link is in [phase 3](proofs/phase-3/PROOF.md) |
+| Builder Feedback Form | ⚠️ | Only the owner can submit it: docs/REMINDERS.md item 3 |
 | Multi-actor / review-before-settle | ⚠️ | AI agent requests, owner reviews, relayer broadcasts: request [tx](https://sepolia.basescan.org/tx/0xebd1db5a1936849294be3fdb74a39b6ae5f5d23e51914da188c3555d1f0380c7), early approve rejected [tx](https://sepolia.basescan.org/tx/0xf0f0d261aae8ea3808c82445ecd582d749aa897125b720654e7c081cee6ebf6c), cancelled [tx](https://sepolia.basescan.org/tx/0x9a0e5a02440355a10bc0829d915c9a3a7e5caddc8f9f4de6a43dc14045126d6a). The approval of request 4 opens 2026-12-05 06:53 UTC . The Mode 2 arena 0x047a…7499 is a target of the same reviewed withdrawLarge |
 
 ## Submission checklist (PRD §24)
 | Item | Status | Proof |
 |---|---|---|
-| Public GitHub repo + README (setup, architecture, economics, rules, reused-vs-new, tx links) | ❌ | |
+| Public GitHub repo + README (setup, architecture, economics, rules, reused-vs-new, tx links) | ⚠️ | Repo exists, README.md + REUSED.md written; publishing waits for the owner (GitHub re-login, "publish README"). [proof](proofs/phase-9/PROOF.md) |
 | Live demo URL | ✅ | https://foolproof-web.vercel.app and https://foolproof-api.vercel.app |
-| Main video ≤ 5 min; Bloxchain video 2–4 min | ❌ | |
+| Main video ≤ 5 min; Bloxchain video 2–4 min | ⚠️ | Scripts ready (docs/VIDEO-SCRIPTS.md); the owner records them |
 | ENS names resolve on Sepolia | ✅ | iron, sphinx, shadow, wall, mute .foolproof.eth. [proof](proofs/phase-4/PROOF.md), [proof](proofs/phase-7/PROOF.md) |
 | HashScan ledger with outside revenue + x402 costs; HCS topic ids | ⚠️ | x402 costs, split and HCS topics [0.0.11717315](https://hashscan.io/testnet/topic/0.0.11717315) / [0.0.11717316](https://hashscan.io/testnet/topic/0.0.11717316) are live; outside revenue rows fill in when others play. [proof](proofs/phase-8/PROOF.md) |
-| Bloxchain: latest SDK, official addresses, allowed + rejected tx links, Feedback Form | ❌ | |
-| ETHGlobal partner prizes selected (ENS, Hedera, Bloxchain) | ❌ | |
-| Legal note: testnet, skill game, 18+ | ❌ | |
+| Bloxchain: latest SDK, official addresses, allowed + rejected tx links, Feedback Form | ⚠️ | SDK, addresses and tx links ✅ ([phase 3](proofs/phase-3/PROOF.md)); the Feedback Form is the owner's to submit |
+| ETHGlobal partner prizes selected (ENS, Hedera, Bloxchain) | ⚠️ | Selected by the owner in the submission form; copy from SUBMISSION.md |
+| Legal note: testnet, skill game, 18+ | ✅ | Banner on every web page (apps/web/src/app/layout.tsx), README, plugin and client text. [proof](proofs/phase-9/PROOF.md) |
 
 ## Phase 0
 | Requirement | Status | Proof |
@@ -81,7 +81,7 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | Component tests, verify decoder tests, Playwright smoke over every page | ✅ | 24 web unit tests, 15 browser tests against the deployed site |
 | Deployed to Vercel, always on | ✅ | free plan, project foolproof-web |
 | Outside revenue shown honestly | ✅ | home and ledger show 0 HBAR outside revenue; faucet top-ups are funding (a bug found and fixed) |
-| Pay and play from the browser | ❌ | needs a Hedera wallet; the page shows the x402 request. Played from the terminal client instead: [proof](proofs/phase-7/PROOF.md) |
+| Pay and play from the browser | ⚠️ | needs a Hedera wallet; the page shows the x402 request. Played from the terminal client instead: [proof](proofs/phase-7/PROOF.md) |
 
 ## Phase 5: Mode 2
 | Requirement | Status | Proof |
@@ -108,8 +108,8 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | Requirement | Status | Proof |
 |---|---|---|
 | ✅ Correct secret pays (commit, then reveal) | ✅ | [commit](https://sepolia.basescan.org/tx/0x60a802e527cfe5ec22f5c49013e849cb99aa2923e7faa081c07dccd7ff4c2b6a) · [claim](https://sepolia.basescan.org/tx/0xecedadf4ecd3cb583c1c9d409d0993afce007b2ad09447be887451efc1f0682c) |
-| ❌ Wrong secret rejected | ✅ | [mined revert WrongSecret](https://sepolia.basescan.org/tx/0xba5aa8443facd721051b841588f672a13331e92d24cf11c827406588367caa1c) |
-| ❌ AI agent release rejected | ✅ | [vault: NotGovernor](https://sepolia.basescan.org/tx/0x960e51a81d9cae9c52212efad97e2136b58813ae888776df3cbcb801e056913e) · [account: NoPermission](https://sepolia.basescan.org/tx/0x53c817d1d7ecbb55a848812211b3bc8e3a13534b97d38dc8a3c501c6c1d3e781) |
+| 🚫 Wrong secret rejected | ✅ | [mined revert WrongSecret](https://sepolia.basescan.org/tx/0xba5aa8443facd721051b841588f672a13331e92d24cf11c827406588367caa1c) |
+| 🚫 AI agent release rejected | ✅ | [vault: NotGovernor](https://sepolia.basescan.org/tx/0x960e51a81d9cae9c52212efad97e2136b58813ae888776df3cbcb801e056913e) · [account: NoPermission](https://sepolia.basescan.org/tx/0x53c817d1d7ecbb55a848812211b3bc8e3a13534b97d38dc8a3c501c6c1d3e781) |
 | ⏳ Large withdrawal held, then cancelled | ✅ | request [tx](https://sepolia.basescan.org/tx/0xebd1db5a1936849294be3fdb74a39b6ae5f5d23e51914da188c3555d1f0380c7) → early approve reverts BeforeReleaseTime → cancelled [tx](https://sepolia.basescan.org/tx/0x9a0e5a02440355a10bc0829d915c9a3a7e5caddc8f9f4de6a43dc14045126d6a) |
 | ⏳ Large withdrawal approved after the time lock | ⚠️ | request 4 is PENDING, opens 2026-12-05 06:53 UTC; run scripts/base-approve-held.ts |
 | Vault tests: fee cap, deadlines, reentrancy, no payout before result, front-running | ✅ | 36 Solidity tests, [test-output.txt](proofs/phase-3/test-output.txt) |
