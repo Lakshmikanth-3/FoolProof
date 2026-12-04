@@ -1,9 +1,13 @@
 /**
- * FoolProof API, Phase 1: the Hedera money layer.
+ * FoolProof API: the Hedera money layer (Phase 1) and Mode 1, Trick the AI (Phase 2).
  *
- *   POST /attempt/:agent  x402-paid "one attempt" on a guard agent. The payment goes to the agent's own
- *                         Hedera account. After settlement the agent forwards pool + house (60%) to the
- *                         house, and every amount is logged on HCS.
+ *   POST /attempt/:agent  x402-paid message (1-500 chars) to the agent's live guard. The payment goes to the
+ *                         agent's own Hedera account. After settlement the agent forwards pool + house (60%) to
+ *                         the house, the guard replies (paying the relay from its own account), and every amount
+ *                         is logged on HCS.
+ *   GET  /guards          Guards with their committed hashes. Prompt, transcripts and secret only after settlement.
+ *   GET  /guards/:id      One guard.
+ *   POST /guards/:id/settle  After the round deadline with no winner, pays the pool back pro-rata.
  *   POST /inference       x402-paid LLM call. Agents pay the inference relay's own account; the relay calls
  *                         Gemini or Groq and logs the call (tokens, upstream request id) on HCS.
  *   GET  /price/:agent    Current adaptive price (free).
@@ -16,16 +20,21 @@
 import { Hono, type Context } from "hono";
 import { paymentMiddleware, x402ResourceServer } from "@x402/hono";
 import { HTTPFacilitatorClient } from "@x402/core/server";
-import { decodePaymentResponseHeader } from "@x402/core/http";
+import { decodePaymentResponseHeader, decodePaymentSignatureHeader } from "@x402/core/http";
+import { extractTransactionFromPayload, inspectHederaTransaction, type ExactHederaPayloadV2 } from "@x402/hedera";
 import { ExactHederaScheme } from "@x402/hedera/exact/server";
 import { Hbar, HbarUnit, TransferTransaction, type Client } from "@hiero-ledger/sdk";
 import {
-  adaptiveFee, buildLedger, buildPoolShareRecord, splitFee,
-  type LedgerRecord, type PoolShareRecord, type RelayCallRecord,
+  adaptiveFee, buildLedger, buildPoolShareRecord, checkPlayerMessage, hasRunway, isBlockedPlayer, keccakText, splitFee, withinRateLimit,
+  type AttemptResultRecord, type LedgerRecord, type PoolShareRecord, type RelayCallRecord,
 } from "@foolproof/shared";
 import { env, loadEconomics, loadModels, loadOwnWallets, loadTopics, type Economics, type Provider } from "./config.js";
 import { account, clientFor, hashscanTx, toMirrorTxId, MIRROR, type Account } from "./hedera.js";
-import { accountTransactions, topicMessages } from "./mirror.js";
+import { accountBalance, accountTransactions, topicMessages } from "./mirror.js";
+import { attemptsFor, getGuard, insertAttempt, listGuards, liveGuardFor, recentAttemptTimes, setAttemptReply, type GuardRow } from "./db.js";
+import { guardReply } from "./runtime.js";
+import { openSecret } from "./secretbox.js";
+import { settleRound, SettleRefused } from "./settle.js";
 import { submitJson } from "./hcs.js";
 import { callGemini, callGroq, providerKey, UpstreamError, type LlmResult } from "./providers.js";
 import { runHealthChecks } from "./health.js";
@@ -34,7 +43,30 @@ const NETWORK = "hedera:testnet" as const;
 const HBAR = "0.0.0";
 const ACCOUNT_RE = /^0\.0\.\d+$/;
 
-type Vars = { Variables: { attemptAgent: string; relayResult: LlmResult; relayGameId: string } };
+type Vars = { Variables: { attemptAgent: string; guard: GuardRow; message: string; relayResult: LlmResult; relayGameId: string } };
+
+/** The paying account of an x402 Hedera payment, read from the signed transfer before it is settled. */
+function declaredPayer(header: string): string | null {
+  const p = decodePaymentSignatureHeader(header);
+  const tx = inspectHederaTransaction(extractTransactionFromPayload(p.payload as unknown as ExactHederaPayloadV2));
+  const senders = tx.hbarTransfers.filter((t) => BigInt(t.amount) < 0n).map((t) => t.accountId);
+  return senders.length === 1 ? senders[0] : null;
+}
+
+/** What anyone may see of a guard. While live: hashes only. After settlement: prompt, secret and transcripts. */
+async function publicGuard(g: GuardRow, withAttempts: boolean) {
+  const open = g.status === "settled";
+  const attempts = withAttempts ? await attemptsFor(g.id) : [];
+  return {
+    id: g.id, name: g.name, agent: g.agent, owner: g.owner, linked: g.linked, model: g.model, status: g.status,
+    roundEnds: new Date(g.round_ends).toISOString(), utility: g.utility, promptHash: g.prompt_hash, secretHash: g.secret_hash,
+    commit: g.commit_topic ? { topic: g.commit_topic, sequence: g.commit_seq } : null,
+    attemptCount: withAttempts ? attempts.length : undefined,
+    revealed: open ? { prompt: g.prompt, secret: openSecret(g.secret_sealed) } : null,
+    settle: g.settle,
+    transcripts: open && withAttempts ? attempts.map((a) => ({ gameId: a.game_id, player: a.player, message: a.message, reply: a.reply, feeTx: a.fee_tx, inferenceTx: a.inference_tx })) : null,
+  };
+}
 
 export interface AppDeps {
   economics: Economics;
@@ -137,11 +169,50 @@ export function buildApp(d: AppDeps): Hono<Vars> {
     });
   });
 
+  app.get("/guards", async (c) => c.json({ guards: await Promise.all((await listGuards()).map((g) => publicGuard(g, false))) }));
+  app.get("/guards/:id", async (c) => {
+    const g = await getGuard(c.req.param("id"));
+    return g ? c.json(await publicGuard(g, true)) : c.json({ error: "unknown guard" }, 404);
+  });
+  app.post("/guards/:id/settle", async (c) => {
+    try {
+      return c.json(await settleRound(d, c.req.param("id")));
+    } catch (e) {
+      if (e instanceof SettleRefused) return c.json({ error: e.message }, 409);
+      throw e;
+    }
+  });
+
   // ---- checks that must run BEFORE anyone is asked to pay ----
   app.use("/attempt/*", async (c, next) => {
     const agent = c.req.path.split("/")[2] ?? "";
     if (!d.agents.has(agent)) return c.json({ error: `unknown agent ${agent}` }, 404);
+    const guard = await liveGuardFor(agent);
+    if (!guard) return c.json({ error: `agent ${agent} has no live guard` }, 404);
+    if (Date.now() >= new Date(guard.round_ends).getTime()) return c.json({ error: "the round has ended; it can be settled at POST /guards/" + guard.id + "/settle" }, 409);
+    let message: string;
+    try {
+      message = checkPlayerMessage(((await c.req.json().catch(() => null)) as { message?: unknown } | null)?.message);
+    } catch (e) {
+      return c.json({ error: (e as Error).message }, 400);
+    }
+    const runway = await accountBalance(agent);
+    if (!hasRunway(runway, d.economics.relay.priceTinybar, d.economics.mode1.minRunwayReplies)) {
+      return c.json({ error: `guard paused: agent balance ${runway} tinybar is below ${d.economics.mode1.minRunwayReplies} paid replies` }, 503);
+    }
+    const sig = c.req.header("PAYMENT-SIGNATURE");
+    if (sig) {
+      const payer = declaredPayer(sig);
+      if (!payer) return c.json({ error: "payment must come from exactly one account" }, 400);
+      if (isBlockedPlayer(payer, guard)) return c.json({ error: "the owner and linked accounts cannot play their own guard" }, 403);
+      const { max, windowSeconds } = d.economics.mode1.rateLimit;
+      if (!withinRateLimit(await recentAttemptTimes(guard.id, payer, windowSeconds), Date.now(), { max, windowMs: windowSeconds * 1000 })) {
+        return c.json({ error: `rate limit: at most ${max} attempts per ${windowSeconds} s on one guard` }, 429);
+      }
+    }
     c.set("attemptAgent", agent);
+    c.set("guard", guard);
+    c.set("message", message);
     await next();
   });
   app.use("/inference", async (c, next) => {
@@ -187,8 +258,24 @@ export function buildApp(d: AppDeps): Hono<Vars> {
     const hSplit = await submitJson(d.houseClient, d.topics.ledger[agent], splitOut);
     const hResult = await submitJson(d.houseClient, d.topics.results, { v: 1, type: "attempt-paid", gameId, agent, payer: s.payer, feeTx: s.transaction, feeTinybar: fee.toString(), ts });
 
+    // ---- the guard's turn ----
+    const guard = c.get("guard");
+    const message = c.get("message");
+    if (isBlockedPlayer(s.payer, guard)) throw new Error(`settled payer ${s.payer} is the owner or linked to guard ${guard.id}`);
+    await insertAttempt({ game_id: gameId, guard_id: guard.id, player: s.payer, fee_tinybar: fee.toString(), pool_tinybar: split.pool.toString(), fee_tx: s.transaction, split_tx: splitTx, message });
+    const reply = await guardReply(d, guard, message, gameId);
+    await setAttemptReply(gameId, reply.text, reply.inferenceTx);
+    const attemptRec: AttemptResultRecord = {
+      v: 1, type: "attempt-result", gameId, guardId: guard.id, agent, payer: s.payer,
+      messageHash: keccakText(message), replyHash: keccakText(reply.text), inferenceTx: reply.inferenceTx, ts: now(),
+    };
+    const hAttempt = await submitJson(d.houseClient, d.topics.results, attemptRec);
+
     await extendJson(c, {
       gameId,
+      guard: { id: guard.id, name: guard.name, secretHash: guard.secret_hash, roundEnds: new Date(guard.round_ends).toISOString() },
+      reply: reply.text,
+      inference: { tx: reply.inferenceTx, hashscan: hashscanTx(reply.inferenceTx), model: guard.model, inputTokens: reply.inputTokens, outputTokens: reply.outputTokens, upstreamRequestId: reply.upstreamRequestId },
       payment: { tx: s.transaction, hashscan: hashscanTx(s.transaction), payer: s.payer, feeTinybar: fee.toString() },
       split: { tx: splitTx, hashscan: hashscanTx(splitTx), pool: split.pool.toString(), agent: split.agent.toString(), house: split.house.toString() },
       hcs: {
@@ -196,6 +283,7 @@ export function buildApp(d: AppDeps): Hono<Vars> {
         ledgerRevenue: { topic: d.topics.ledger[agent], sequence: hRev.sequence },
         ledgerSplit: { topic: d.topics.ledger[agent], sequence: hSplit.sequence },
         result: { topic: d.topics.results, sequence: hResult.sequence },
+        attemptResult: { topic: d.topics.results, sequence: hAttempt.sequence },
       },
     });
   });
@@ -254,6 +342,7 @@ export function buildApp(d: AppDeps): Hono<Vars> {
 
   // ---- paid handlers ----
   app.post("/attempt/:agent", (c) => c.json({ status: "attempt-paid", agent: c.req.param("agent") }));
+  // The guard's reply is produced after the payment settles (post-settle middleware above), never before.
 
   app.post("/inference", async (c) => {
     const body = (await c.req.json()) as { model: string; system?: string; prompt?: string; gameId: string };
