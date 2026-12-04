@@ -24,7 +24,7 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | ≥ 1 payment for work (paid try) | ✅ | x402 402→pay→200 on /attempt ([tx](https://hashscan.io/testnet/transaction/0.0.7162784-1796323279-586326343)). [proof](proofs/phase-1/PROOF.md) |
 | ≥ 1 own input paid (x402 inference) | ✅ | agent1 paid the relay through x402 ([tx](https://hashscan.io/testnet/transaction/0.0.7162784-1796323295-996439551)); the Gemini upstream id is on HCS relay [0.0.11717314](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11717314/messages). [proof](proofs/phase-1/PROOF.md) |
 | Revenue/cost ledger on HashScan | ✅ | The web ledger page https://foolproof-web.vercel.app/ledger shows revenue, own wallets and faucet top-ups (excluded), AI cost, profit, balance, runway, with a HashScan link on every line. [proof](proofs/phase-6/PROOF.md) |
-| Revenue from others (own wallets excluded) | ❌ | The exclusion is built and tested ([proof](proofs/phase-1/PROOF.md)). The live guard iron is open to outside players; no outside payer yet |
+| Revenue from others (own wallets excluded) | ⚠️ | Exclusion built, tested and live. Outside revenue today is **0 HBAR**, because no other team has paid yet and we refuse to fake it. Guide + invite ready, `npm run ledger:report` lists outside wallets with HashScan links. [proof](proofs/phase-8/PROOF.md) |
 | README: setup, architecture, economic model | ❌ | |
 | ≤ 5 min video | ❌ | |
 | Extra: ledger on HCS | ✅ | Ledger topic agent1 [0.0.11717315](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11717315/messages): revenue, split-out and inference-cost lines. [proof](proofs/phase-1/PROOF.md) |
@@ -49,8 +49,8 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | Public GitHub repo + README (setup, architecture, economics, rules, reused-vs-new, tx links) | ❌ | |
 | Live demo URL | ✅ | https://foolproof-web.vercel.app and https://foolproof-api.vercel.app |
 | Main video ≤ 5 min; Bloxchain video 2–4 min | ❌ | |
-| ENS names resolve on Sepolia | ❌ | |
-| HashScan ledger with outside revenue + x402 costs; HCS topic ids | ❌ | |
+| ENS names resolve on Sepolia | ✅ | iron, sphinx, shadow, wall, mute .foolproof.eth. [proof](proofs/phase-4/PROOF.md), [proof](proofs/phase-7/PROOF.md) |
+| HashScan ledger with outside revenue + x402 costs; HCS topic ids | ⚠️ | x402 costs, split and HCS topics [0.0.11717315](https://hashscan.io/testnet/topic/0.0.11717315) / [0.0.11717316](https://hashscan.io/testnet/topic/0.0.11717316) are live; outside revenue rows fill in when others play. [proof](proofs/phase-8/PROOF.md) |
 | Bloxchain: latest SDK, official addresses, allowed + rejected tx links, Feedback Form | ❌ | |
 | ETHGlobal partner prizes selected (ENS, Hedera, Bloxchain) | ❌ | |
 | Legal note: testnet, skill game, 18+ | ❌ | |

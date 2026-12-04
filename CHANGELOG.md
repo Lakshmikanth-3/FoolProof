@@ -60,3 +60,9 @@
 - Remote MCP endpoint /mcp on the API: free tools plus one paid attack_<guard> tool per live guard. The HTTP and MCP routes share one check step and one run step.
 - ENSIP-26 agent-endpoint[mcp] written on iron, sphinx, shadow, wall, mute.
 - Tests 190/190 unit, component and plugin + 65/65 contract + live end-to-end (7 steps, real payments).
+
+## Phase 8: outside users and economics proof (2026-12-04)
+- ONBOARDING.md for other teams (four ways to attack, free faucet), invite message (local).
+- `npm run ledger:report`: revenue by counterparty with own wallets excluded, costs, profit, runway, HCS ledger topics, outside wallet list.
+- Live result: 0 outside wallets so far, 0 HBAR outside revenue (our test wallet is labelled and excluded). Not faked.
+- API redeployed (MCP, ENS mcp endpoint on creation).

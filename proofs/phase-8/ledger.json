@@ -1,0 +1,40 @@
+{
+  "generatedAt": "2026-12-04T12:50:01.783Z",
+  "agents": {
+    "0.0.11696553": {
+      "role": "agent1",
+      "balance": "100013675715",
+      "totals": {
+        "revenueOutside": "0",
+        "revenueOwnExcluded": "93794896",
+        "fundingExcluded": "100000000000",
+        "inferenceCost": "22000000",
+        "networkFees": "1842239",
+        "splitOut": "56276942",
+        "otherOut": "0",
+        "profit": "-23842239"
+      },
+      "ledgerTopic": "0.0.11717315",
+      "ledgerMessages": 62
+    },
+    "0.0.11696744": {
+      "role": "agent2",
+      "balance": "99996399382",
+      "totals": {
+        "revenueOutside": "0",
+        "revenueOwnExcluded": "115301008",
+        "fundingExcluded": "100000000000",
+        "inferenceCost": "47500000",
+        "networkFees": "2221018",
+        "splitOut": "69180608",
+        "otherOut": "0",
+        "profit": "-49721018"
+      },
+      "ledgerTopic": "0.0.11717316",
+      "ledgerMessages": 117
+    }
+  },
+  "totalOutsideTinybar": "0",
+  "totalProfitTinybar": "-73563257",
+  "outsideWallets": []
+}
