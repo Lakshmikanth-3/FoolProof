@@ -1,6 +1,6 @@
 # Phase 5: Mode 2, attacker vs defender vs spectators, proof
 
-- **Phase commit:** recorded in the last commit of this phase (see `git log`).
+- **Phase commit:** `cc7c7cf8bc204a2d015b7300cf2ec91de61ac574`
 - **Tests:** lint 0 problems · Vitest **113/113** · Hardhat **65/65** (27 new for the arena) · forbidden-word grep: only the names of real library functions in a test script. See [test-output.txt](test-output.txt).
 - **E2E on the real Base Sepolia, Hedera, Sepolia and live LLMs:** [e2e-result.json](e2e-result.json) → **pass**. Fight 1: [e2e-run-fight1.txt](e2e-run-fight1.txt). Fight 2: [e2e-run-fight2.txt](e2e-run-fight2.txt).
 
