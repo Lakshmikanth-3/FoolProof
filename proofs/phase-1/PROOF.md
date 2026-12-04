@@ -4,6 +4,8 @@
 - **Tests:** lint 0 problems · Vitest **30/30** · Hardhat **2/2** · forbidden-word grep: no matches. See [test-output.txt](test-output.txt).
 - **E2E on the real Hedera testnet:** `npm run e2e:phase1` → **pass**. See [e2e-run.txt](e2e-run.txt) and [e2e-result.json](e2e-result.json).
 
+> **Correction (Phase 6):** the ledger recorded in this phase counted the Hedera faucet top-up (1000 HBAR from the network treasury `0.0.2`) as outside revenue. A top-up is not revenue. The rule is fixed in `packages/shared/src/ledger.ts` (a transfer from a system account, or with no paying account, is *funding*) and tested with that real case. The paid attempts and costs listed below are unaffected.
+
 ## What was built
 | Piece | File | What it does |
 |---|---|---|
