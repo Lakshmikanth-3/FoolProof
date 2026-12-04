@@ -5,6 +5,8 @@
  * Rules:
  * - Money in from an account NOT in own-wallets.json is outside revenue. Only this counts toward revenue totals.
  * - Money in from an own wallet is labelled "own" and EXCLUDED from revenue.
+ * - Money in that is not a payment from another account is "funding" and EXCLUDED from revenue: a top-up paid by the network
+ *   treasury (the testnet faucet, a system account) or one with no counterparty at all.
  * - Money out to the inference relay is an inference cost.
  * - Money out to the house is the fee-split distribution (house and pool share). It is not an operating cost.
  * - Network fees the agent paid as transaction payer are costs.
@@ -24,7 +26,7 @@ export interface MirrorTransaction {
 
 export interface OwnWallet { id: string; role: string }
 
-export type LineKind = "revenue" | "revenue-own" | "inference-cost" | "network-fee" | "split-out" | "other-out";
+export type LineKind = "revenue" | "revenue-own" | "funding" | "inference-cost" | "network-fee" | "split-out" | "other-out";
 
 export interface LedgerLine {
   txId: string;
@@ -38,6 +40,8 @@ export interface LedgerLine {
 export interface LedgerTotals {
   revenueOutside: bigint;
   revenueOwnExcluded: bigint;
+  /** Faucet or treasury top-ups: not revenue. */
+  fundingExcluded: bigint;
   inferenceCost: bigint;
   networkFees: bigint;
   splitOut: bigint;
@@ -87,7 +91,9 @@ export function buildLedger(account: string, txs: MirrorTransaction[], ownWallet
     if (net > 0n) {
       const cp = counterpartyOf(tx, account, "in");
       const role = cp ? roleOf.get(cp) ?? null : null;
-      lines.push({ ...base, kind: role ? "revenue-own" : "revenue", counterparty: cp, counterpartyRole: role, tinybar: net });
+      // a top-up from the network treasury (a system account pays for the transaction) or with no paying account is funding
+      const funding = cp === null || isSystemAccount(payer);
+      lines.push({ ...base, kind: funding ? "funding" : role ? "revenue-own" : "revenue", counterparty: cp, counterpartyRole: role, tinybar: net });
     } else {
       const cp = counterpartyOf(tx, account, "out");
       const role = cp ? roleOf.get(cp) ?? null : null;
@@ -100,6 +106,7 @@ export function buildLedger(account: string, txs: MirrorTransaction[], ownWallet
   const totals: LedgerTotals = {
     revenueOutside: sum("revenue"),
     revenueOwnExcluded: sum("revenue-own"),
+    fundingExcluded: sum("funding"),
     inferenceCost: sum("inference-cost"),
     networkFees: sum("network-fee"),
     splitOut: sum("split-out"),

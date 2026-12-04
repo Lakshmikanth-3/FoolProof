@@ -25,6 +25,25 @@ function tx(n: number, payer: string, transfers: [string, number][], fee = 0): M
   };
 }
 
+describe("ledger: faucet top-ups are funding, never revenue (a real case: 1000 HBAR from the testnet treasury 0.0.2)", () => {
+  const topUp = tx(1, "0.0.2", [["0.0.2", -100_000_000_000], [AGENT, 100_000_000_000]]);
+  const sale = tx(2, "0.0.7162784", [[OUTSIDER, -10_000_000], [AGENT, 10_000_000]]);
+  const { lines, totals } = buildLedger(AGENT, [topUp, sale], own);
+  it("labels the treasury top-up as funding and keeps it out of revenue", () => {
+    expect(lines.find((l) => l.tinybar === 100_000_000_000n)?.kind).toBe("funding");
+    expect(totals.fundingExcluded).toBe(100_000_000_000n);
+    expect(totals.revenueOutside).toBe(10_000_000n);
+  });
+  it("profit counts only the real sale", () => {
+    expect(totals.profit).toBe(10_000_000n);
+  });
+  it("a deposit with no paying account at all is funding too", () => {
+    const l = buildLedger(AGENT, [tx(3, "0.0.7162784", [[AGENT, 5_000_000], ["0.0.98", -5_000_000]])], own);
+    expect(l.totals.revenueOutside).toBe(0n);
+    expect(l.totals.fundingExcluded).toBe(5_000_000n);
+  });
+});
+
 describe("ledger: own wallets are excluded from revenue", () => {
   const txs: MirrorTransaction[] = [
     // x402 attempt from an outside account; facilitator 0.0.7162784 pays the network fee
