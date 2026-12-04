@@ -29,7 +29,10 @@ export interface CreateAgentInput {
   /** Public page of the guard (a real URL served by the API), written by the agent as agent-endpoint[web]. */
   webEndpoint: string;
   promptHash: Hex;
-  survived: number; fooled: number; bountyHbar: string;
+  /** Guards: survived, fooled, bountyHbar. Fighters: wins, losses. */
+  survived?: number; fooled?: number; bountyHbar?: string; wins?: number; losses?: number;
+  /** Which human owner wallet owns the name. Default "owner". A second owner lets two fighters have different owners. */
+  ownerRole?: "owner" | "owner2";
   parent?: string;
   payment: PaymentAsset[];
   /** Owned accounts with their signed consent (ENSIP-28). The consent node is namehash(<label>.foolproof.eth). */
@@ -45,7 +48,7 @@ export interface CreatedAgent {
   txs: Record<string, string>; keys: { arena: string[]; owner: string[]; ownerData: string[]; agent: string[] };
 }
 
-async function send(role: "owner" | "arena" | "agent", to: Address, data: Hex, label: string, txs: Record<string, string>): Promise<Hex> {
+async function send(role: "owner" | "owner2" | "arena" | "agent", to: Address, data: Hex, label: string, txs: Record<string, string>): Promise<Hex> {
   const hash = await sendFrom(role, to, data);
   const r = await ensPublic().waitForTransactionReceipt({ hash });
   if (r.status !== "success") throw new Error(`${label} reverted: ${etherscanTx(hash)}`);
@@ -76,7 +79,8 @@ export async function createAgentName(input: CreateAgentInput): Promise<CreatedA
   const name = ensName(input.label);
   const txs: Record<string, string> = {};
   const pub = ensPublic();
-  const owner = ensAccount("owner").address;
+  const ownerRole = input.ownerRole ?? "owner";
+  const owner = ensAccount(ownerRole).address;
   const arena = ensAccount("arena").address;
   const agent = ensAccount("agent").address;
   const registry = await parentRegistry();
@@ -86,7 +90,7 @@ export async function createAgentName(input: CreateAgentInput): Promise<CreatedA
   const withRegistry = input.erc8004 !== false;
   let agentId: bigint | null = null;
   if (withRegistry) {
-  const regHash = input.registrationTx ?? (await send("owner", ens.agentRegistry.identityRegistry, encodeFunctionData({ abi: identityRegistryAbi, functionName: "register" }), "1 owner registers the agent in ERC-8004", txs));
+  const regHash = input.registrationTx ?? (await send(ownerRole, ens.agentRegistry.identityRegistry, encodeFunctionData({ abi: identityRegistryAbi, functionName: "register" }), "1 owner registers the agent in ERC-8004", txs));
   if (input.registrationTx) txs["1 owner registers the agent in ERC-8004"] = etherscanTx(regHash);
   const regReceipt = await pub.getTransactionReceipt({ hash: regHash });
   let found: bigint | undefined;
@@ -96,7 +100,7 @@ export async function createAgentName(input: CreateAgentInput): Promise<CreatedA
   }
   if (found === undefined) throw new Error(`no Registered event in ${etherscanTx(regHash)}`);
   agentId = found;
-  await send("owner", ens.agentRegistry.identityRegistry, encodeFunctionData({ abi: identityRegistryAbi, functionName: "setAgentURI", args: [found, agentURI({ name, description: input.description, webEndpoint: input.webEndpoint, agentId: found })] }), "2 owner sets the ERC-8004 agentURI", txs);
+  await send(ownerRole, ens.agentRegistry.identityRegistry, encodeFunctionData({ abi: identityRegistryAbi, functionName: "setAgentURI", args: [found, agentURI({ name, description: input.description, webEndpoint: input.webEndpoint, agentId: found })] }), "2 owner sets the ERC-8004 agentURI", txs);
   }
 
   // 2. a resolver for this agent only; the arena holds the two admin roles it needs to grant keys, nobody holds a root write role
@@ -150,9 +154,9 @@ export async function createAgentName(input: CreateAgentInput): Promise<CreatedA
     ...proofs.map(([k, v]) => setDataCall(name, k, v)),
     setDataCall(name, KEY_PAYMENT_PREFERENCE, encodePaymentPreference(input.payment)),
   ];
-  await send("owner", resolver, multicallData(ownerCalls), `6 owner writes ${ownerCalls.length} records (multicall)`, txs);
+  await send(ownerRole, resolver, multicallData(ownerCalls), `6 owner writes ${ownerCalls.length} records (multicall)`, txs);
 
-  const rep = reputationRecords({ survived: input.survived, fooled: input.fooled, bountyHbar: input.bountyHbar, promptHash: input.promptHash, parent: input.parent });
+  const rep = reputationRecords({ survived: input.survived, fooled: input.fooled, bountyHbar: input.bountyHbar, wins: input.wins, losses: input.losses, promptHash: input.promptHash, parent: input.parent });
   await send("arena", resolver, multicallData(Object.entries(rep).map(([k, v]) => setTextCall(name, k, v))), `7 arena writes ${Object.keys(rep).length} fp: records (multicall)`, txs);
   await send("agent", resolver, setTextCall(name, agentEndpointKey("web"), input.webEndpoint), "8 agent writes its own endpoint", txs);
 

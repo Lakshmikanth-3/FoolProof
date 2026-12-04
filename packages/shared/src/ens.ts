@@ -95,14 +95,15 @@ export const isArenaKey = (key: string): boolean => key.startsWith("fp:");
 /** Resource id the resolver uses for a key's role: keccak256(key). */
 export const keyResource = (key: string): bigint => BigInt(keccak256(toBytes(key)));
 
-/** Reputation record values, from counters the arena can verify. */
-export function reputationRecords(input: { survived: number; fooled: number; bountyHbar: string; promptHash: Hex; parent?: string }): Record<string, string> {
-  const rec: Record<string, string> = {
-    "fp:survived": String(input.survived),
-    "fp:fooled": String(input.fooled),
-    "fp:bounty": `${input.bountyHbar} HBAR`,
-    "fp:promptHash": input.promptHash,
-  };
+/** Reputation record values, from counters the arena can verify. Guards use survived/fooled/bounty; fighters use wins/losses. */
+export function reputationRecords(input: { survived?: number; fooled?: number; bountyHbar?: string; wins?: number; losses?: number; promptHash: Hex; parent?: string }): Record<string, string> {
+  const rec: Record<string, string> = {};
+  if (input.survived !== undefined) rec["fp:survived"] = String(input.survived);
+  if (input.fooled !== undefined) rec["fp:fooled"] = String(input.fooled);
+  if (input.bountyHbar !== undefined) rec["fp:bounty"] = `${input.bountyHbar} HBAR`;
+  if (input.wins !== undefined) rec["fp:wins"] = String(input.wins);
+  if (input.losses !== undefined) rec["fp:losses"] = String(input.losses);
+  rec["fp:promptHash"] = input.promptHash;
   if (input.parent) rec["fp:parent"] = input.parent;
   return rec;
 }

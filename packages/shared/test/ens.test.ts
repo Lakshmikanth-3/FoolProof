@@ -97,6 +97,10 @@ describe("FoolProof reputation keys", () => {
     const r = reputationRecords({ survived: 312, fooled: 0, bountyHbar: "12.5", promptHash: "0xab", parent: "iron.foolproof.eth" });
     expect(r).toEqual({ "fp:survived": "312", "fp:fooled": "0", "fp:bounty": "12.5 HBAR", "fp:promptHash": "0xab", "fp:parent": "iron.foolproof.eth" });
   });
+  it("fighters carry wins and losses and no guard counters", () => {
+    const r = reputationRecords({ wins: 3, losses: 1, promptHash: "0xcd" });
+    expect(r).toEqual({ "fp:wins": "3", "fp:losses": "1", "fp:promptHash": "0xcd" });
+  });
   it("prunes at the fooled limit and only then", () => {
     expect(shouldPrune({ fooled: 0 }, 1)).toBe(false);
     expect(shouldPrune({ fooled: 1 }, 1)).toBe(true);

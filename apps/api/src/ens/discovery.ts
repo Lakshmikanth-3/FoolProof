@@ -87,3 +87,11 @@ export async function waitForNames(done: (names: LiveName[]) => boolean, what: s
     await new Promise((r) => setTimeout(r, 8000));
   }
 }
+
+/** The human owner of a registered name (the registry's ownerOf for its token). Fighters' owners are read from here, not from our database. */
+export async function ensOwnerOf(label: string): Promise<Address> {
+  const name = ensName(label);
+  const n = (await listNames()).find((x) => x.name === name);
+  if (!n) throw new Error(`${name} is not registered`);
+  return (await ensPublic().readContract({ address: await parentRegistry(), abi: registryAbi, functionName: "ownerOf", args: [n.tokenId] } as never)) as Address;
+}

@@ -23,8 +23,8 @@ export const BLOCKSCOUT = "https://eth-sepolia.blockscout.com/api/v2";
 export const etherscanTx = (h: string): string => `${ETHERSCAN}/tx/${h}`;
 export const ensName = (label: string): string => `${label}.${ens.parent}.eth`;
 
-export type EnsRole = "owner" | "arena" | "agent";
-const ROLE_ENV: Record<EnsRole, string> = { owner: "ENS_OWNER_PRIVATE_KEY", arena: "ENS_ARENA_PRIVATE_KEY", agent: "BASE_AI_AGENT_PRIVATE_KEY" };
+export type EnsRole = "owner" | "owner2" | "arena" | "agent";
+const ROLE_ENV: Record<EnsRole, string> = { owner: "ENS_OWNER_PRIVATE_KEY", owner2: "ENS_OWNER2_PRIVATE_KEY", arena: "ENS_ARENA_PRIVATE_KEY", agent: "BASE_AI_AGENT_PRIVATE_KEY" };
 
 export function ensAccount(role: EnsRole): PrivateKeyAccount {
   const raw = env(ROLE_ENV[role]);
@@ -60,6 +60,7 @@ export const registryAbi = parseAbi([
   "function register(string label, address owner, address registry, address resolver, uint256 roleBitmap, uint64 expiry) returns (uint256)",
   "function unregister(uint256 anyId)",
   "function getExpiry(uint256 anyId) view returns (uint64)",
+  "function ownerOf(uint256 tokenId) view returns (address)",
   "event LabelRegistered(uint256 indexed tokenId, bytes32 indexed labelHash, string label, address owner, uint64 expiry, address indexed sender)",
   "event LabelUnregistered(uint256 indexed tokenId, address indexed sender)",
 ]);
