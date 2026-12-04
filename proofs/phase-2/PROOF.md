@@ -1,6 +1,6 @@
 # Phase 2: Agent runtime + Mode 1 (Trick the AI), proof
 
-- **Phase commit:** recorded in the commit after the phase commit (see `git log`).
+- **Phase commit:** `36b133f2b7205e5b7c1c8810297e276de1d48cd7`
 - **Tests:** lint 0 problems · Vitest **59/59** · Hardhat **2/2** · forbidden-word grep: no matches. See [test-output.txt](test-output.txt).
 - **E2E against the live API** (`E2E_BASE_URL=https://foolproof-api.vercel.app npm run e2e:phase2`): **pass**, every step on the Hedera testnet. See [e2e-live-run.txt](e2e-live-run.txt) and [e2e-live-result.json](e2e-live-result.json).
 
