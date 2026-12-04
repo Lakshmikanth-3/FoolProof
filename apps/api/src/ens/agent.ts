@@ -14,8 +14,8 @@ import {
 } from "@foolproof/shared";
 import { decodeEventLog, encodeFunctionData, keccak256, toBytes, type Address, type Hex } from "viem";
 import {
-  ADMIN_SHIFT, RES_SET_DATA, RES_SET_TEXT, ens, ensAccount, ensName, ensPublic, ensWallet, etherscanTx, factoryAbi, identityRegistryAbi, registryAbi,
-  resolverAbi, resolverInitAbi,
+  ADMIN_SHIFT, RES_SET_DATA, RES_SET_TEXT, ens, ensAccount, ensName, ensPublic, etherscanTx, factoryAbi, identityRegistryAbi, registryAbi,
+  resolverAbi, resolverInitAbi, sendFrom,
 } from "./chain.js";
 import { parentRegistry } from "./discovery.js";
 import { multicallData, setDataCall, setTextCall } from "./records.js";
@@ -36,15 +36,17 @@ export interface CreateAgentInput {
   owned: OwnedAccountConsent[];
   /** Resume: an ERC-8004 registration tx this run already sent (its agent id is read from the receipt instead of registering again). */
   registrationTx?: Hex;
+  /** Default true. Lifecycle test names (prune and spawn proofs) skip the ERC-8004 entry so the shared registry is not cluttered. */
+  erc8004?: boolean;
 }
 
 export interface CreatedAgent {
-  name: string; label: string; agentId: bigint; resolver: Address; registry: Address;
+  name: string; label: string; agentId: bigint | null; resolver: Address; registry: Address;
   txs: Record<string, string>; keys: { arena: string[]; owner: string[]; ownerData: string[]; agent: string[] };
 }
 
 async function send(role: "owner" | "arena" | "agent", to: Address, data: Hex, label: string, txs: Record<string, string>): Promise<Hex> {
-  const hash = await ensWallet(role).sendTransaction({ account: ensAccount(role), chain: null, to, data });
+  const hash = await sendFrom(role, to, data);
   const r = await ensPublic().waitForTransactionReceipt({ hash });
   if (r.status !== "success") throw new Error(`${label} reverted: ${etherscanTx(hash)}`);
   txs[label] = etherscanTx(hash);
@@ -81,23 +83,28 @@ export async function createAgentName(input: CreateAgentInput): Promise<CreatedA
   console.log(`Creating ${name}`);
 
   // 1. ERC-8004 identity
+  const withRegistry = input.erc8004 !== false;
+  let agentId: bigint | null = null;
+  if (withRegistry) {
   const regHash = input.registrationTx ?? (await send("owner", ens.agentRegistry.identityRegistry, encodeFunctionData({ abi: identityRegistryAbi, functionName: "register" }), "1 owner registers the agent in ERC-8004", txs));
   if (input.registrationTx) txs["1 owner registers the agent in ERC-8004"] = etherscanTx(regHash);
   const regReceipt = await pub.getTransactionReceipt({ hash: regHash });
-  let agentId: bigint | undefined;
-  for (const l of regReceipt.logs) {
+  let found: bigint | undefined;
+  for (const l of regReceipt.logs as unknown as { address: string; data: Hex; topics: [Hex, ...Hex[]] }[]) {
     if (l.address.toLowerCase() !== ens.agentRegistry.identityRegistry.toLowerCase()) continue;
-    try { const ev = decodeEventLog({ abi: identityRegistryAbi, data: l.data, topics: l.topics }); if (ev.eventName === "Registered") agentId = ev.args.agentId; } catch { /* other event */ }
+    try { const ev = decodeEventLog({ abi: identityRegistryAbi, data: l.data, topics: l.topics }); if (ev.eventName === "Registered") found = ev.args.agentId; } catch { /* other event */ }
   }
-  if (agentId === undefined) throw new Error(`no Registered event in ${etherscanTx(regHash)}`);
-  await send("owner", ens.agentRegistry.identityRegistry, encodeFunctionData({ abi: identityRegistryAbi, functionName: "setAgentURI", args: [agentId, agentURI({ name, description: input.description, webEndpoint: input.webEndpoint, agentId })] }), "2 owner sets the ERC-8004 agentURI", txs);
+  if (found === undefined) throw new Error(`no Registered event in ${etherscanTx(regHash)}`);
+  agentId = found;
+  await send("owner", ens.agentRegistry.identityRegistry, encodeFunctionData({ abi: identityRegistryAbi, functionName: "setAgentURI", args: [found, agentURI({ name, description: input.description, webEndpoint: input.webEndpoint, agentId: found })] }), "2 owner sets the ERC-8004 agentURI", txs);
+  }
 
   // 2. a resolver for this agent only; the arena holds the two admin roles it needs to grant keys, nobody holds a root write role
   const salt = BigInt(keccak256(toBytes(`${name}:${Date.now()}`)));
   const initData = encodeFunctionData({ abi: resolverInitAbi, functionName: "initialize", args: [[{ account: arena, roleBitmap: (RES_SET_TEXT << ADMIN_SHIFT) | (RES_SET_DATA << ADMIN_SHIFT) }], []] });
   const depHash = await send("arena", ens.contracts.verifiableFactory, encodeFunctionData({ abi: factoryAbi, functionName: "deployProxy", args: [ens.contracts.permissionedResolverImpl, salt, initData] }), "3 arena deploys this agent's resolver", txs);
   let resolver: Address | undefined;
-  for (const l of (await pub.getTransactionReceipt({ hash: depHash })).logs) {
+  for (const l of (await pub.getTransactionReceipt({ hash: depHash })).logs as unknown as { address: string; data: Hex; topics: [Hex, ...Hex[]] }[]) {
     if (l.address.toLowerCase() !== ens.contracts.verifiableFactory.toLowerCase()) continue;
     const ev = decodeEventLog({ abi: factoryAbi, data: l.data, topics: l.topics });
     resolver = ev.args.proxyAddress;
@@ -110,11 +117,11 @@ export async function createAgentName(input: CreateAgentInput): Promise<CreatedA
   await send("arena", registry, encodeFunctionData({ abi: registryAbi, functionName: "register", args: [input.label, owner, "0x0000000000000000000000000000000000000000", resolver, 0n, expiry] }), "4 arena registers the subname", txs);
 
   // 4. per-key grants in one multicall
-  const registrationKey = agentRegistrationKey(ens.agentRegistry.chainId, ens.agentRegistry.identityRegistry, agentId);
+  const registrationKey = agentId === null ? null : agentRegistrationKey(ens.agentRegistry.chainId, ens.agentRegistry.identityRegistry, agentId);
   const ownerAccountKeys = input.owned.flatMap((o) => [accountsKey(o.chainId), accountProofKey(o.chainId, o.account)]);
   const keys = {
     arena: [...ARENA_KEYS] as string[],
-    owner: ["description", KEY_AGENT_CONTEXT, registrationKey],
+    owner: registrationKey ? ["description", KEY_AGENT_CONTEXT, registrationKey] : ["description", KEY_AGENT_CONTEXT],
     ownerData: [...new Set(ownerAccountKeys), KEY_PAYMENT_PREFERENCE],
     agent: [...AGENT_ENDPOINT_KEYS] as string[],
   };
@@ -138,7 +145,7 @@ export async function createAgentName(input: CreateAgentInput): Promise<CreatedA
   const ownerCalls: Hex[] = [
     setTextCall(name, "description", input.description),
     setTextCall(name, KEY_AGENT_CONTEXT, input.agentContext),
-    setTextCall(name, registrationKey, AGENT_REGISTRATION_VALUE),
+    ...(registrationKey ? [setTextCall(name, registrationKey, AGENT_REGISTRATION_VALUE)] : []),
     ...[...byChain].map(([chainId, accounts]) => setDataCall(name, accountsKey(chainId), encodeAccounts(accounts))),
     ...proofs.map(([k, v]) => setDataCall(name, k, v)),
     setDataCall(name, KEY_PAYMENT_PREFERENCE, encodePaymentPreference(input.payment)),

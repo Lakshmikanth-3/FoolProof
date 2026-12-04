@@ -1,6 +1,6 @@
 /** Reading ENS records through the Universal Resolver, and sending record writes. */
 import { decodeFunctionResult, encodeFunctionData, namehash, parseAbi, type Address, type Hex } from "viem";
-import { dnsEncode, ens, ensPublic, ensWallet, etherscanTx, resolverAbi, type EnsRole, ensAccount } from "./chain.js";
+import { dnsEncode, ens, ensPublic, etherscanTx, resolverAbi, sendFrom, type EnsRole } from "./chain.js";
 
 const universalAbi = parseAbi(["function resolve(bytes name, bytes data) view returns (bytes, address)"]);
 const textAbi = parseAbi(["function text(bytes32 node, string key) view returns (string)"]);
@@ -30,7 +30,7 @@ export const setDataCall = (name: string, key: string, value: Hex): Hex => encod
 
 /** Sends calldata to a resolver as `role`. With expectRevert the call is sent with fixed gas so it reverts on-chain and leaves a tx id. */
 export async function sendResolver(role: EnsRole, resolver: Address, data: Hex, expectRevert = false): Promise<{ hash: Hex; status: "success" | "reverted"; url: string }> {
-  const hash = await ensWallet(role).sendTransaction({ account: ensAccount(role), chain: null, to: resolver, data, ...(expectRevert ? { gas: 400_000n } : {}) });
+  const hash = await sendFrom(role, resolver, data, expectRevert ? 400_000n : undefined);
   const receipt = await ensPublic().waitForTransactionReceipt({ hash });
   if (receipt.status === "success" === expectRevert) throw new Error(`resolver call as ${role} ${expectRevert ? "should have reverted but succeeded" : "reverted"}: ${etherscanTx(hash)}`);
   return { hash, status: receipt.status, url: etherscanTx(hash) };

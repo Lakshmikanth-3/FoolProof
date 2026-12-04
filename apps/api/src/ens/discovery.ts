@@ -41,7 +41,9 @@ export async function listNames(): Promise<LiveName[]> {
   const live = new Map<string, LiveName>(); // by labelHash
   for (const it of items) {
     const receipt = await pub.getTransactionReceipt({ hash: it.transaction_hash });
-    const onNode = receipt.logs.find((l) => l.address.toLowerCase() === registry.toLowerCase() && l.data === it.data && l.topics[0] === it.topics[0]);
+    // cast: the log type differs between local and Vercel's type check
+    const nodeLogs = receipt.logs as unknown as { address: string; data: Hex; topics: [Hex, ...Hex[]] }[];
+    const onNode = nodeLogs.find((l) => l.address.toLowerCase() === registry.toLowerCase() && l.data === it.data && l.topics[0] === it.topics[0]);
     if (!onNode) throw new Error(`Blockscout log not found in the node's receipt: ${etherscanTx(it.transaction_hash)}`);
     let ev;
     try { ev = decodeEventLog({ abi: registryAbi, data: onNode.data, topics: onNode.topics }); } catch { continue; } // other registry events
@@ -71,3 +73,17 @@ export async function discoverAgents(): Promise<AgentView[]> {
 }
 
 export const labelHashOf = (label: string): Hex => keccak256(toBytes(label));
+
+/**
+ * Polls the discovered set until `done(names)` holds. Blockscout indexes a new event some seconds after the block, and the
+ * node receipt check cannot see an event the index has not listed yet, so callers that just wrote a name wait for it here.
+ */
+export async function waitForNames(done: (names: LiveName[]) => boolean, what: string, timeoutMs = 180_000): Promise<LiveName[]> {
+  const until = Date.now() + timeoutMs;
+  for (;;) {
+    const names = await listNames();
+    if (done(names)) return names;
+    if (Date.now() > until) throw new Error(`timed out after ${timeoutMs / 1000} s waiting for ${what} to show in the subtree listing`);
+    await new Promise((r) => setTimeout(r, 8000));
+  }
+}

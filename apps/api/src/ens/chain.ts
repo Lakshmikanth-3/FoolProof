@@ -77,3 +77,8 @@ export const identityRegistryAbi = parseAbi([
   "function ownerOf(uint256 tokenId) view returns (address)",
   "event Registered(uint256 indexed agentId, string agentURI, address indexed owner)",
 ]);
+
+/** Sends a transaction as `role`. The cast keeps Vercel's stricter viem typing from rejecting the plain request. */
+export async function sendFrom(role: EnsRole, to: Address, data: Hex, gas?: bigint): Promise<Hex> {
+  return ensWallet(role).sendTransaction({ account: ensAccount(role), chain: null, to, data, ...(gas ? { gas } : {}) } as never);
+}

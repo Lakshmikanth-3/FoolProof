@@ -10,7 +10,7 @@ import type { AppDeps } from "../app.js";
 import { weiPerHbar, readBounty } from "../base/vault.js";
 import { attemptsFor, getGuard } from "../db.js";
 import { submitJson } from "../hcs.js";
-import { ens, ensAccount, ensName, ensPublic, ensWallet, etherscanTx, registryAbi } from "./chain.js";
+import { ens, ensName, ensPublic, etherscanTx, registryAbi, sendFrom } from "./chain.js";
 import { listNames, parentRegistry } from "./discovery.js";
 import { multicallData, readText, resolverOf, sendResolver, setTextCall } from "./records.js";
 
@@ -46,18 +46,19 @@ export async function syncReputation(guardId: string): Promise<{ name: string; w
 }
 
 /** Archive on HCS, then unregister. The rule (fp:fooled >= limit) is read from the name's own records on chain. */
-export async function pruneAgent(d: AppDeps, label: string, reason: string): Promise<{ name: string; archiveSeq: string; tx: string }> {
+export async function pruneAgent(d: AppDeps, label: string, reason: string, override?: string): Promise<{ name: string; archiveSeq: string; tx: string }> {
   const name = ensName(label);
   const listed = (await listNames()).find((n) => n.name === name);
   if (!listed) throw new EnsRefused(`${name} is not registered`);
   const records = await readReputation(name);
-  if (!shouldPrune({ fooled: Number(records["fp:fooled"] ?? "0") }, ens.rules.fooledLimit)) {
+  // `override` is for operator scripts only (the HTTP route never passes it) and is written into the HCS archive
+  if (!override && !shouldPrune({ fooled: Number(records["fp:fooled"] ?? "0") }, ens.rules.fooledLimit)) {
     throw new EnsRefused(`${name} has fp:fooled=${records["fp:fooled"] ?? "0"}; it is pruned only at ${ens.rules.fooledLimit} or more`);
   }
-  const rec: EnsPruneRecord = { v: 1, type: "ens-prune", name, reason, records, ts: new Date().toISOString() };
+  const rec: EnsPruneRecord = { v: 1, type: "ens-prune", name, reason: override ? `operator override: ${override}` : reason, records, ts: new Date().toISOString() };
   const archived = await submitJson(d.houseClient, d.topics.results, rec);
   const registry = await parentRegistry();
-  const hash = await ensWallet("arena").sendTransaction({ account: ensAccount("arena"), chain: null, to: registry, data: encodeFunctionData({ abi: registryAbi, functionName: "unregister", args: [listed.tokenId] }) });
+  const hash = await sendFrom("arena", registry, encodeFunctionData({ abi: registryAbi, functionName: "unregister", args: [listed.tokenId] }));
   const receipt = await ensPublic().waitForTransactionReceipt({ hash });
   if (receipt.status !== "success") throw new Error(`unregister reverted: ${etherscanTx(hash)}`);
   return { name, archiveSeq: archived.sequence, tx: etherscanTx(hash) };
