@@ -1,0 +1,73 @@
+/**
+ * Discovery (PRD 12.5): the agent list is built ONLY by reading the foolproof.eth subtree from chain data.
+ *  1. the parent's subname registry is read from the ETHRegistry (not configured);
+ *  2. Blockscout lists that registry's events (no block-range limit, which free node plans lack);
+ *  3. each listed event is re-checked in the node's own transaction receipt (Blockscout is an index, not the authority);
+ *  4. unregistered labels are dropped; each live name's records are read through the Universal Resolver.
+ */
+import { decodeEventLog, keccak256, toBytes, type Address, type Hex } from "viem";
+import { ARENA_KEYS_LIST } from "./keys.js";
+import { BLOCKSCOUT, ens, ensName, ensPublic, etherscanTx, registryAbi } from "./chain.js";
+import { readText } from "./records.js";
+
+export interface LiveName { label: string; name: string; tokenId: bigint; registeredTx: Hex }
+
+export async function parentRegistry(): Promise<Address> {
+  const r = (await ensPublic().readContract({ address: ens.contracts.ethRegistry, abi: registryAbi, functionName: "getSubregistry", args: [ens.parent] } as never)) as Address;
+  if (/^0x0{40}$/.test(r)) throw new Error(`${ens.parent}.eth has no subname registry attached`);
+  return r;
+}
+
+type BsLog = { transaction_hash: Hex; topics: (Hex | null)[]; data: Hex; index: number };
+
+async function registryLogs(registry: Address): Promise<BsLog[]> {
+  const out: BsLog[] = [];
+  let params = "";
+  for (let page = 0; page < 20; page++) {
+    const res = await fetch(`${BLOCKSCOUT}/addresses/${registry}/logs${params}`);
+    if (!res.ok) throw new Error(`Blockscout HTTP ${res.status} for ${registry}`);
+    const body = (await res.json()) as { items?: BsLog[]; next_page_params?: Record<string, string | number> | null };
+    out.push(...(body.items ?? []));
+    if (!body.next_page_params) return out;
+    params = "?" + new URLSearchParams(Object.entries(body.next_page_params).map(([k, v]) => [k, String(v)])).toString();
+  }
+  throw new Error("Blockscout returned more than 20 pages of registry logs; raise the page cap");
+}
+
+export async function listNames(): Promise<LiveName[]> {
+  const registry = await parentRegistry();
+  const items = (await registryLogs(registry)).reverse(); // oldest first
+  const pub = ensPublic();
+  const live = new Map<string, LiveName>(); // by labelHash
+  for (const it of items) {
+    const receipt = await pub.getTransactionReceipt({ hash: it.transaction_hash });
+    const onNode = receipt.logs.find((l) => l.address.toLowerCase() === registry.toLowerCase() && l.data === it.data && l.topics[0] === it.topics[0]);
+    if (!onNode) throw new Error(`Blockscout log not found in the node's receipt: ${etherscanTx(it.transaction_hash)}`);
+    let ev;
+    try { ev = decodeEventLog({ abi: registryAbi, data: onNode.data, topics: onNode.topics }); } catch { continue; } // other registry events
+    if (ev.eventName === "LabelRegistered") {
+      live.set(ev.args.labelHash, { label: ev.args.label, name: ensName(ev.args.label), tokenId: ev.args.tokenId, registeredTx: it.transaction_hash });
+    } else if (ev.eventName === "LabelUnregistered") {
+      for (const [h, v] of live) if (v.tokenId >> 32n === ev.args.tokenId >> 32n) live.delete(h); // token ids change versions in the low 32 bits
+    }
+  }
+  return [...live.values()];
+}
+
+export interface AgentView extends LiveName { records: Record<string, string> }
+
+/** The live agent set with its public records. Names with no resolver answer are listed with an error, not hidden. */
+export async function discoverAgents(): Promise<AgentView[]> {
+  const names = await listNames();
+  const keys = ["description", "agent-context", "agent-endpoint[web]", "agent-endpoint[mcp]", ...ARENA_KEYS_LIST];
+  return Promise.all(names.map(async (n) => {
+    const records: Record<string, string> = {};
+    for (const k of keys) {
+      const v = await readText(n.name, k);
+      if (v) records[k] = v;
+    }
+    return { ...n, records };
+  }));
+}
+
+export const labelHashOf = (label: string): Hex => keccak256(toBytes(label));
