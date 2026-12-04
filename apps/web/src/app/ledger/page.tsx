@@ -5,7 +5,7 @@ import { hbar, hashscanAccount } from "@/lib/format";
 export const revalidate = 15;
 
 const KIND: Record<string, string> = {
-  revenue: "revenue (outside wallet)", "revenue-own": "own wallet (excluded)", "inference-cost": "AI inference cost", "network-fee": "network fee", "split-out": "fee split to the house and pool", "other-out": "other payment out",
+  revenue: "revenue (outside wallet)", "revenue-own": "own wallet (excluded)", funding: "top-up from the testnet faucet (not revenue)", "inference-cost": "AI inference cost", "network-fee": "network fee", "split-out": "fee split to the house and pool", "other-out": "other payment out",
 };
 
 export default async function LedgerPage({ searchParams }: { searchParams: Promise<{ agent?: string }> }) {
@@ -18,13 +18,14 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
     return (
       <>
         <h1>Ledger</h1>
-        <p className="lead">Every line is a Hedera transaction on HashScan, read from the Mirror Node. Money from our own test wallets is shown but <strong>excluded from revenue</strong>. Profit counts outside revenue only.</p>
+        <p className="lead">Every line is a Hedera transaction on HashScan, read from the Mirror Node. Money from our own test wallets and faucet top-ups is shown but <strong>excluded from revenue</strong>. Profit counts outside revenue only.</p>
         {ledgers.map((l) => (
           <section key={l.agent}>
             <h2>Agent <ExtLink href={hashscanAccount(l.agent)}>{l.agent}</ExtLink></h2>
             <div className="grid g4">
               <Stat value={`${hbar(l.totals.revenueOutside)} HBAR`} label="revenue from outside wallets" />
               <Stat value={`${hbar(l.totals.revenueOwnExcluded)} HBAR`} label="own test wallets (excluded)" />
+              <Stat value={`${hbar(l.totals.fundingExcluded)} HBAR`} label="faucet top-ups (not revenue)" />
               <Stat value={`${hbar(l.totals.inferenceCost)} HBAR`} label="AI inference paid (x402)" />
               <Stat value={`${hbar(l.totals.profit)} HBAR`} label="profit (outside revenue minus costs)" />
               <Stat value={`${hbar(l.balanceTinybar)} HBAR`} label="balance" />
@@ -39,7 +40,7 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
                   {l.lines.slice(0, 40).map((x, i) => (
                     <tr key={`${x.txId}${i}`}>
                       <td className="small">{new Date(Number(x.timestamp.split(".")[0]) * 1000).toISOString().replace("T", " ").slice(0, 19)}</td>
-                      <td>{x.kind === "revenue-own" ? <Chip tone="warn">{KIND[x.kind]}</Chip> : KIND[x.kind] ?? x.kind}</td>
+                      <td>{x.kind === "revenue-own" || x.kind === "funding" ? <Chip tone="warn">{KIND[x.kind]}</Chip> : KIND[x.kind] ?? x.kind}</td>
                       <td className="small">{x.counterparty ?? ""}{x.counterpartyRole ? ` (${x.counterpartyRole})` : ""}</td>
                       <td>{hbar(x.tinybar, 6)}</td>
                       <td><ExtLink href={x.hashscan}>HashScan</ExtLink></td>

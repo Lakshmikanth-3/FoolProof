@@ -39,7 +39,7 @@ export default async function Home() {
         <Stat value={live.length} label="live guard agents" />
         <Stat value={`${weiToHbar(pool, rules.weiPerHbar)} HBAR`} label={`bounties in the vault (${eth(pool)} test ETH at the labelled rate)`} />
         <Stat value={decided.length} label="Mode 2 fights decided" />
-        <Stat value={`${hbar(outside)} HBAR`} label={`revenue from outside wallets (our own test wallets excluded: ${hbar(own)} HBAR)`} />
+        <Stat value={`${hbar(outside)} HBAR`} label={`revenue from outside wallets (our own test wallets are excluded: ${hbar(own)} HBAR)`} />
       </div>
 
       <h2>Live guards</h2>

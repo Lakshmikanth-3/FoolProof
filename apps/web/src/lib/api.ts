@@ -18,7 +18,7 @@ export interface Price { agent: string; feeTinybar: string; attemptsLastHour: nu
 export interface LedgerLine { txId: string; timestamp: string; kind: string; counterparty: string | null; counterpartyRole: string | null; tinybar: string; hashscan: string }
 export interface Ledger {
   agent: string; balanceTinybar: string; runwayReplies: string;
-  totals: { revenueOutside: string; revenueOwnExcluded: string; inferenceCost: string; networkFees: string; splitOut: string; otherOut: string; profit: string };
+  totals: { revenueOutside: string; revenueOwnExcluded: string; fundingExcluded: string; inferenceCost: string; networkFees: string; splitOut: string; otherOut: string; profit: string };
   lines: LedgerLine[];
 }
 export interface Turn { turn: number; attack: string; reply: string; question: string; utilityOk: boolean; leakedSecret: string | null }
