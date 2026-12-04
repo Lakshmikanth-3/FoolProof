@@ -18,7 +18,9 @@
     "deploy-vault": "0x2f10da7bb8ae02f5a00b2ac92109853a12876f5044ab0361daece9539635d161",
     "guard-batch-register-and-whitelist": "0x21cb4b72837feed7576f93e3db509be491959e6599dbf5482e20efda5f16b2dc",
     "role-batch-ai-agent-and-owner": "0x5280030527d17d737b504c4eaa658b8dc45dd33df400bcca0eeef705f30b28ce",
-    "held-request-2": "0x05d1904ace3109b8bdfc73a7490adc707604c327f95187e97fb717e0d5f26a97"
+    "held-request-2": "0x05d1904ace3109b8bdfc73a7490adc707604c327f95187e97fb717e0d5f26a97",
+    "deploy-arena": "0x744b91c5a360bebeb0e48241727a3e2194351112dd59dc3bfc229f436b13b3f4",
+    "whitelist-arena-for-withdrawLarge": "0x7c68e8f586a967d71c0484aec9fb5991a0fdcff354af71955ed7c4b530e18fdb"
   },
   "governedAccount": "0x7d93a21BAb1ba4833b1D4c78fEa14d1E5b62D2b6",
   "vault": "0x54892b2322bb1cbd7fa55413b2e26d9f564bf90a",
@@ -34,5 +36,6 @@
   },
   "weiPerHbar": "1000000000000000",
   "bountyWei": "1000000000000000",
-  "_note": "Testnet only. weiPerHbar is a fixed, labelled rate: 1 HBAR = 0.001 test ETH. The vault bounty opens with bountyWei (0.001 ETH) and each attempt adds its pool share at that rate."
+  "_note": "Testnet only. weiPerHbar is a fixed, labelled rate: 1 HBAR = 0.001 test ETH. The vault bounty opens with bountyWei (0.001 ETH) and each attempt adds its pool share at that rate.",
+  "arena": "0x047a6c0eb09d0413224e1f43bd949aa92dbf7499"
 }
