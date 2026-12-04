@@ -31,5 +31,8 @@
     "releaseTime": "1796453588",
     "to": "0xD60Dc6d64192d689018841E27b6D3d191185D9Aa",
     "amountWei": "2000000000000000"
-  }
+  },
+  "weiPerHbar": "1000000000000000",
+  "bountyWei": "1000000000000000",
+  "_note": "Testnet only. weiPerHbar is a fixed, labelled rate: 1 HBAR = 0.001 test ETH. The vault bounty opens with bountyWei (0.001 ETH) and each attempt adds its pool share at that rate."
 }

@@ -8,6 +8,9 @@ import { createPublicClient, createWalletClient, http, type Chain, type Hex, typ
 import { privateKeyToAccount, type PrivateKeyAccount } from "viem/accounts";
 import { baseSepolia } from "viem/chains";
 import { REPO_ROOT, env } from "../config.js";
+// Static import so the bundler packs the deployed addresses into the function (Vercel). Scripts that rewrite the
+// file (base-deploy, base-configure) keep their own copy in memory.
+import deploymentJson from "../../../../config/base-sepolia.json" with { type: "json" };
 
 export const BASE_CONFIG_FILE = "config/base-sepolia.json";
 export const BASESCAN = "https://sepolia.basescan.org";
@@ -30,6 +33,8 @@ export interface BaseDeployment {
   roles: Record<string, string>;
   /** Fixed, labelled testnet conversion used when the pool share is added to the vault (wei per HBAR). */
   weiPerHbar?: string;
+  /** Test ETH the vault bounty opens with, in wei. */
+  bountyWei?: string;
   txs: Record<string, string>;
 }
 
@@ -38,9 +43,7 @@ export function basescanTx(hash: string): string {
 }
 
 export function loadBaseDeployment(): BaseDeployment {
-  const file = path.join(REPO_ROOT, BASE_CONFIG_FILE);
-  if (!fs.existsSync(file)) throw new Error(`Missing ${BASE_CONFIG_FILE}; run scripts/base-deploy.ts`);
-  return JSON.parse(fs.readFileSync(file, "utf8")) as BaseDeployment;
+  return JSON.parse(JSON.stringify(deploymentJson)) as BaseDeployment;
 }
 
 export function saveBaseDeployment(d: BaseDeployment): void {
