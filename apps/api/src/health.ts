@@ -7,6 +7,7 @@ import { sepolia, baseSepolia } from "viem/chains";
 import { optionalEnv } from "./config.js";
 import { mirrorReachable } from "./mirror.js";
 import { checkProvider } from "./providers.js";
+import { dbCheck } from "./db.js";
 
 export interface Check { name: string; ok: boolean; detail: string; ms: number }
 
@@ -58,7 +59,7 @@ export async function runHealthChecks(): Promise<{ ok: boolean; at: string; chec
     }),
     timed("database", async () => {
       if (!optionalEnv("DATABASE_URL")) throw new Error("DATABASE_URL is not set");
-      return "DATABASE_URL set; Phase 1 has no tables, so no query is run";
+      return await dbCheck();
     }),
     timed("llm-gemini", async () => `${await checkProvider("gemini")} models visible`),
     timed("llm-groq", async () => `${await checkProvider("groq")} models visible`),
