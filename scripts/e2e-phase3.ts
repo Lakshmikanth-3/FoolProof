@@ -12,8 +12,8 @@
  *        D3 owner cancels request 1                                 -> CANCELLED
  *        D4 request 2 is left PENDING; scripts/base-approve-held.ts approves it after the 1 day time lock
  *
- * Reverts are SENT (explicit gas, simulation skipped) so they are real mined transactions with status "reverted";
- * the reason is read from a simulation of the same call just before it is sent.
+ * Reverts are SENT (explicit gas, pre-flight check skipped) so they are real mined transactions with status "reverted";
+ * the reason is read from a pre-flight eth_call of the same call just before it is sent.
  *   npx tsx scripts/e2e-phase3.ts
  */
 import "dotenv/config";
@@ -52,7 +52,7 @@ async function vaultSend(role: "owner" | "relayer" | "ai-agent" | "player", func
   if (expectRevert) {
     try {
       await pub.simulateContract({ address: vault, abi, functionName, args, account: acct, value });
-      throw new Error(`${functionName} did not revert in simulation`);
+      throw new Error(`${functionName} did not revert in the pre-flight eth_call`);
     } catch (e) {
       if ((e as Error).message.includes("did not revert")) throw e;
       reason = explainError(e, { abi: [...abi, ...ALL_ERROR_ABI] as Abi }).errorName;
