@@ -165,6 +165,11 @@ export async function setAttemptReply(gameId: string, reply: string, inferenceTx
   await sql()`UPDATE attempts SET reply = ${reply}, inference_tx = ${inferenceTx} WHERE game_id = ${gameId}`;
 }
 
+export async function getAttempt(gameId: string): Promise<AttemptRow | null> {
+  await ensureSchema();
+  return ((await sql()`SELECT * FROM attempts WHERE game_id = ${gameId}`) as AttemptRow[])[0] ?? null;
+}
+
 export async function attemptsFor(guardId: string): Promise<AttemptRow[]> {
   await ensureSchema();
   return (await sql()`SELECT * FROM attempts WHERE guard_id = ${guardId} ORDER BY created_at`) as AttemptRow[];
