@@ -46,3 +46,10 @@
 - Hardening found by real runs: relay warm-up in the backing window, logged retries and deadlines on model calls, database request timeouts, retrying discovery.
 - Live: fighters shadow, wall and mute; two fights proved on-chain (defender wins by timeout with spectators; attacker wins by the utility rule). Hard limit 180 s instead of 60 s.
 - Tests 113/113 + 65/65.
+
+## Phase 6: web app, verify page, live demo (2026-12-04)
+- Next.js 16.5.0 app at https://foolproof-web.vercel.app: home, Mode 1, Mode 2, agent profile from ENS, ledger, leaderboard, verify.
+- The verify page recomputes guards and fights in the browser from Hedera, Base Sepolia and the shared rules. 14 tests on real recorded data, including tampered copies.
+- API: CORS, GET /rules, GET /ens/verify/:label, ledger balance and runway.
+- Fixed: the ledger counted a faucet top-up as outside revenue (now "funding", excluded); the verify check for a guard's pool now counts only attempts inside its own round.
+- Tests 139/139 unit and component + 65/65 contract + 15/15 browser tests on the deployed site.

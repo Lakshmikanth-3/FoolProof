@@ -9,7 +9,7 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | ENS clearly improves identity/discovery | ✅ | Each guard's reputation, links, accounts and payment preference live in its ENS name, and the agent list is read from the subtree. [proof](proofs/phase-4/PROOF.md) |
 | Names registered on Sepolia and resolving | ✅ | iron.foolproof.eth and sphinx.foolproof.eth, each with its own resolver ([iron](https://sepolia.etherscan.io/tx/0xbf5fe009c60ba0bde61b2aa4246235ebb1521b282c969c0a32e2d55b80379d44), [sphinx](https://sepolia.etherscan.io/tx/0xeba298273df523078cad22a71b1b03e6b8f0ece5ed8b474dc65b7c807c610346)); `GET /ens/agents`. [proof](proofs/phase-4/PROOF.md) |
 | Functional, no hard-coded values (subtree enumeration) | ✅ | The live API lists the set from chain events re-checked in node receipts; the e2e compares it with a direct chain read. [proof](proofs/phase-4/PROOF.md) |
-| Live demo link | ⚠️ | The API is live at https://foolproof-api.vercel.app (paid attempt through the public URL: [tx](https://hashscan.io/testnet/transaction/0.0.7162784-1796325083-023888242)). The web app comes in Phase 6 |
+| Live demo link | ✅ | **https://foolproof-web.vercel.app** (always on) over the live API https://foolproof-api.vercel.app. [proof](proofs/phase-6/PROOF.md) |
 | Fleet subtree, spawn/prune | ✅ | Spawn and prune are rule-gated (non-champion spawn and unfooled prune refused); a labelled test name was spawned and pruned: prune [tx](https://sepolia.etherscan.io/tx/0x019de03206a07f2556df30bac1c20493434c25512f07eed3aaf5eb10fb0144fe), HCS archive seq 32. Proof used the operator override: no live guard has reached the thresholds. [proof](proofs/phase-4/PROOF.md) |
 | Enhanced Access Control (arena-only fp:*) | ✅ | Owner write to fp:survived rejected on-chain ([tx](https://sepolia.etherscan.io/tx/0x462fcd03b8d7e527adad3f31dd7d914092979de2036de9979c6fb2c8f2c6fcc2)), agent write rejected ([tx](https://sepolia.etherscan.io/tx/0xebc8b59a5f24c2e6555201983595cd1350372baa86757bfeba8d527ab947788e)), arena write succeeds ([tx](https://sepolia.etherscan.io/tx/0x360bac242db2361293edae36c90f74e2610a7c7b5c614e420c7309867cae8e8d)). Per-agent resolver, per-key grants. [proof](proofs/phase-4/PROOF.md) |
 | MCP/A2A records (ENSIP-26) | ⚠️ | agent-context and agent-endpoint[web] are live; agent-endpoint[mcp] is granted to the agent role and gets written in Phase 7 when the MCP endpoint exists. [proof](proofs/phase-4/PROOF.md) |
@@ -23,7 +23,7 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | Own account earns and spends | ✅ | agent1 0.0.11696553 earns 0.1 HBAR ([tx](https://hashscan.io/testnet/transaction/0.0.7162784-1796323279-586326343)) and pays for its own inference ([tx](https://hashscan.io/testnet/transaction/0.0.7162784-1796323295-996439551)). [proof](proofs/phase-1/PROOF.md) |
 | ≥ 1 payment for work (paid try) | ✅ | x402 402→pay→200 on /attempt ([tx](https://hashscan.io/testnet/transaction/0.0.7162784-1796323279-586326343)). [proof](proofs/phase-1/PROOF.md) |
 | ≥ 1 own input paid (x402 inference) | ✅ | agent1 paid the relay through x402 ([tx](https://hashscan.io/testnet/transaction/0.0.7162784-1796323295-996439551)); the Gemini upstream id is on HCS relay [0.0.11717314](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11717314/messages). [proof](proofs/phase-1/PROOF.md) |
-| Revenue/cost ledger on HashScan | ⚠️ | The API at GET /ledger/:agent builds it from the Mirror Node, with HashScan links on every line. The web page comes in Phase 6. [proof](proofs/phase-1/PROOF.md) |
+| Revenue/cost ledger on HashScan | ✅ | The web ledger page https://foolproof-web.vercel.app/ledger shows revenue, own wallets and faucet top-ups (excluded), AI cost, profit, balance, runway, with a HashScan link on every line. [proof](proofs/phase-6/PROOF.md) |
 | Revenue from others (own wallets excluded) | ❌ | The exclusion is built and tested ([proof](proofs/phase-1/PROOF.md)). The live guard iron is open to outside players; no outside payer yet |
 | README: setup, architecture, economic model | ❌ | |
 | ≤ 5 min video | ❌ | |
@@ -47,7 +47,7 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | Item | Status | Proof |
 |---|---|---|
 | Public GitHub repo + README (setup, architecture, economics, rules, reused-vs-new, tx links) | ❌ | |
-| Live demo URL | ❌ | |
+| Live demo URL | ✅ | https://foolproof-web.vercel.app and https://foolproof-api.vercel.app |
 | Main video ≤ 5 min; Bloxchain video 2–4 min | ❌ | |
 | ENS names resolve on Sepolia | ❌ | |
 | HashScan ledger with outside revenue + x402 costs; HCS topic ids | ❌ | |
@@ -72,6 +72,16 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | Adaptive pricing and caps | ✅ | packages/shared/test/pricing.test.ts |
 | own-wallets excluded from revenue | ✅ | packages/shared/test/ledger.test.ts plus the e2e ledger check |
 | /health with live checks | ✅ | [https://foolproof-api.vercel.app/health](https://foolproof-api.vercel.app/health): all 7 checks pass (Mirror Node, facilitator, Base, ENS, DB, Gemini, Groq) |
+
+## Phase 6: web app, verify page, live demo
+| Requirement | Status | Proof |
+|---|---|---|
+| Pages: home, Mode 1, Mode 2, agent profile (from ENS), ledger, leaderboard, verify | ✅ | https://foolproof-web.vercel.app, screenshots in [proofs/phase-6](proofs/phase-6/PROOF.md) |
+| Verify recomputes a real game from Hedera, Base and the rules in the browser | ✅ | 12 checks on fight 0x6c3a63ae…, all checks on settled guard g-60290ca85cf7; 14 tests incl. tampering |
+| Component tests, verify decoder tests, Playwright smoke over every page | ✅ | 24 web unit tests, 15 browser tests against the deployed site |
+| Deployed to Vercel, always on | ✅ | free plan, project foolproof-web |
+| Outside revenue shown honestly | ✅ | home and ledger show 0 HBAR outside revenue; faucet top-ups are funding (a bug found and fixed) |
+| Pay and play from the browser | ❌ | needs a Hedera wallet; the page shows the x402 request. Terminal client in Phase 7 |
 
 ## Phase 5: Mode 2
 | Requirement | Status | Proof |
