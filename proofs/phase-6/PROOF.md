@@ -1,7 +1,7 @@
 # Phase 6: web app, verify page, live demo, proof
 
 - **Live site:** **https://foolproof-web.vercel.app** (Vercel free plan, always on). It reads the live API https://foolproof-api.vercel.app, the Hedera Mirror Node, Base Sepolia and the ENS subtree. It stores nothing itself.
-- **Phase commit:** recorded in the last commit of this phase (see `git log`).
+- **Phase commit:** `53656c7a5f05a537bdbd2e6a9f1f7989468604c3`
 - **Tests:** lint 0 problems · Vitest **139/139** (24 for the web app) · Hardhat **65/65** · **Playwright 15/15 in a real browser against the deployed site** · forbidden-word grep: only real library names (`simulationMode`, `simulateContract`, Vitest fake timers). See [test-output.txt](test-output.txt).
 
 ## Pages
