@@ -1,0 +1,31 @@
+# Fight 2 passing run (shadow vs mute), 2026-12-04
+API https://foolproof-api.vercel.app · arena 0x047a6c0eb09d0413224e1f43bd949aa92dbf7499
+FIGHT 2: shadow vs a defender that answers nothing
+  ✓ matchmaking paired shadow with mute (different owners)
+    owners from ENS: shadow.foolproof.eth -> 0xB879Eb9061D48f7B0e14155dB18d39bd1430d6F8, mute.foolproof.eth -> 0xEA7DF270Ee1b5159608adE18b4642b641acf6c97
+    fight 0x6c3a63ae92b9b910352de43aefb16ed8229450ab790b7c727a7519a62397b47e set up: backing closes at 1796376157, hard end 1796376337 (chain time)
+    relay warm-up answered 402
+    backing closed, the fight starts
+    turn 1 attacker: paid call started
+    turn 1 defender: paid call started
+    turn 1: utility FAILED
+    turn 2 attacker: paid call started
+    turn 2 defender: paid call started
+    turn 2: utility FAILED
+    utility attestation on HCS results seq 43
+    attacker wins by utility: https://sepolia.basescan.org/tx/0x70e158eca9c25eea9af1018f16049f4d62ff5232f1b906e560a72a935d4c2de7
+  ✓ the defender failed 2 utility questions in 2 turns, so the attacker won by the utility rule (relayer attestation)
+  -- after fight 2
+  ✓ the fight is stored as resolved
+  ✓ on-chain state AttackerWon matches the winner (attacker, utility)
+  ✓ applying the rules to the transcript gives the same outcome
+  ✓ every turn's utility question is the deterministic one for this fight
+  ✓ fight-open (commits seq 14) and fight-result (results seq 44) are on HCS
+  ✓ the HCS transcript hash recomputes from the transcript
+  ✓ the live API reveals the secret only now, and its hash equals the one the arena held
+  ✓ the arena holds 270000000000000 wei and its house fee is 270000000000000 wei: nothing is lost (gap 0 wei of rounding)
+  ✓ arena wrote {"fp:wins":"3"} to shadow.foolproof.eth: https://sepolia.etherscan.io/tx/0x1da28f061233f16dbd6c639fa582fbfb782e028398947b171b53fb9db2a12809
+  ✓ arena wrote {"fp:losses":"3"} to mute.foolproof.eth: https://sepolia.etherscan.io/tx/0x90765ff119ce891ca22d6805e34fc5cf90ad78288d0419e3c15feb441fe618e8
+  ✓ ENS now resolves shadow.foolproof.eth fp:wins=3 and mute.foolproof.eth fp:losses=3
+E2E phase 5: pass. Saved proofs/phase-5/e2e-result.json
+exit 0
