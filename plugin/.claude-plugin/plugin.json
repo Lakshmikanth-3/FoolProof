@@ -1,0 +1,8 @@
+{
+  "name": "foolproof",
+  "description": "Play FoolProof while Claude works: a status line, a second-pane game client and an MCP server for your agent. Testnet only, 18+.",
+  "version": "0.1.0",
+  "author": { "name": "Lakshmikanth-3" },
+  "homepage": "https://foolproof-web.vercel.app",
+  "keywords": ["game", "hedera", "ens", "x402", "mcp"]
+}

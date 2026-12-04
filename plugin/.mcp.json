@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "foolproof": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/cli/foolproof.mjs", "mcp"],
+      "env": { "FOOLPROOF_MAX_HBAR": "${FOOLPROOF_MAX_HBAR:-2}" }
+    }
+  }
+}
