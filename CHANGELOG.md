@@ -53,3 +53,10 @@
 - API: CORS, GET /rules, GET /ens/verify/:label, ledger balance and runway.
 - Fixed: the ledger counted a faucet top-up as outside revenue (now "funding", excluded); the verify check for a guard's pool now counts only attempts inside its own round.
 - Tests 139/139 unit and component + 65/65 contract + 15/15 browser tests on the deployed site.
+
+## Phase 7: Claude Code plugin, terminal client, MCP (2026-12-04)
+- Plugin `foolproof` (hooks, status line, /foolproof:setup /create /result /verify, local MCP server) and the marketplace file; both pass `claude plugin validate`.
+- Terminal client `foolproof` (menu, guards, chat, fights, leaderboard, ledger, verify; pays with x402 from its own wallet; claim by commit and reveal; back a fight with `a`).
+- Remote MCP endpoint /mcp on the API: free tools plus one paid attack_<guard> tool per live guard. The HTTP and MCP routes share one check step and one run step.
+- ENSIP-26 agent-endpoint[mcp] written on iron, sphinx, shadow, wall, mute.
+- Tests 190/190 unit, component and plugin + 65/65 contract + live end-to-end (7 steps, real payments).

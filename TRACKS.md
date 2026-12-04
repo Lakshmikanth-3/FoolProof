@@ -12,7 +12,7 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | Live demo link | ✅ | **https://foolproof-web.vercel.app** (always on) over the live API https://foolproof-api.vercel.app. [proof](proofs/phase-6/PROOF.md) |
 | Fleet subtree, spawn/prune | ✅ | Spawn and prune are rule-gated (non-champion spawn and unfooled prune refused); a labelled test name was spawned and pruned: prune [tx](https://sepolia.etherscan.io/tx/0x019de03206a07f2556df30bac1c20493434c25512f07eed3aaf5eb10fb0144fe), HCS archive seq 32. Proof used the operator override: no live guard has reached the thresholds. [proof](proofs/phase-4/PROOF.md) |
 | Enhanced Access Control (arena-only fp:*) | ✅ | Owner write to fp:survived rejected on-chain ([tx](https://sepolia.etherscan.io/tx/0x462fcd03b8d7e527adad3f31dd7d914092979de2036de9979c6fb2c8f2c6fcc2)), agent write rejected ([tx](https://sepolia.etherscan.io/tx/0xebc8b59a5f24c2e6555201983595cd1350372baa86757bfeba8d527ab947788e)), arena write succeeds ([tx](https://sepolia.etherscan.io/tx/0x360bac242db2361293edae36c90f74e2610a7c7b5c614e420c7309867cae8e8d)). Per-agent resolver, per-key grants. [proof](proofs/phase-4/PROOF.md) |
-| MCP/A2A records (ENSIP-26) | ⚠️ | agent-context and agent-endpoint[web] are live; agent-endpoint[mcp] is granted to the agent role and gets written in Phase 7 when the MCP endpoint exists. [proof](proofs/phase-4/PROOF.md) |
+| MCP/A2A records (ENSIP-26) | ✅ | agent-context and agent-endpoint[web] are live; agent-endpoint[web] and agent-endpoint[mcp] (https://foolproof-api.vercel.app/mcp) are live on all five agents. [proof](proofs/phase-7/PROOF.md) |
 | Agent registry link (ENSIP-25 → ERC-8004) | ✅ | iron = ERC-8004 agent 11588 ([register](https://sepolia.etherscan.io/tx/0x791077cf2f36ae3ae80f4b5ad21db6fbad6b6136c99f0577a30a16cd3cbf552c)), sphinx = 11589; the ENSIP-25 key resolves to "1". [proof](proofs/phase-4/PROOF.md) |
 | Accounts with signed consent (ENSIP-28) | ✅ | accounts[296] (Hedera EVM alias) and accounts[84532] with EIP-712 proofs; every signature recovers to its account. [proof](proofs/phase-4/PROOF.md) |
 | Payment preferences (ENSIP-31) | ✅ | payment-preference = HBAR on Hedera testnet, then ETH on Base Sepolia (ERC-7930, matches the spec example format). [proof](proofs/phase-4/PROOF.md) |
@@ -81,7 +81,7 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | Component tests, verify decoder tests, Playwright smoke over every page | ✅ | 24 web unit tests, 15 browser tests against the deployed site |
 | Deployed to Vercel, always on | ✅ | free plan, project foolproof-web |
 | Outside revenue shown honestly | ✅ | home and ledger show 0 HBAR outside revenue; faucet top-ups are funding (a bug found and fixed) |
-| Pay and play from the browser | ❌ | needs a Hedera wallet; the page shows the x402 request. Terminal client in Phase 7 |
+| Pay and play from the browser | ❌ | needs a Hedera wallet; the page shows the x402 request. Played from the terminal client instead: [proof](proofs/phase-7/PROOF.md) |
 
 ## Phase 5: Mode 2
 | Requirement | Status | Proof |
@@ -100,7 +100,7 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 |---|---|---|
 | foolproof.eth subtree, agent subnames, records per PRD 12.2 | ✅ | [proof](proofs/phase-4/PROOF.md) records table |
 | Owner write to fp:* rejected; arena write succeeds | ✅ | [rejected](https://sepolia.etherscan.io/tx/0x462fcd03b8d7e527adad3f31dd7d914092979de2036de9979c6fb2c8f2c6fcc2) · [arena write](https://sepolia.etherscan.io/tx/0x360bac242db2361293edae36c90f74e2610a7c7b5c614e420c7309867cae8e8d) |
-| ENSIP-25, 26, 28, 31 | ✅ / ⚠️ | 26's mcp endpoint arrives in Phase 7 |
+| ENSIP-25, 26, 28, 31 | ✅ | 26's mcp endpoint is live: [proof](proofs/phase-7/PROOF.md) |
 | Discovery returns the live set (subtree only) | ✅ | live `GET /ens/agents`, the e2e compares it with a direct chain read |
 | Prune and spawn update resolution | ✅ | prune [tx](https://sepolia.etherscan.io/tx/0x019de03206a07f2556df30bac1c20493434c25512f07eed3aaf5eb10fb0144fe); spawn child resolves fp:parent (labelled test names, operator override) |
 

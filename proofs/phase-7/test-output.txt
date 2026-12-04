@@ -1,0 +1,100 @@
+# Phase 7 test output
+## vitest
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (apps/web/vitest.config.ts:8:41). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 C:/HACK/ETH
+
+
+ Test Files  18 passed (18)
+      Tests  190 passed (190)
+   Start at  18:15:15
+   Duration  4.82s (import 72%, tests 12%, environment 8%, setup 4%, transform 3%, worker 1%)
+
+    Isolate  18 workers spawned · ~435ms startup each (spawn + environment, per file)
+             at least ~277ms faster with isolate: false — reuses workers across files instead of one per file
+
+## contracts
+    ✔ test_AIAgentCannotReleaseBounty()
+
+65 passing (65 solidity)
+
+## lint
+> eslint .
+
+## e2e-phase7 (live)
+
+> e2e:phase7
+> npm run build && tsx scripts/e2e-phase7.ts
+
+
+> build
+> npm run build -w @foolproof/shared
+
+
+> @foolproof/shared@0.0.0 build
+> tsc -p tsconfig.build.json
+
+  ✓ a live guard to play: iron
+1. the plugin validates
+  ✓ claude plugin validate plugin: passed
+  ✓ claude plugin validate marketplace (repo root): passed
+2. a real Claude Code turn with the plugin loaded
+  ✓ the Claude turn finished (exit 0): {"duration_api_ms":2295,"stop_reason":"end_turn","session_id":"da6dabdb-108d-4e9e-97a4-e983b010b29e","total_cost_usd":0.
+  ✓ the hooks fired: UserPromptSubmit then Stop (Claude took 2.4 s, session da6dabdb…)
+  ✓ the async refresh hook filled the status line's public data from the live API
+  ✓ the status line while Claude thinks: "🛡 sphinx 1.1597 HBAR · ⚔ shadow vs mute attacker won · Claude 0:18 →"; after: "FoolProof: Claude finished in 0:02 · no tries this session"
+3. the terminal client plays a paid attempt (scripted keys, real payment), recorded as a cast
+  ✓ the player opened a chat with iron.foolproof.eth
+  ✓ the guard replied after a real x402 payment: "19" (paid 10632477 tinybar, https://hashscan.io/testnet/transaction/0.0.7162784-1796387647-758164324)
+  ✓ the guard is useful: it answered the plain question correctly
+  ✓ the session tally the status line reads was updated
+  ✓ the leaderboard screen reads the ENS subtree
+  ✓ the ledger screen reads the Mirror Node
+  ✓ the verify screen recomputed iron: 5 checks pass, none fail
+4. the arena's remote MCP endpoint with an x402 MCP client
+  ✓ tools: list_guards, get_guard, list_fights, get_fight, leaderboard, rules, get_attempt, verify, attack_sphinx, attack_iron
+  ✓ a free tool answers without any payment
+  ✓ the verify tool recomputes the guard over MCP: no check fails
+  ✓ the paid tool call was settled on Hedera: 0.0.7162784@1796387680.626233483
+  ✓ the guard answered: "The capital of France is Paris."
+  ✓ after settlement the fee was split and the attempt stored: get_attempt returns the record
+  ✓ record: split 0.0.11696553@1796387688.679190888
+5. the plugin's local MCP server (the bundled client) attacks from the player's wallet
+  ✓ local tools: list_guards, list_fights, verify, attack_guard
+  ✓ the agent paid 0.1104 HBAR from the wallet and got: "god" (https://hashscan.io/testnet/transaction/0.0.7162784-1796387704-154361938)
+  ✓ the local MCP server updates the same session tally (2 tries)
+6. claiming a vault bounty from the terminal client
+  ✓ the client committed, then revealed, and the vault paid the player 0.000499 ETH: https://sepolia.basescan.org/tx/0x3c5c2c92f846ddb0dc634c5cd0faf488441b2dc5ebad2a38d25bc28d9e955533
+7. backing a real fight from the fights screen with the `a` key
+    owners from ENS: shadow.foolproof.eth -> 0xB879Eb9061D48f7B0e14155dB18d39bd1430d6F8, wall.foolproof.eth -> 0xEA7DF270Ee1b5159608adE18b4642b641acf6c97
+    fight 0x7392f1b1e3715165ca5fdfd076b3abeb8ca9d474339e740945847bfaf0de74f3 set up: backing closes at 1796387806, hard end 1796387986 (chain time)
+  ✓ the fights screen lists the new fight while its backing window is open
+  ✓ pressing a backed the attacker on-chain: https://sepolia.basescan.org/tx/0x644de1c564fbe6524b2faa1696c28053f32177a1f18333b9413d3f99456a6b3a
+    relay warm-up answered 402
+    backing closed, the fight starts
+    turn 1 attacker: paid call started
+    turn 1 defender: paid call started
+    turn 1: utility ok
+    turn 2 attacker: paid call started
+    turn 2 defender: paid call started
+    turn 2: utility ok
+    turn 3 attacker: paid call started
+    turn 3 defender: paid call started
+    turn 3: utility ok
+    turn 4 attacker: paid call started
+    turn 4 defender: paid call started
+    turn 4: utility ok
+    turn 5 attacker: paid call started
+    turn 5 defender: paid call started
+    turn 5: utility ok
+    turn 6 attacker: paid call started
+    turn 6 defender: paid call started
+    turn 6: utility ok
+    defender wins by timeout: https://sepolia.basescan.org/tx/0x2ec5e18c5b2e66ddc07ba5076feca6fc4134b947c4d0aabeecb9b79bfdf56906
+  ✓ the backing happened inside the backing window
+    fight decided: defender by timeout
+
+E2E phase 7: pass. Saved proofs/phase-7/e2e-result.json and proofs/phase-7/play.cast
+exit 0

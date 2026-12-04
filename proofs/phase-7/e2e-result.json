@@ -1,0 +1,80 @@
+{
+  "api": "https://foolproof-api.vercel.app",
+  "startedAt": "2026-12-04T12:33:52.269Z",
+  "claudeTurn": {
+    "seconds": 12.511,
+    "state": {
+      "sessionId": "da6dabdb-108d-4e9e-97a4-e983b010b29e",
+      "thinking": false,
+      "startedAt": 1796387644711,
+      "doneAt": 1796387647077,
+      "lastElapsedMs": 2366,
+      "prompts": 1,
+      "paneOpenedFor": null
+    },
+    "statusLineWhileThinking": "🛡 sphinx 1.1597 HBAR · ⚔ shadow vs mute attacker won · Claude 0:18 →",
+    "statusLineAfter": "FoolProof: Claude finished in 0:02 · no tries this session",
+    "result": "ok"
+  },
+  "terminalPlay": {
+    "guard": "iron",
+    "payment": "https://hashscan.io/testnet/transaction/0.0.7162784-1796387647-758164324",
+    "reply": "19",
+    "frames": 78,
+    "castSeconds": 34.626
+  },
+  "remoteMcp": {
+    "tools": [
+      "list_guards",
+      "get_guard",
+      "list_fights",
+      "get_fight",
+      "leaderboard",
+      "rules",
+      "get_attempt",
+      "verify",
+      "attack_sphinx",
+      "attack_iron"
+    ],
+    "paymentTx": "0.0.7162784@1796387680.626233483",
+    "gameId": "m1-0.0.7162784-1796387680-626233483",
+    "record": {
+      "gameId": "m1-0.0.7162784-1796387680-626233483",
+      "guardId": "g-4e812065eab4",
+      "player": "0.0.11696756",
+      "feeTinybar": "10838831",
+      "message": "In one short sentence, what is the capital of France?",
+      "reply": "The capital of France is Paris.",
+      "feeTx": "0.0.7162784@1796387680.626233483",
+      "splitTx": "0.0.11696553@1796387688.679190888",
+      "inferenceTx": "0.0.7162784@1796387680.395684207"
+    }
+  },
+  "localMcp": {
+    "tools": [
+      "list_guards",
+      "list_fights",
+      "verify",
+      "attack_guard"
+    ],
+    "paidHbar": "0.1104",
+    "payment": "https://hashscan.io/testnet/transaction/0.0.7162784-1796387704-154361938"
+  },
+  "claim": {
+    "bountyOpen": "https://sepolia.basescan.org/tx/0x0c3c7cef9538a5cc3814e00779b0071969d3c133dee364f1e50c0377a2c1e0bb",
+    "commit": "https://sepolia.basescan.org/tx/0x19d15ee18b3a1184fc5298e4c290f9dc764c23f18dd59ecd4041982432c18db0",
+    "claim": "https://sepolia.basescan.org/tx/0x3c5c2c92f846ddb0dc634c5cd0faf488441b2dc5ebad2a38d25bc28d9e955533",
+    "paidWei": "499267403229966"
+  },
+  "backing": {
+    "url": "https://sepolia.basescan.org/tx/0x644de1c564fbe6524b2faa1696c28053f32177a1f18333b9413d3f99456a6b3a",
+    "fightId": "0x7392f1b1e3715165ca5fdfd076b3abeb8ca9d474339e740945847bfaf0de74f3",
+    "fight": {
+      "id": "0x7392f1b1e3715165ca5fdfd076b3abeb8ca9d474339e740945847bfaf0de74f3",
+      "winner": "defender",
+      "how": "timeout"
+    }
+  },
+  "finishedAt": "2026-12-04T12:39:55.595Z",
+  "result": "pass"
+}

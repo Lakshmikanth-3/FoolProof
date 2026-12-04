@@ -1,0 +1,23 @@
+FoolProof  testnet only · 18+ · you pay a small fee to try, spectators back a side
+this session: 1 tries · spent 0.1063 HBAR · won 0 ETH
+──────────────────────────────────────────────────────────────────────────────────────────────────
+Paste a guard id or fight id. The checks read Hedera and Base Sepolia directly.
+› g-4e812065eab4
+i What the app claims: iron: status live, round ends 2026-12-06T05:05:33.829Z, model
+gemini-3.5-flash-lite
+✓ Commit on Hedera: guard-commit found on topic 0.0.11717310 (written
+2026-12-04T05:05:33.842Z)
+✓ The app's hashes equal the committed ones: secretHash and promptHash match the HCS
+commit
+✓ The Base Sepolia vault holds the same secret hash: bounty 0xc6aa44bf… on the vault has
+secretHash 0x34984287…, equal to the Hedera commit
+✓ The vault deadline is the committed round end: deadline 2026-12-06T05:05:33.000Z
+i Vault pool now: 1206474720000000 wei
+i Reveal: the round is still running: the secret and the prompt stay hidden until it is
+settled
+✓ Every attempt's pool share is consistent on Hedera and Base: 4 attempt(s): each
+50/40/10 split is exact and each pool-vault record joins its pool-share at the stated rate
+i Round-end settlement: not settled yet
+all checks passed
+──────────────────────────────────────────────────────────────────────────────────────────────────
+type a guard id (g-…) or a fight id (0x…)  [enter] verify  [esc] menu
