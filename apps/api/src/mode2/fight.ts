@@ -53,14 +53,21 @@ async function warmRelay(model: string, log: (m: string) => void): Promise<void>
   if (res.status !== 402) throw new Error(`relay warm-up expected 402, got ${res.status}: ${(await res.text()).slice(0, 160)}`);
 }
 
-/** One paid model call, retried once if the relay answers 502 (a facilitator timeout). The retry is logged, never silent. */
+/**
+ * One paid model call. A transient failure (the relay answering 502 after a facilitator timeout, or a dropped connection on the
+ * operator's network) is retried, at most twice. Every retry is logged, and any other error, or a third failure, is thrown.
+ */
 async function paidCall(call: () => Promise<GuardReply>, label: string, log: (m: string) => void): Promise<GuardReply> {
-  try {
-    return await call();
-  } catch (e) {
-    if (!/relay 502/.test((e as Error).message)) throw e;
-    log(`${label}: relay answered 502 (${(e as Error).message.slice(0, 90)}); retrying once`);
-    return call();
+  const transient = /relay 502|fetch failed|ECONNRESET|ETIMEDOUT|ENOTFOUND|socket hang up/i;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await call();
+    } catch (e) {
+      const msg = (e as Error).message;
+      if (attempt >= 3 || !transient.test(msg)) throw e;
+      log(`${label}: transient failure (${msg.slice(0, 90)}); retry ${attempt} of 2`);
+      await sleep(3000);
+    }
   }
 }
 
