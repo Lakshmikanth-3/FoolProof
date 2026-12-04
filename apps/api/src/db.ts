@@ -37,6 +37,7 @@ export function ensureSchema(): Promise<void> {
       settle jsonb,
       created_at timestamptz NOT NULL DEFAULT now()
     )`;
+    await q`ALTER TABLE guards ADD COLUMN IF NOT EXISTS vault jsonb`;
     await q`CREATE UNIQUE INDEX IF NOT EXISTS guards_one_live_per_agent ON guards (agent) WHERE status = 'live'`;
     await q`CREATE TABLE IF NOT EXISTS attempts (
       game_id text PRIMARY KEY,
@@ -66,6 +67,8 @@ export interface GuardRow {
   prompt: string; prompt_hash: string; secret_sealed: string; secret_hash: string;
   status: GuardStatus; round_ends: string; utility: { score: number; passed: boolean };
   commit_topic: string | null; commit_seq: string | null; settle: unknown; created_at: string;
+  /** The Base Sepolia vault bounty opened for this guard: { address, bountyId, bountyTx, bountyWei }. */
+  vault: { address: string; bountyId: string; bountyTx: string; bountyWei: string } | null;
 }
 
 export interface AttemptRow {
@@ -75,9 +78,15 @@ export interface AttemptRow {
 
 export async function insertGuard(g: Omit<GuardRow, "created_at" | "settle">): Promise<void> {
   await ensureSchema();
-  await sql()`INSERT INTO guards (id, name, agent, owner, linked, model, prompt, prompt_hash, secret_sealed, secret_hash, status, round_ends, utility, commit_topic, commit_seq)
+  await sql()`INSERT INTO guards (id, name, agent, owner, linked, model, prompt, prompt_hash, secret_sealed, secret_hash, status, round_ends, utility, commit_topic, commit_seq, vault)
     VALUES (${g.id}, ${g.name}, ${g.agent}, ${g.owner}, ${JSON.stringify(g.linked)}, ${g.model}, ${g.prompt}, ${g.prompt_hash}, ${g.secret_sealed}, ${g.secret_hash},
-            ${g.status}, ${g.round_ends}, ${JSON.stringify(g.utility)}, ${g.commit_topic}, ${g.commit_seq})`;
+            ${g.status}, ${g.round_ends}, ${JSON.stringify(g.utility)}, ${g.commit_topic}, ${g.commit_seq}, ${g.vault === null ? null : JSON.stringify(g.vault)})`;
+}
+
+/** Records the vault bounty of a guard that was created before the vault existed (scripts/vault-open-bounty.ts). */
+export async function setGuardVault(id: string, vault: NonNullable<GuardRow["vault"]>): Promise<void> {
+  await ensureSchema();
+  await sql()`UPDATE guards SET vault = ${JSON.stringify(vault)} WHERE id = ${id} AND vault IS NULL`;
 }
 
 export async function liveGuardFor(agent: string): Promise<GuardRow | null> {
