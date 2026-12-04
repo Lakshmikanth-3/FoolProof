@@ -1,0 +1,97 @@
+# Phase 3 test output, 2026-12-04T07:12:33Z
+## lint
+
+> lint
+> eslint .
+
+## unit tests (vitest)
+
+> pretest
+> npm run build
+
+
+> build
+> npm run build -w @foolproof/shared
+
+
+> @foolproof/shared@0.0.0 build
+> tsc -p tsconfig.build.json
+
+
+> test
+> vitest run
+
+
+ RUN  v5.1.2 C:/HACK/ETH
+
+
+ Test Files  13 passed (13)
+      Tests  63 passed (63)
+   Start at  12:42:41
+   Duration  2.80s (import 89%, transform 6%, worker 2%, tests 2%)
+
+## contract tests (hardhat solidity)
+
+> test:contracts
+> npm --workspace contracts run test
+
+
+> @foolproof/contracts@0.0.0 test
+> hardhat test solidity
+
+No contracts to compile
+
+Running Solidity tests
+
+  contracts/Smoke.t.sol:SmokeTest
+    ✔ test_HashMatchesKeccak()
+    ✔ test_DifferentSecretsDiffer()
+
+  contracts/FoolProofVault.t.sol:FoolProofVaultTest
+    ✔ test_WrongSecretReverts()
+    ✔ test_WrongSecretDoesNotResolveAFight()
+    ✔ test_UnresolvedFightBecomesRefundable()
+    ✔ test_SettleExpiredRejectsBadInput()
+    ✔ test_SettleExpiredPaysProRataMinusCappedFee()
+    ✔ test_SettleExpiredNeverPaysMoreThanThePool()
+    ✔ test_RevealWithoutCommitReverts()
+    ✔ test_RevealInTheSameBlockAsCommitReverts()
+    ✔ test_ReentrantClaimIsBlocked()
+    ✔ test_PlatformAccountsCannotClaim()
+    ✔ test_PartiesAndPlatformCannotBack()
+    ✔ test_OwnerWithdrawsUpToLimitInstantly()
+    ✔ test_OwnerCannotWithdrawAboveLimit()
+    ✔ test_OwnerCannotUseTheLargeRoute()
+    ✔ test_OnlyThePartiesResolve()
+    ✔ test_OnlyRelayerAddsToPool()
+    ✔ test_NoPayoutBeforeAResult()
+    ✔ test_JoiningNeedsTheExactStake()
+    ✔ test_GovernorWithdrawsLargeAmounts()
+    ✔ test_FrontRunnerCannotReuseSomeoneElsesReveal()
+    ✔ test_FeeAboveCapCannotBeDeployed()
+    ✔ test_DefenderWinsAfterTheEndByRevealing()
+    ✔ test_DefenderCannotResolveBeforeTheEnd_NoPayoutBeforeResult()
+    ✔ test_DefenderCancelsAnOpenFight()
+    ✔ test_DeadlineMustBeInTheFuture()
+    ✔ test_CorrectSecretPaysWholePool()
+    ✔ test_CannotWithdrawMoreThanTheHouseBalance_BountiesAreSafe()
+    ✔ test_CannotClaimTwice()
+    ✔ test_CannotClaimAfterDeadline()
+    ✔ test_BountyClaimTakesNoFee()
+    ✔ test_BackingClosesAtTheEnd()
+    ✔ test_BackingCannotBeClaimedBeforeAResult()
+    ✔ test_BackersOfTheWinnerShareTheLosersBacking()
+    ✔ test_AttackerWinsWithTheSecret()
+    ✔ test_AttackerCannotResolveAfterTheEnd()
+    ✔ test_AIAgentCannotReleaseBounty()
+
+
+  38 passing
+
+## forbidden-word grep
+scripts/e2e-phase3.ts:54:      await pub.simulateContract({ address: vault, abi, functionName, args, account: acct, value });
+scripts/e2e-phase3.ts:142:    await gcAgent.approveTimeLockExecution(req1.txId, { from: agent.address, simulationMode: "strict" });
+scripts/e2e-phase3.ts:146:  const c2 = await gcAgent.approveTimeLockExecution(req1.txId, { from: agent.address, gas: 800_000n, simulationMode: "skip" });
+scripts/e2e-phase3.ts:155:    await gcOwner.approveTimeLockExecution(req1.txId, { from: owner, simulationMode: "strict" });
+scripts/e2e-phase3.ts:159:  const early = await gcOwner.approveTimeLockExecution(req1.txId, { from: owner, gas: 800_000n, simulationMode: "skip" });
+grep exit 0 (1 = no matches; the remaining hits are the SDK option simulationMode and viem simulateContract, which are real pre-flight eth_call checks)
