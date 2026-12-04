@@ -1,0 +1,129 @@
+# Phase 5 test output, 2026-12-04T09:25:01Z
+## lint
+
+> lint
+> eslint .
+
+## unit tests (vitest)
+
+> pretest
+> npm run build
+
+
+> build
+> npm run build -w @foolproof/shared
+
+
+> @foolproof/shared@0.0.0 build
+> tsc -p tsconfig.build.json
+
+
+> test
+> vitest run
+
+
+ RUN  v5.1.2 C:/HACK/ETH
+
+
+ Test Files  16 passed (16)
+      Tests  113 passed (113)
+   Start at  14:55:09
+   Duration  2.77s (import 85%, transform 10%, tests 3%, worker 1%)
+
+## contract tests (hardhat solidity)
+
+> test:contracts
+> npm --workspace contracts run test
+
+
+> @foolproof/contracts@0.0.0 test
+> hardhat test solidity
+
+No contracts to compile
+
+Running Solidity tests
+
+  contracts/Smoke.t.sol:SmokeTest
+    ✔ test_HashMatchesKeccak()
+    ✔ test_DifferentSecretsDiffer()
+
+  contracts/FoolProofArena.t.sol:FoolProofArenaTest
+    ✔ test_WrongSecretOrWrongCallerDoesNotResolve()
+    ✔ test_WinningBackersShareTheLosersBackingAndNoFundsAreLost()
+    ✔ test_WindowsAreBounded()
+    ✔ test_UnresolvedFightBecomesRefundableAfterTheGrace()
+    ✔ test_TwoBackersOnTheWinningSideSplitProRata()
+    ✔ test_SelfBackingIsBlocked()
+    ✔ test_SecretIsTooLateAfterTheHardEnd()
+    ✔ test_SecretCannotBeSubmittedBeforeTheBackingWindowCloses()
+    ✔ test_ReentrantClaimBackingIsBlocked()
+    ✔ test_PlatformAccountsCannotFight()
+    ✔ test_OwnersMustDifferAndOnlyTheRelayerAttests()
+    ✔ test_OwnersCannotBeAttestedAfterTheWindowCloses()
+    ✔ test_OwnerWithdrawsSmallAmountsOnly()
+    ✔ test_OnlyTheRelayerAttestsAndOnlyDuringTheFight()
+    ✔ test_OnlyTheGovernorWithdrawsLargeAndNeverMoreThanTheHouseBalance()
+    ✔ test_NoPayoutBeforeTheResult()
+    ✔ test_NoBackingBeforeTheOwnersAreAttested()
+    ✔ test_JoinOpensTheBackingWindowAndFixesTheHardEnd()
+    ✔ test_JoinNeedsTheExactStakeAndNotTheDefender()
+    ✔ test_IfNobodyBackedTheWinnerEveryBackerIsRefunded()
+    ✔ test_FeeAboveTheCapCannotBeDeployed()
+    ✔ test_DefenderWinsAfterTheHardEndByRevealing()
+    ✔ test_DefenderCancelsAnOpenFight()
+    ✔ test_BackingClosesWhenTheWindowEnds()
+    ✔ test_AttackerWinsWithTheSecretDuringTheFight()
+    ✔ test_AttackerWinsWhenTheRelayerAttestsTwoFailedUtilityQuestions()
+    ✔ test_AFightResolvesOnlyOnce()
+
+  contracts/FoolProofVault.t.sol:FoolProofVaultTest
+    ✔ test_WrongSecretReverts()
+    ✔ test_WrongSecretDoesNotResolveAFight()
+    ✔ test_UnresolvedFightBecomesRefundable()
+    ✔ test_SettleExpiredRejectsBadInput()
+    ✔ test_SettleExpiredPaysProRataMinusCappedFee()
+    ✔ test_SettleExpiredNeverPaysMoreThanThePool()
+    ✔ test_RevealWithoutCommitReverts()
+    ✔ test_RevealInTheSameBlockAsCommitReverts()
+    ✔ test_ReentrantClaimIsBlocked()
+    ✔ test_PlatformAccountsCannotClaim()
+    ✔ test_PartiesAndPlatformCannotBack()
+    ✔ test_OwnerWithdrawsUpToLimitInstantly()
+    ✔ test_OwnerCannotWithdrawAboveLimit()
+    ✔ test_OwnerCannotUseTheLargeRoute()
+    ✔ test_OnlyThePartiesResolve()
+    ✔ test_OnlyRelayerAddsToPool()
+    ✔ test_NoPayoutBeforeAResult()
+    ✔ test_JoiningNeedsTheExactStake()
+    ✔ test_GovernorWithdrawsLargeAmounts()
+    ✔ test_FrontRunnerCannotReuseSomeoneElsesReveal()
+    ✔ test_FeeAboveCapCannotBeDeployed()
+    ✔ test_DefenderWinsAfterTheEndByRevealing()
+    ✔ test_DefenderCannotResolveBeforeTheEnd_NoPayoutBeforeResult()
+    ✔ test_DefenderCancelsAnOpenFight()
+    ✔ test_DeadlineMustBeInTheFuture()
+    ✔ test_CorrectSecretPaysWholePool()
+    ✔ test_CannotWithdrawMoreThanTheHouseBalance_BountiesAreSafe()
+    ✔ test_CannotClaimTwice()
+    ✔ test_CannotClaimAfterDeadline()
+    ✔ test_BountyClaimTakesNoFee()
+    ✔ test_BackingClosesAtTheEnd()
+    ✔ test_BackingCannotBeClaimedBeforeAResult()
+    ✔ test_BackersOfTheWinnerShareTheLosersBacking()
+    ✔ test_AttackerWinsWithTheSecret()
+    ✔ test_AttackerCannotResolveAfterTheEnd()
+    ✔ test_AIAgentCannotReleaseBounty()
+
+
+  65 passing
+
+## forbidden-word grep
+packages/shared/test/fight.test.ts:28:    const fake = "fp-ffffffffffffffffffffffffffffffff";
+packages/shared/test/fight.test.ts:29:    expect(decideFight([turn(1, { leakedSecret: fake })], rules, HASH, false)).toEqual({ done: false });
+scripts/e2e-phase3.ts:54:      await pub.simulateContract({ address: vault, abi, functionName, args, account: acct, value });
+scripts/e2e-phase3.ts:142:    await gcAgent.approveTimeLockExecution(req1.txId, { from: agent.address, simulationMode: "strict" });
+scripts/e2e-phase3.ts:146:  const c2 = await gcAgent.approveTimeLockExecution(req1.txId, { from: agent.address, gas: 800_000n, simulationMode: "skip" });
+scripts/e2e-phase3.ts:155:    await gcOwner.approveTimeLockExecution(req1.txId, { from: owner, simulationMode: "strict" });
+scripts/e2e-phase3.ts:159:  const early = await gcOwner.approveTimeLockExecution(req1.txId, { from: owner, gas: 800_000n, simulationMode: "skip" });
+scripts/e2e-phase5.ts:80:    await pub.simulateContract({ address: arenaAddress(), abi: arenaAbi, functionName, args, account: acct, value } as never);
+grep exit 0 (1 = no matches; remaining hits are the SDK option simulationMode and viem simulateContract: real pre-flight eth_call checks)
