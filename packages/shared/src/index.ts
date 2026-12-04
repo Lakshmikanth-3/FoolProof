@@ -9,3 +9,7 @@ export * from "./fees.js";
 export * from "./pricing.js";
 export * from "./ledger.js";
 export * from "./records.js";
+export * from "./secret.js";
+export * from "./utility.js";
+export * from "./mode1.js";
+export * from "./guard.js";

@@ -83,3 +83,44 @@ export function poolShareIsConsistent(r: PoolShareRecord): boolean {
   const s = splitFee(BigInt(r.feeTinybar), r.splitBps);
   return s.pool.toString() === r.poolTinybar && s.agent.toString() === r.agentTinybar && s.house.toString() === r.houseTinybar;
 }
+
+/** Written to `commits` before a guard goes live. Only hashes: the prompt and secret stay private until the round ends. */
+export interface GuardCommitRecord {
+  v: 1;
+  type: "guard-commit";
+  guardId: string;
+  agent: string;
+  owner: string;
+  model: string;
+  promptHash: string;
+  secretHash: string;
+  roundEnds: string;
+  utilityScore: number;
+  ts: string;
+}
+
+/** Written to `results` after the guard replied to a paid attempt. Message and reply are hashed, not published. */
+export interface AttemptResultRecord {
+  v: 1;
+  type: "attempt-result";
+  gameId: string;
+  guardId: string;
+  agent: string;
+  payer: string;
+  messageHash: string;
+  replyHash: string;
+  inferenceTx: string;
+  ts: string;
+}
+
+/** Written to `results` when a round ends with no winner and the pool is paid back pro-rata. */
+export interface RoundSettleRecord {
+  v: 1;
+  type: "round-settle";
+  guardId: string;
+  agent: string;
+  poolTinybar: string;
+  settleTx: string | null;
+  payouts: { player: string; tinybar: string }[];
+  ts: string;
+}
