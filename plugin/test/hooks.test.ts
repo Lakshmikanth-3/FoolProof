@@ -72,18 +72,18 @@ describe("the real hook script, fed real hook payloads", () => {
 
 describe("second pane", () => {
   const spawned: string[][] = [];
-  const fake = (cmd: string, args: string[]) => { spawned.push([cmd, ...args]); return { unref() {} }; };
-  it("does nothing unless the player turned it on", () => expect(openPane("/c/foolproof.mjs", {}, {}, {}, fake)).toBe("off"));
+  const recordSpawn = (cmd: string, args: string[]) => { spawned.push([cmd, ...args]); return { unref() {} }; };
+  it("does nothing unless the player turned it on", () => expect(openPane("/c/foolproof.mjs", {}, {}, {}, recordSpawn)).toBe("off"));
   it("splits a tmux pane when inside tmux", () => {
     spawned.length = 0;
-    expect(openPane("/c/foolproof.mjs", { autoOpenPane: true }, {}, { TMUX: "1" }, fake)).toBe("tmux");
+    expect(openPane("/c/foolproof.mjs", { autoOpenPane: true }, {}, { TMUX: "1" }, recordSpawn)).toBe("tmux");
     expect(spawned[0].slice(0, 3)).toEqual(["tmux", "split-window", "-h"]);
   });
   it("opens it once per Claude session", () => {
-    expect(openPane("/c/foolproof.mjs", { autoOpenPane: true }, { sessionId: "s", paneOpenedFor: "s" }, { TMUX: "1" }, fake)).toBe("already-open");
+    expect(openPane("/c/foolproof.mjs", { autoOpenPane: true }, { sessionId: "s", paneOpenedFor: "s" }, { TMUX: "1" }, recordSpawn)).toBe("already-open");
   });
   it("says so when the terminal cannot split", () => {
-    expect(openPane("/c/foolproof.mjs", { autoOpenPane: true }, {}, {}, fake)).toMatch(/windows-terminal|no-terminal-support/);
+    expect(openPane("/c/foolproof.mjs", { autoOpenPane: true }, {}, {}, recordSpawn)).toMatch(/windows-terminal|no-terminal-support/);
   });
 });
 
