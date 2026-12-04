@@ -24,3 +24,10 @@
 - HCS: guard-commit, attempt-result, round-settle records.
 - Scripts: create-guard, settle-guard, e2e:phase2. Live guard iron (48 h).
 - Tests 59/59 + 2/2; live e2e pass on foolproof-api.vercel.app.
+
+## Phase 3: FoolProofVault + Bloxchain (2026-12-04)
+- Contract `FoolProofVault` (Base Sepolia): bounty with commit-reveal claim, expiry split, house fee capped at 10%, owner instant limit with governor-only large withdrawals, Mode 2 fights with backing and refunds. 36 Solidity tests.
+- Bloxchain: `@bloxchain/contracts` 2.0.0 and `@bloxchain/sdk` 2.0.2. Governed account minted by the official BasicFactory; guard and role batches set the AI agent to request-only and the owner to approve/cancel.
+- Mode 1 now opens a vault bounty per guard, adds each attempt's pool share at the labelled rate, logs a `pool-vault` record on HCS and settles an expired bounty to the treasury.
+- On-chain proofs: allowed claim, wrong secret, AI agent rejected, withdrawal held then cancelled. The approval step opens after the 1 day time lock.
+- Tests 63/63 + 38/38.

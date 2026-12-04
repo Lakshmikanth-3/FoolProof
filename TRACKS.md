@@ -35,13 +35,13 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 ## Bloxchain: Best Governed Agentic App (PRD §18.3)
 | Requirement | Status | Proof |
 |---|---|---|
-| Latest contracts + SDK, official addresses | ❌ | |
-| Supported network (Base Sepolia) | ❌ | |
-| ≥ 1 governed account | ❌ | |
+| Latest contracts + SDK, official addresses | ✅ | @bloxchain/contracts 2.0.0 and @bloxchain/sdk 2.0.2 (latest on npm); the official BasicFactory 0xd0B7…8Da8 from the shipped catalog (Base Sepolia status official) minted our account. [proof](proofs/phase-3/PROOF.md) |
+| Supported network (Base Sepolia) | ✅ | Base Sepolia 84532 is declared official in the catalog; all txs are on it. [proof](proofs/phase-3/PROOF.md) |
+| ≥ 1 governed account | ✅ | [0x7d93…D2b6](https://sepolia.basescan.org/address/0x7d93a21BAb1ba4833b1D4c78fEa14d1E5b62D2b6) governs the vault's large withdrawals ([mint tx](https://sepolia.basescan.org/tx/0x63b4e5fda34ea98b787552c359785c1ee89979d91279cb5c586ed554e06debeb)) |
 | Repo with setup, architecture, tx links | ❌ | |
 | 2–4 min video: allowed AND rejected | ❌ | |
 | Builder Feedback Form | ❌ | |
-| Multi-actor / review-before-settle | ❌ | |
+| Multi-actor / review-before-settle | ⚠️ | AI agent requests, owner reviews, relayer broadcasts: request [tx](https://sepolia.basescan.org/tx/0xebd1db5a1936849294be3fdb74a39b6ae5f5d23e51914da188c3555d1f0380c7), early approve rejected [tx](https://sepolia.basescan.org/tx/0xf0f0d261aae8ea3808c82445ecd582d749aa897125b720654e7c081cee6ebf6c), cancelled [tx](https://sepolia.basescan.org/tx/0x9a0e5a02440355a10bc0829d915c9a3a7e5caddc8f9f4de6a43dc14045126d6a). The approval of request 4 opens 2026-12-05 06:53 UTC |
 
 ## Submission checklist (PRD §24)
 | Item | Status | Proof |
@@ -68,10 +68,22 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | Inference relay paid per call through x402 | ✅ | [tx](https://hashscan.io/testnet/transaction/0.0.7162784-1796323295-996439551), [proof](proofs/phase-1/PROOF.md) |
 | HCS topics commits, results, ledger/<agent> (+ pool, relay) | ✅ | [proof](proofs/phase-1/PROOF.md) topic table |
 | Fee split 50/40/10, with the pool share logged on HCS matching it exactly | ✅ | Unit tests plus pool record seq 1 on [0.0.11717312](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11717312/messages) |
-| Pool share → Base Sepolia vault (gameId, Hedera tx, Base tx, rate) | ⚠️ | Hedera side done. The Base side (pool-vault record) comes in Phase 3 |
+| Pool share → Base Sepolia vault (gameId, Hedera tx, Base tx, rate) | ✅ | Live run: [Hedera pay](https://hashscan.io/testnet/transaction/0.0.7162784-1796367985-153390965) → [addToPool](https://sepolia.basescan.org/tx/0x6870483bcbf2f70d9f35a29a2d3077702f01aab5779a2cf8c209c72e01c9e0c5); pool-share seq 12 + pool-vault seq 13 on [0.0.11717312](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11717312/messages). [proof](proofs/phase-3/PROOF.md) |
 | Adaptive pricing and caps | ✅ | packages/shared/test/pricing.test.ts |
 | own-wallets excluded from revenue | ✅ | packages/shared/test/ledger.test.ts plus the e2e ledger check |
 | /health with live checks | ✅ | [https://foolproof-api.vercel.app/health](https://foolproof-api.vercel.app/health): all 7 checks pass (Mirror Node, facilitator, Base, ENS, DB, Gemini, Groq) |
+
+## Phase 3: FoolProofVault + Bloxchain
+| Requirement | Status | Proof |
+|---|---|---|
+| ✅ Correct secret pays (commit, then reveal) | ✅ | [commit](https://sepolia.basescan.org/tx/0x60a802e527cfe5ec22f5c49013e849cb99aa2923e7faa081c07dccd7ff4c2b6a) · [claim](https://sepolia.basescan.org/tx/0xecedadf4ecd3cb583c1c9d409d0993afce007b2ad09447be887451efc1f0682c) |
+| ❌ Wrong secret rejected | ✅ | [mined revert WrongSecret](https://sepolia.basescan.org/tx/0xba5aa8443facd721051b841588f672a13331e92d24cf11c827406588367caa1c) |
+| ❌ AI agent release rejected | ✅ | [vault: NotGovernor](https://sepolia.basescan.org/tx/0x960e51a81d9cae9c52212efad97e2136b58813ae888776df3cbcb801e056913e) · [account: NoPermission](https://sepolia.basescan.org/tx/0x53c817d1d7ecbb55a848812211b3bc8e3a13534b97d38dc8a3c501c6c1d3e781) |
+| ⏳ Large withdrawal held, then cancelled | ✅ | request [tx](https://sepolia.basescan.org/tx/0xebd1db5a1936849294be3fdb74a39b6ae5f5d23e51914da188c3555d1f0380c7) → early approve reverts BeforeReleaseTime → cancelled [tx](https://sepolia.basescan.org/tx/0x9a0e5a02440355a10bc0829d915c9a3a7e5caddc8f9f4de6a43dc14045126d6a) |
+| ⏳ Large withdrawal approved after the time lock | ⚠️ | request 4 is PENDING, opens 2026-12-05 06:53 UTC; run scripts/base-approve-held.ts |
+| Vault tests: fee cap, deadlines, reentrancy, no payout before result, front-running | ✅ | 36 Solidity tests, [test-output.txt](proofs/phase-3/test-output.txt) |
+| Commit-reveal claim (PRD §17) | ✅ | tests + the on-chain claim above |
+| Pool share logged on HCS and joined to Base | ✅ | [proof](proofs/phase-3/PROOF.md) |
 
 ## Phase 2: Agent runtime + Mode 1
 | Requirement | Status | Proof |
