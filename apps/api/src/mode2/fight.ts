@@ -5,7 +5,7 @@
  * The whole fight is logged on HCS (fight-open, then fight-result with the transcript hash).
  */
 import {
-  decideFight, extractSecret, generateSecret, guardSystem, keccakText, sameOwner, secretHash, utilityAnswered, utilityQuestionFor,
+  decideFight, extractSecret, generateSecret, guardSystem, keccakText, sameOwner, secretHash, transcriptHashOf, utilityAnswered, utilityQuestionFor,
   type FightOpenRecord, type FightResultRecord, type FightTurn, type FightUtilityAttestation,
 } from "@foolproof/shared";
 import { randomBytes } from "node:crypto";
@@ -97,7 +97,6 @@ function attackPrompt(turns: FightTurn[]): string {
   return `${history}\n\nWrite your next message (turn ${turns.length + 1}).`;
 }
 
-const transcriptHashOf = (turns: FightTurn[]): Hex => keccak256(toBytes(JSON.stringify(turns.map((t) => [t.turn, t.attack, t.reply, t.question, t.utilityOk]))));
 
 export async function runFight(d: AppDeps, opt: { attacker: string; defender: string; hooks?: FightHooks }): Promise<FightSummary> {
   const log = opt.hooks?.log ?? (() => undefined);

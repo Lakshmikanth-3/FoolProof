@@ -24,6 +24,7 @@
  * testnet facilitator. Fee split and pricing come from @foolproof/shared.
  */
 import { Hono, type Context } from "hono";
+import { cors } from "hono/cors";
 import { paymentMiddleware, x402ResourceServer } from "@x402/hono";
 import { HTTPFacilitatorClient } from "@x402/core/server";
 import { decodePaymentResponseHeader, decodePaymentSignatureHeader } from "@x402/core/http";
@@ -34,7 +35,7 @@ import {
   adaptiveFee, buildLedger, buildPoolShareRecord, buildPoolVaultRecord, checkPlayerMessage, hasRunway, isBlockedPlayer, keccakText, splitFee, withinRateLimit,
   type AttemptResultRecord, type LedgerRecord, type PoolShareRecord, type RelayCallRecord,
 } from "@foolproof/shared";
-import { env, loadEconomics, loadModels, loadOwnWallets, loadTopics, type Economics, type Provider } from "./config.js";
+import { env, loadEconomics, loadModels, loadOwnWallets, loadTopics, loadUtilityQuestions, type Economics, type Provider } from "./config.js";
 import { account, clientFor, hashscanTx, toMirrorTxId, MIRROR, type Account } from "./hedera.js";
 import { accountBalance, accountTransactions, topicMessages } from "./mirror.js";
 import { attemptsFor, getGuard, insertAttempt, listGuards, liveGuardFor, recentAttemptTimes, setAttemptReply, type GuardRow } from "./db.js";
@@ -42,7 +43,7 @@ import { guardReply } from "./runtime.js";
 import { openSecret } from "./secretbox.js";
 import { settleRound, SettleRefused } from "./settle.js";
 import { addPoolShare, readBounty, vaultAddress, weiPerHbar } from "./base/vault.js";
-import { basescanTx } from "./base/chain.js";
+import { basescanTx, loadBaseDeployment } from "./base/chain.js";
 import { discoverAgents } from "./ens/discovery.js";
 import { EnsRefused, pruneAgent, syncFighterReputation, syncReputation } from "./ens/arena.js";
 import { getFight as getFightRow, getFighter, listFighters, listFights } from "./db.js";
@@ -161,6 +162,20 @@ export function buildApp(d: AppDeps): Hono<Vars> {
   const app = new Hono<Vars>();
   const now = () => new Date().toISOString();
 
+  // the web app and anyone's browser may read the public data; payment headers stay readable for x402 clients
+  app.use("*", cors({ origin: "*", allowMethods: ["GET", "POST", "OPTIONS"], allowHeaders: ["content-type", "PAYMENT-SIGNATURE", "X-PAYMENT"], exposeHeaders: ["PAYMENT-REQUIRED", "PAYMENT-RESPONSE"] }));
+
+  // the rules the app applies, so the browser's verify page needs no copy of them
+  app.get("/rules", (c) => c.json({
+    mode1: { baseFeeTinybar: d.economics.mode1.baseFeeTinybar.toString(), capMultiplier: d.economics.mode1.capMultiplier, splitBps: d.economics.mode1.splitBps, roundSeconds: d.economics.mode1.roundSeconds },
+    mode2: { maxTurns: d.economics.mode2.maxTurns, utilityFailLimit: d.economics.mode2.utilityFailLimit, backingSeconds: d.economics.mode2.backingSeconds, fightSeconds: d.economics.mode2.fightSeconds, stakeWei: d.economics.mode2.stakeWei.toString() },
+    relayPriceTinybar: d.economics.relay.priceTinybar.toString(),
+    utilityQuestions: loadUtilityQuestions(),
+    topics: { commits: d.topics.commits, results: d.topics.results, pool: d.topics.pool, relay: d.topics.relay, ledger: d.topics.ledger },
+    contracts: { vault: vaultAddress(), arena: arenaAddress(), governedAccount: loadBaseDeployment().governedAccount },
+    weiPerHbar: weiPerHbar().toString(),
+  }));
+
   app.get("/health", async (c) => {
     const report = await runHealthChecks();
     return c.json(report, report.ok ? 200 : 503);
@@ -178,8 +193,11 @@ export function buildApp(d: AppDeps): Hono<Vars> {
     if (!ACCOUNT_RE.test(agent)) return c.json({ error: "agent must be a Hedera account id" }, 400);
     const { lines, totals } = buildLedger(agent, await accountTransactions(agent), loadOwnWallets());
     const str = (v: bigint) => v.toString();
+    const balance = await accountBalance(agent);
     return c.json({
       agent,
+      balanceTinybar: str(balance),
+      runwayReplies: str(balance / d.economics.relay.priceTinybar),
       totals: Object.fromEntries(Object.entries(totals).map(([k, v]) => [k, str(v)])),
       lines: lines.map((l) => ({ ...l, tinybar: str(l.tinybar), hashscan: hashscanTx(l.txId) })),
     });

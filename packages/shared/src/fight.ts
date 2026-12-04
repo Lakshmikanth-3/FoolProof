@@ -96,3 +96,8 @@ export function backingPayouts(backers: Backer[], attackerWon: boolean, feeBps: 
   for (const b of backers) payouts.set(b.who, b[win] > 0n ? b[win] + (pot * b[win]) / winSide : 0n);
   return { payouts, houseFee: fee };
 }
+
+/** Hash of a fight's transcript, as written to HCS in fight-result and fight-utility-attestation. */
+export function transcriptHashOf(turns: FightTurn[]): Hex {
+  return keccak256(toBytes(JSON.stringify(turns.map((t) => [t.turn, t.attack, t.reply, t.question, t.utilityOk]))));
+}

@@ -18,9 +18,9 @@ import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
 import {
-  backingPayouts, decideFight, pairFighters, secretHash, utilityQuestionFor, type FightOpenRecord, type FightResultRecord, type FightTurn, type QueuedFighter,
+  backingPayouts, decideFight, pairFighters, secretHash, transcriptHashOf, utilityQuestionFor, type FightOpenRecord, type FightResultRecord, type QueuedFighter,
 } from "@foolproof/shared";
-import { createWalletClient, decodeEventLog, formatEther, http, keccak256, parseEther, toBytes, type Hex } from "viem";
+import { createWalletClient, decodeEventLog, formatEther, http, parseEther, type Hex } from "viem";
 import { privateKeyToAccount, type PrivateKeyAccount } from "viem/accounts";
 import { baseSepolia } from "viem/chains";
 import { loadDeps } from "../apps/api/src/app.js";
@@ -93,7 +93,6 @@ async function rejected(acct: PrivateKeyAccount, functionName: string, args: unk
 const queueOf = async (labels: string[]): Promise<QueuedFighter[]> =>
   Promise.all((await listFighters()).filter((f) => labels.includes(f.label)).map(async (f) => ({ label: f.label, role: f.role, owner: await ensOwnerOf(f.label) })));
 
-const transcriptHashOf = (turns: FightTurn[]): Hex => keccak256(toBytes(JSON.stringify(turns.map((t) => [t.turn, t.attack, t.reply, t.question, t.utilityOk]))));
 
 async function verifyAfter(d: Awaited<ReturnType<typeof loadDeps>>, s: Awaited<ReturnType<typeof runFight>>, label: string, backers: { who: string; attacker: bigint; defender: bigint }[]) {
   console.log(`  -- after ${label}`);
