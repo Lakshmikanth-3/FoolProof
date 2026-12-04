@@ -1,0 +1,18 @@
+{
+  "_note": "ENS settings. Addresses are the official ENSv2 Sepolia deployment (https://docs.ens.domains/learn/deployments#sepolia-ensv2) and the ERC-8004 Identity Registry (https://github.com/erc-8004/erc-8004-contracts, verified on-chain: ERC-721 'AgentIdentity' 2.0.0 behind a verified ERC1967 proxy). The parent's subname registry is read from the chain, not listed here.",
+  "chainId": 11155111,
+  "parent": "foolproof",
+  "contracts": {
+    "ethRegistry": "0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4",
+    "universalResolver": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
+    "verifiableFactory": "0xda70306c98e97ece36f997a21368e53298572991",
+    "userRegistryImpl": "0x9bd8a88719068d09ecee662f36c0e3856708366a",
+    "permissionedResolverImpl": "0x115eb53f0c60696633855f90b138178fb40b2b2c"
+  },
+  "agentRegistry": { "chainId": 11155111, "identityRegistry": "0x8004A818BFB912233c491871b3d84c89A494BD9e" },
+  "owned": { "hederaTestnetChainId": 296, "baseSepoliaChainId": 84532 },
+  "rules": { "fooledLimit": 1, "championSurvived": 200, "championWins": 10 },
+  "consentValiditySeconds": 62208000,
+  "subnameValiditySeconds": 94608000,
+  "apiBase": "https://foolproof-api.vercel.app"
+}
