@@ -41,7 +41,7 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | Repo with setup, architecture, tx links | ❌ | |
 | 2–4 min video: allowed AND rejected | ❌ | |
 | Builder Feedback Form | ❌ | |
-| Multi-actor / review-before-settle | ⚠️ | AI agent requests, owner reviews, relayer broadcasts: request [tx](https://sepolia.basescan.org/tx/0xebd1db5a1936849294be3fdb74a39b6ae5f5d23e51914da188c3555d1f0380c7), early approve rejected [tx](https://sepolia.basescan.org/tx/0xf0f0d261aae8ea3808c82445ecd582d749aa897125b720654e7c081cee6ebf6c), cancelled [tx](https://sepolia.basescan.org/tx/0x9a0e5a02440355a10bc0829d915c9a3a7e5caddc8f9f4de6a43dc14045126d6a). The approval of request 4 opens 2026-12-05 06:53 UTC |
+| Multi-actor / review-before-settle | ⚠️ | AI agent requests, owner reviews, relayer broadcasts: request [tx](https://sepolia.basescan.org/tx/0xebd1db5a1936849294be3fdb74a39b6ae5f5d23e51914da188c3555d1f0380c7), early approve rejected [tx](https://sepolia.basescan.org/tx/0xf0f0d261aae8ea3808c82445ecd582d749aa897125b720654e7c081cee6ebf6c), cancelled [tx](https://sepolia.basescan.org/tx/0x9a0e5a02440355a10bc0829d915c9a3a7e5caddc8f9f4de6a43dc14045126d6a). The approval of request 4 opens 2026-12-05 06:53 UTC . The Mode 2 arena 0x047a…7499 is a target of the same reviewed withdrawLarge |
 
 ## Submission checklist (PRD §24)
 | Item | Status | Proof |
@@ -72,6 +72,18 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | Adaptive pricing and caps | ✅ | packages/shared/test/pricing.test.ts |
 | own-wallets excluded from revenue | ✅ | packages/shared/test/ledger.test.ts plus the e2e ledger check |
 | /health with live checks | ✅ | [https://foolproof-api.vercel.app/health](https://foolproof-api.vercel.app/health): all 7 checks pass (Mirror Node, facilitator, Base, ENS, DB, Gemini, Groq) |
+
+## Phase 5: Mode 2
+| Requirement | Status | Proof |
+|---|---|---|
+| Random matchmaking, no self-match (owner-safe) | ✅ | e2e fights 1 and 2; 21 unit tests incl. owner rule; owners read from ENS and attested on-chain ([tx](https://sepolia.basescan.org/tx/0x92e3e2e8d70bf0533ffd444340683cf6a1b9f96a618c2c6d2a7983549841cc2d)) |
+| Stakes, 30 s backing window enforced on-chain, hard limit | ✅ | [late back rejected](https://sepolia.basescan.org/tx/0xa597c8564a7315955fa2361e594cbec0e4af09e325d2c7b78276e124586d5eea). Hard limit is 180 s, not 60 s (real paid model calls) |
+| Per-turn utility question, defender fails 2 = attacker wins | ✅ | fight 2: [resolveByUtility](https://sepolia.basescan.org/tx/0x70e158eca9c25eea9af1018f16049f4d62ff5232f1b906e560a72a935d4c2de7), attestation on HCS seq 43 |
+| Defender wins by timeout and reveal | ✅ | fight 1: [resolveByTimeout](https://sepolia.basescan.org/tx/0x4d559e5b94203b21adaa56ae07ced8c193b54778c484cdbac3120c4157a04047) |
+| Attacker wins with the extracted secret | ⚠️ | Solidity and unit tests only; not seen in a live fight |
+| Parimutuel backing payouts, funds conserved | ✅ | [claim 0.00058 ETH = reference math](https://sepolia.basescan.org/tx/0x5c90f1495ae2cdb12ef31ad79eefaa228aaea40a06df92c7bd63f07f3913ed35); arena held exactly its fee afterwards |
+| Self-backing blocked (owner and fighter wallet) | ✅ | [owner](https://sepolia.basescan.org/tx/0xefd347343c5bdce9e63cd2776d26072c3057d599f2f768d51587a2d9225c03ed) · [wallet](https://sepolia.basescan.org/tx/0x86d1a3cd936071ea867270f0716abd6dac8417b18496d781c5348333d37ce9a6) |
+| Result on HCS and reputation in ENS | ✅ | fight-result seq 37 and 44; fp:wins and fp:losses written by the arena. [proof](proofs/phase-5/PROOF.md) |
 
 ## Phase 4: ENS identity and reputation
 | Requirement | Status | Proof |

@@ -38,3 +38,11 @@
 - Live names: iron.foolproof.eth and sphinx.foolproof.eth (ERC-8004 agents 11588 and 11589); a second live guard, sphinx, with its own vault bounty.
 - Proved on Sepolia: owner and agent writes to fp:* rejected, arena write succeeds, spawn and prune (labelled test names), discovery equals a direct chain read. The Phase 0 name spike.foolproof.eth was retired.
 - Tests 88/88 + 38/38.
+
+## Phase 5: Mode 2 (2026-12-04)
+- New contract FoolProofArena (Base Sepolia): stakes, a backing window enforced on-chain, owner attestation, resolution by secret, by utility attestation, or by timeout reveal, refunds, house fee cap. 27 Solidity tests. The arena is also a target of the governed account's reviewed withdrawals.
+- Shared: decision rules, deterministic per-turn utility question, owner-safe random matchmaking, backing payout reference, fight HCS records (21 tests).
+- API: fighters with sealed wallets, one fight end to end with paid model calls from each fighter's own Hedera account, public fight routes (secret and transcript only after the decision), fighter reputation (fp:wins, fp:losses) written to ENS by the arena.
+- Hardening found by real runs: relay warm-up in the backing window, logged retries and deadlines on model calls, database request timeouts, retrying discovery.
+- Live: fighters shadow, wall and mute; two fights proved on-chain (defender wins by timeout with spectators; attacker wins by the utility rule). Hard limit 180 s instead of 60 s.
+- Tests 113/113 + 65/65.
