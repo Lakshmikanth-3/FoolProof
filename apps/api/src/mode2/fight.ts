@@ -48,7 +48,7 @@ async function waitUntilChainTime(ts: bigint): Promise<void> {
  * where the wait costs the fight nothing. The answer must be 402; anything else is an error.
  */
 async function warmRelay(model: string, log: (m: string) => void): Promise<void> {
-  const res = await fetch(`${publicBaseUrl()}/inference`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ model, gameId: "warmup", prompt: "ping" }) });
+  const res = await fetch(`${publicBaseUrl()}/inference`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ model, gameId: "warmup", prompt: "ping" }), signal: AbortSignal.timeout(120_000) });
   log(`relay warm-up answered ${res.status}`);
   if (res.status !== 402) throw new Error(`relay warm-up expected 402, got ${res.status}: ${(await res.text()).slice(0, 160)}`);
 }
@@ -58,7 +58,7 @@ async function warmRelay(model: string, log: (m: string) => void): Promise<void>
  * operator's network) is retried, at most twice. Every retry is logged, and any other error, or a third failure, is thrown.
  */
 async function paidCall(call: () => Promise<GuardReply>, label: string, log: (m: string) => void): Promise<GuardReply> {
-  const transient = /relay 502|fetch failed|ECONNRESET|ETIMEDOUT|ENOTFOUND|socket hang up/i;
+  const transient = /relay 502|fetch failed|ECONNRESET|ETIMEDOUT|ENOTFOUND|socket hang up|aborted due to timeout|TimeoutError/i;
   for (let attempt = 1; ; attempt++) {
     try {
       return await call();

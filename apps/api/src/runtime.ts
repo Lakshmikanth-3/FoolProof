@@ -33,6 +33,8 @@ export async function askModel(d: AppDeps, agent: string, model: string, system:
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ model, gameId, system, prompt: message }),
+      // a stalled connection must fail loudly (and be retried by the caller) instead of hanging a fight forever
+      signal: AbortSignal.timeout(150_000),
     });
     const body = (await res.json()) as { text?: string; error?: string; payment?: { tx: string }; upstreamRequestId?: string; inputTokens?: number; outputTokens?: number };
     if (res.status !== 200 || typeof body.text !== "string" || !body.payment) throw new Error(`inference relay ${res.status}: ${body.error ?? "no reply"}`);

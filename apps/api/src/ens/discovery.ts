@@ -20,11 +20,26 @@ export async function parentRegistry(): Promise<Address> {
 
 type BsLog = { transaction_hash: Hex; topics: (Hex | null)[]; data: Hex; index: number };
 
+/** fetch with at most two retries on a dropped connection or a 5xx. Each retry is logged; a third failure throws. */
+async function fetchRetry(url: string): Promise<Response> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(url);
+      if (res.status < 500 || attempt >= 3) return res;
+      console.warn(`[ens] ${url} answered ${res.status}; retry ${attempt} of 2`);
+    } catch (e) {
+      if (attempt >= 3) throw e;
+      console.warn(`[ens] ${url} failed (${(e as Error).message}); retry ${attempt} of 2`);
+    }
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+}
+
 async function registryLogs(registry: Address): Promise<BsLog[]> {
   const out: BsLog[] = [];
   let params = "";
   for (let page = 0; page < 20; page++) {
-    const res = await fetch(`${BLOCKSCOUT}/addresses/${registry}/logs${params}`);
+    const res = await fetchRetry(`${BLOCKSCOUT}/addresses/${registry}/logs${params}`);
     if (!res.ok) throw new Error(`Blockscout HTTP ${res.status} for ${registry}`);
     const body = (await res.json()) as { items?: BsLog[]; next_page_params?: Record<string, string | number> | null };
     out.push(...(body.items ?? []));
