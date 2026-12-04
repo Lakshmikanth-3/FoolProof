@@ -9,6 +9,7 @@
  *   GET  /guards/:id      One guard.
  *   POST /guards/:id/settle  After the round deadline with no winner, pays the pool back pro-rata.
  *   GET  /ens/agents      The live agent set, read from the foolproof.eth subtree on Sepolia (no list is stored anywhere).
+ *   GET  /rules, /ens/verify/:label   The rules the app applies; the ENSIP-28 and ENSIP-31 checks of one name.
  *   POST /ens/sync/:guardId  The arena writes the guard's counters (fp:*) to its ENS name.
  *   GET  /fighters, /fighters/:label   Mode 2 fighters (public fields only: no key, and no prompt while they can still fight).
  *   GET  /fights, /fights/:id   Mode 2 fights. The secret and the transcript are revealed only once a fight is decided.
@@ -45,6 +46,8 @@ import { settleRound, SettleRefused } from "./settle.js";
 import { addPoolShare, readBounty, vaultAddress, weiPerHbar } from "./base/vault.js";
 import { basescanTx, loadBaseDeployment } from "./base/chain.js";
 import { discoverAgents } from "./ens/discovery.js";
+import { readPaymentPreference, verifyOwnedAccounts } from "./ens/verify.js";
+import { ens, ensName } from "./ens/chain.js";
 import { EnsRefused, pruneAgent, syncFighterReputation, syncReputation } from "./ens/arena.js";
 import { getFight as getFightRow, getFighter, listFighters, listFights } from "./db.js";
 import { arenaAddress, readFight } from "./base/arena.js";
@@ -218,6 +221,11 @@ export function buildApp(d: AppDeps): Hono<Vars> {
   });
 
   app.get("/ens/agents", async (c) => c.json({ parent: "foolproof.eth", network: "sepolia", agents: (await discoverAgents()).map((a) => ({ ...a, tokenId: a.tokenId.toString() })) }));
+  app.get("/ens/verify/:label", async (c) => {
+    const name = ensName(c.req.param("label"));
+    const [hedera, base, pay] = await Promise.all([verifyOwnedAccounts(name, ens.owned.hederaTestnetChainId), verifyOwnedAccounts(name, ens.owned.baseSepoliaChainId), readPaymentPreference(name)]);
+    return c.json({ name, ensip28: [...hedera, ...base], ensip31: pay.map((p) => ({ chainId: p.chainId.toString(), token: p.token })) });
+  });
   app.post("/ens/sync/:guardId", async (c) => {
     try {
       return c.json(await syncReputation(c.req.param("guardId")));
