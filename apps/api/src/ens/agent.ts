@@ -158,7 +158,8 @@ export async function createAgentName(input: CreateAgentInput): Promise<CreatedA
 
   const rep = reputationRecords({ survived: input.survived, fooled: input.fooled, bountyHbar: input.bountyHbar, wins: input.wins, losses: input.losses, promptHash: input.promptHash, parent: input.parent });
   await send("arena", resolver, multicallData(Object.entries(rep).map(([k, v]) => setTextCall(name, k, v))), `7 arena writes ${Object.keys(rep).length} fp: records (multicall)`, txs);
-  await send("agent", resolver, setTextCall(name, agentEndpointKey("web"), input.webEndpoint), "8 agent writes its own endpoint", txs);
+  const mcpEndpoint = new URL("/mcp", input.webEndpoint).toString();
+  await send("agent", resolver, multicallData([setTextCall(name, agentEndpointKey("web"), input.webEndpoint), setTextCall(name, agentEndpointKey("mcp"), mcpEndpoint)]), "8 agent writes its own endpoints (web, mcp)", txs);
 
   return { name, label: input.label, agentId, resolver, registry, txs, keys };
 }
