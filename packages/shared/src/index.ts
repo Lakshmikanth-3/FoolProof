@@ -13,3 +13,4 @@ export * from "./secret.js";
 export * from "./utility.js";
 export * from "./mode1.js";
 export * from "./guard.js";
+export * from "./ens.js";
