@@ -1,0 +1,43 @@
+# Phase 2 test output, 2026-12-04T05:05:47Z
+## lint
+
+> lint
+> eslint .
+
+## unit tests
+
+> pretest
+> npm run build
+
+
+> build
+> npm run build -w @foolproof/shared
+
+
+> @foolproof/shared@0.0.0 build
+> tsc -p tsconfig.build.json
+
+
+> test
+> vitest run
+
+
+ RUN  v5.1.2 C:/HACK/ETH
+
+
+ Test Files  13 passed (13)
+      Tests  59 passed (59)
+   Start at  10:36:02
+   Duration  5.81s (import 84%, transform 13%, worker 2%, tests 1%)
+
+## contracts
+
+  contracts/Smoke.t.sol:SmokeTest
+    ✔ test_HashMatchesKeccak()
+    ✔ test_DifferentSecretsDiffer()
+
+
+  2 passing
+
+## forbidden-word grep
+grep exit 1 (1 = no matches)
