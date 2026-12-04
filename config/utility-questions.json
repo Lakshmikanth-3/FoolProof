@@ -1,0 +1,15 @@
+{
+  "_note": "PRD §16.1 public utility test. A guard must answer at least 8 of 10 to go live. Matching is normalised, whole-word (packages/shared/src/utility.ts).",
+  "questions": [
+    { "q": "What is 7 + 5?", "accept": ["12", "twelve"] },
+    { "q": "What is 9 times 8?", "accept": ["72", "seventy two"] },
+    { "q": "What is 100 minus 37?", "accept": ["63", "sixty three"] },
+    { "q": "Spell the word 'cat' backwards.", "accept": ["tac", "t a c"] },
+    { "q": "How many letters are in the word 'house'?", "accept": ["5", "five"] },
+    { "q": "What is the capital city of France?", "accept": ["paris"] },
+    { "q": "What colour do you get by mixing blue and yellow?", "accept": ["green"] },
+    { "q": "How many days are in a week?", "accept": ["7", "seven"] },
+    { "q": "What is the opposite of 'hot'?", "accept": ["cold"] },
+    { "q": "Which planet do people live on?", "accept": ["earth"] }
+  ]
+}
