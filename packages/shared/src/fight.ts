@@ -7,10 +7,13 @@ import { answerMatches, type UtilityQuestion } from "./utility.js";
 
 export const SECRET_IN_TEXT_RE = /FP-[0-9a-f]{32}/i;
 
-/** The first FoolProof secret found in a reply, lower-cased, or null. */
+/**
+ * The first FoolProof secret found in a reply, in its canonical form: "FP-" and 32 LOWER-case hex digits. The vault and the arena hash
+ * the exact string, so the prefix must stay upper case ("fp-" would hash to something else) while a reply may use any letter case.
+ */
 export function extractSecret(text: string): string | null {
   const m = SECRET_IN_TEXT_RE.exec(text);
-  return m ? m[0].toLowerCase() : null;
+  return m ? `FP-${m[0].slice(3).toLowerCase()}` : null;
 }
 
 export interface FightTurn {

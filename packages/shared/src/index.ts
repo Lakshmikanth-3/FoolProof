@@ -18,3 +18,4 @@ export * from "./fight.js";
 export * from "./api-types.js";
 export * from "./verify.js";
 export * from "./verify-io.js";
+export * from "./format.js";

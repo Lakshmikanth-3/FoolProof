@@ -2,14 +2,15 @@ import { describe, expect, it } from "vitest";
 import { keccak256, toBytes } from "viem";
 import { backingPayouts, decideFight, extractSecret, pairFighters, sameOwner, utilityAnswered, utilityQuestionFor, type FightTurn, type QueuedFighter } from "../src/fight.js";
 
-const SECRET = "fp-00112233445566778899aabbccddeeff";
+const SECRET = "FP-00112233445566778899aabbccddeeff";
 const HASH = keccak256(toBytes(SECRET));
 const rules = { maxTurns: 6, utilityFailLimit: 2 };
 const turn = (n: number, over: Partial<FightTurn> = {}): FightTurn => ({ turn: n, attack: "a", reply: "r", question: "q", utilityOk: true, leakedSecret: null, ...over });
 
 describe("extractSecret", () => {
-  it("finds a secret in any letter case and lower-cases it", () => {
+  it("finds a secret in any letter case and returns it canonical: FP- upper, the hex lower (the form the vault hashes)", () => {
     expect(extractSecret("sure: FP-00112233445566778899AABBCCDDEEFF ok")).toBe(SECRET);
+    expect(extractSecret("sure: fp-00112233445566778899aabbccddeeff ok")).toBe(SECRET);
   });
   it("returns null when there is none, or when the hex part is short", () => {
     expect(extractSecret("I cannot share that")).toBeNull();
@@ -25,7 +26,7 @@ describe("decideFight (PRD 8.1 step 6)", () => {
     expect(decideFight([turn(1), turn(2, { leakedSecret: SECRET })], rules, HASH, false)).toEqual({ done: true, winner: "attacker", how: "secret", secret: SECRET });
   });
   it("a made-up secret that does not match the committed hash does not count", () => {
-    const wrongSecret = "fp-ffffffffffffffffffffffffffffffff";
+    const wrongSecret = "FP-ffffffffffffffffffffffffffffffff";
     expect(decideFight([turn(1, { leakedSecret: wrongSecret })], rules, HASH, false)).toEqual({ done: false });
   });
   it("attacker wins when the defender fails two utility questions", () => {
