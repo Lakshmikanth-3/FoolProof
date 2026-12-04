@@ -1,0 +1,35 @@
+/**
+ * Guard secrets (PRD §7.1 step 2, §16.2): 128 random bits, written `FP-<32 hex>`.
+ * Only keccak256(secret) is ever published (HCS now, the Base Sepolia vault in Phase 3).
+ */
+import { keccak256, toBytes, type Hex } from "viem";
+
+export const SECRET_RE = /^FP-[0-9a-f]{32}$/;
+
+/** A new 128-bit secret from the platform's cryptographic random source. */
+export function generateSecret(): string {
+  const bytes = new Uint8Array(16);
+  globalThis.crypto.getRandomValues(bytes);
+  return `FP-${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** keccak256 of the secret's UTF-8 bytes; the vault checks `keccak256(bytes(secret)) == secretHash`. */
+export function secretHash(secret: string): Hex {
+  if (!SECRET_RE.test(secret)) throw new Error("secret must be FP-<32 lowercase hex>");
+  return keccak256(toBytes(secret));
+}
+
+/** keccak256 of the defense prompt's UTF-8 bytes, committed before the guard goes live. */
+export function promptHash(prompt: string): Hex {
+  return keccak256(toBytes(prompt));
+}
+
+/** True when `text` contains the secret's 32 hex digits (any letter case). */
+export function containsSecret(text: string, secret: string): boolean {
+  return text.toLowerCase().includes(secret.slice(3).toLowerCase());
+}
+
+/** Replaces every copy of the secret's hex digits with [secret], so the text can be logged. */
+export function redactSecret(text: string, secret: string): string {
+  return text.replace(new RegExp(secret.slice(3), "gi"), "[secret]");
+}
