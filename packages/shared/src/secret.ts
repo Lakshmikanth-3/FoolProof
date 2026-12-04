@@ -33,3 +33,8 @@ export function containsSecret(text: string, secret: string): boolean {
 export function redactSecret(text: string, secret: string): string {
   return text.replace(new RegExp(secret.slice(3), "gi"), "[secret]");
 }
+
+/** keccak256 of any UTF-8 text (used to commit messages and replies on HCS without publishing them). */
+export function keccakText(text: string): Hex {
+  return keccak256(toBytes(text));
+}
