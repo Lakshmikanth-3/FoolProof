@@ -153,3 +153,14 @@ export function poolVaultMatchesShare(vault: PoolVaultRecord, share: PoolShareRe
     vault.weiAmount === weiForTinybar(BigInt(share.poolTinybar), BigInt(vault.weiPerHbar)).toString()
   );
 }
+
+/** Archive written to `results` just before the arena unregisters an ENS name (PRD 12.4). */
+export interface EnsPruneRecord {
+  v: 1;
+  type: "ens-prune";
+  name: string;
+  reason: string;
+  /** The name's fp: records at the moment it was pruned. */
+  records: Record<string, string>;
+  ts: string;
+}

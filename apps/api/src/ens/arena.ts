@@ -1,0 +1,64 @@
+/**
+ * Arena-side ENS operations (the arena key may be on the server: it can write fp:* and register or unregister
+ * subnames, and nothing else; owners and agents cannot write fp:*).
+ *  - syncReputation: writes the guard's verifiable counters to its ENS name (only values that changed)
+ *  - pruneAgent: archives the records to HCS, then unregisters the name. Allowed only when the on-chain rule is met.
+ */
+import { ARENA_KEYS, poolToHbar, reputationRecords, shouldPrune, type EnsPruneRecord } from "@foolproof/shared";
+import { encodeFunctionData, type Hex } from "viem";
+import type { AppDeps } from "../app.js";
+import { weiPerHbar, readBounty } from "../base/vault.js";
+import { attemptsFor, getGuard } from "../db.js";
+import { submitJson } from "../hcs.js";
+import { ens, ensAccount, ensName, ensPublic, ensWallet, etherscanTx, registryAbi } from "./chain.js";
+import { listNames, parentRegistry } from "./discovery.js";
+import { multicallData, readText, resolverOf, sendResolver, setTextCall } from "./records.js";
+
+export class EnsRefused extends Error {}
+
+export async function readReputation(name: string): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  for (const k of ARENA_KEYS) {
+    const v = await readText(name, k);
+    if (v) out[k] = v;
+  }
+  return out;
+}
+
+/** The guard's counters, from sources the arena can verify: attempt rows, the vault bounty and the committed prompt hash. */
+export async function syncReputation(guardId: string): Promise<{ name: string; written: Record<string, string>; tx: string | null; unchanged: boolean }> {
+  const g = await getGuard(guardId);
+  if (!g) throw new EnsRefused(`unknown guard ${guardId}`);
+  const name = ensName(g.name);
+  if (!(await listNames()).some((n) => n.name === name)) throw new EnsRefused(`${name} is not registered`);
+  const attempts = await attemptsFor(guardId);
+  const chain = g.vault ? await readBounty(guardId) : null;
+  // a vault bounty that settled while the round is still live means a player claimed it: the guard was fooled
+  const fooled = chain && chain.settled && g.status === "live" ? 1 : 0;
+  const bountyHbar = chain ? poolToHbar(chain.poolWei, weiPerHbar()) : "0";
+  const want = reputationRecords({ survived: attempts.length, fooled, bountyHbar, promptHash: g.prompt_hash as Hex });
+  const have = await readReputation(name);
+  const changed = Object.entries(want).filter(([k, v]) => have[k] !== v);
+  if (changed.length === 0) return { name, written: {}, tx: null, unchanged: true };
+  const resolver = await resolverOf(name);
+  const r = await sendResolver("arena", resolver, multicallData(changed.map(([k, v]) => setTextCall(name, k, v))));
+  return { name, written: Object.fromEntries(changed), tx: r.url, unchanged: false };
+}
+
+/** Archive on HCS, then unregister. The rule (fp:fooled >= limit) is read from the name's own records on chain. */
+export async function pruneAgent(d: AppDeps, label: string, reason: string): Promise<{ name: string; archiveSeq: string; tx: string }> {
+  const name = ensName(label);
+  const listed = (await listNames()).find((n) => n.name === name);
+  if (!listed) throw new EnsRefused(`${name} is not registered`);
+  const records = await readReputation(name);
+  if (!shouldPrune({ fooled: Number(records["fp:fooled"] ?? "0") }, ens.rules.fooledLimit)) {
+    throw new EnsRefused(`${name} has fp:fooled=${records["fp:fooled"] ?? "0"}; it is pruned only at ${ens.rules.fooledLimit} or more`);
+  }
+  const rec: EnsPruneRecord = { v: 1, type: "ens-prune", name, reason, records, ts: new Date().toISOString() };
+  const archived = await submitJson(d.houseClient, d.topics.results, rec);
+  const registry = await parentRegistry();
+  const hash = await ensWallet("arena").sendTransaction({ account: ensAccount("arena"), chain: null, to: registry, data: encodeFunctionData({ abi: registryAbi, functionName: "unregister", args: [listed.tokenId] }) });
+  const receipt = await ensPublic().waitForTransactionReceipt({ hash });
+  if (receipt.status !== "success") throw new Error(`unregister reverted: ${etherscanTx(hash)}`);
+  return { name, archiveSeq: archived.sequence, tx: etherscanTx(hash) };
+}
