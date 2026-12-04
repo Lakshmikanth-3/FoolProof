@@ -1,0 +1,26 @@
+{
+  "chainId": 84532,
+  "bloxchain": {
+    "contracts": "2.0.0",
+    "sdk": "2.0.2",
+    "catalog": "createx-v1.1.0",
+    "factory": "0xd0B7fb73518a6F02A06213c909EcB9F410C48Da8"
+  },
+  "roles": {
+    "owner": "0xD60Dc6d64192d689018841E27b6D3d191185D9Aa",
+    "relayer": "0x9603990C55a033BB0A0edbA1091C051274Ba589C",
+    "recovery": "0x193E779C002B2Ae985F21bc6832e3fc996593020",
+    "ai-agent": "0xce3a41778Dcaa943746E587c184b2Da538472d89",
+    "player": "0xBfE3a4B77bcd4460e92855634f1B745F4CE85AFF"
+  },
+  "txs": {
+    "mint-governed-account": "0x63b4e5fda34ea98b787552c359785c1ee89979d91279cb5c586ed554e06debeb",
+    "deploy-vault": "0x2f10da7bb8ae02f5a00b2ac92109853a12876f5044ab0361daece9539635d161"
+  },
+  "governedAccount": "0x7d93a21BAb1ba4833b1D4c78fEa14d1E5b62D2b6",
+  "vault": "0x54892b2322bb1cbd7fa55413b2e26d9f564bf90a",
+  "vaultParams": {
+    "feeBps": 500,
+    "instantLimitWei": "1000000000000000"
+  }
+}
