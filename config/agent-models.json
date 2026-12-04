@@ -1,0 +1,5 @@
+{
+  "_note": "Fixed model per guard agent (decided 2026-12-03). An agent never switches model; if its provider limit is hit, it pauses.",
+  "0.0.11696553": "gemini-3.5-flash-lite",
+  "0.0.11696744": "openai/gpt-oss-120b"
+}

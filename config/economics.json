@@ -3,7 +3,19 @@
   "mode1": {
     "baseFeeTinybar": "10000000",
     "capMultiplier": 10,
-    "splitBps": { "pool": 5000, "agent": 4000, "house": 1000 }
+    "splitBps": {
+      "pool": 5000,
+      "agent": 4000,
+      "house": 1000
+    },
+    "roundSeconds": 172800,
+    "_roundNote": "48 h rounds (PLAN decision). A guard may be created with a shorter round (minimum 120 s).",
+    "minRoundSeconds": 120,
+    "rateLimit": {
+      "max": 5,
+      "windowSeconds": 60
+    },
+    "minRunwayReplies": 20
   },
   "relay": {
     "_note": "Fixed price per inference call. Upstream free-tier cost is $0, so this whole price is the relay's stated margin (docs/INFERENCE.md §4).",
