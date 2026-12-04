@@ -15,3 +15,6 @@ export * from "./mode1.js";
 export * from "./guard.js";
 export * from "./ens.js";
 export * from "./fight.js";
+export * from "./api-types.js";
+export * from "./verify.js";
+export * from "./verify-io.js";
