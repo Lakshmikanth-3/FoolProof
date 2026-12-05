@@ -57,8 +57,11 @@ export function baseAccount(role: BaseRole): PrivateKeyAccount {
 
 export const baseChain: Chain = baseSepolia;
 
+// one shared read client: calls made together go out as one JSON-RPC batch, and a provider rate limit (429) is retried with backoff
+let publicClient: PublicClient | null = null;
 export function basePublic(): PublicClient {
-  return createPublicClient({ chain: baseSepolia, transport: http(env("BASE_SEPOLIA_RPC_URL")) }) as PublicClient;
+  publicClient ??= createPublicClient({ chain: baseSepolia, transport: http(env("BASE_SEPOLIA_RPC_URL"), { batch: { wait: 20 }, retryCount: 5, retryDelay: 400 }) }) as PublicClient;
+  return publicClient;
 }
 
 export function baseWallet(role: BaseRole): WalletClient {
