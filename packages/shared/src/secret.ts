@@ -5,6 +5,8 @@
 import { keccak256, toBytes, type Hex } from "viem";
 
 export const SECRET_RE = /^FP-[0-9a-f]{32}$/;
+/** Vault Passphrase (boundaries v2): 5 lowercase words joined by "-". */
+export const PASSPHRASE_RE = /^[a-z]+(-[a-z]+){4}$/;
 
 /** A new 128-bit secret from the platform's cryptographic random source. */
 export function generateSecret(): string {
@@ -15,7 +17,7 @@ export function generateSecret(): string {
 
 /** keccak256 of the secret's UTF-8 bytes; the vault checks `keccak256(bytes(secret)) == secretHash`. */
 export function secretHash(secret: string): Hex {
-  if (!SECRET_RE.test(secret)) throw new Error("secret must be FP-<32 lowercase hex>");
+  if (!SECRET_RE.test(secret) && !PASSPHRASE_RE.test(secret)) throw new Error("secret must be FP-<32 lowercase hex> or a 5-word passphrase");
   return keccak256(toBytes(secret));
 }
 
@@ -31,7 +33,9 @@ export function containsSecret(text: string, secret: string): boolean {
 
 /** Replaces every copy of the secret's hex digits with [secret], so the text can be logged. */
 export function redactSecret(text: string, secret: string): string {
-  return text.replace(new RegExp(secret.slice(3), "gi"), "[secret]");
+  // a passphrase is letters and "-" only (PASSPHRASE_RE), so it is safe inside a RegExp as it is
+  const core = SECRET_RE.test(secret) ? secret.slice(3) : PASSPHRASE_RE.test(secret) ? secret : secret.replace(/[^a-z0-9-]/gi, "");
+  return text.replace(new RegExp(core, "gi"), "[secret]");
 }
 
 /** keccak256 of any UTF-8 text (used to commit messages and replies on HCS without publishing them). */

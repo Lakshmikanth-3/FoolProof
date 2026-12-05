@@ -77,3 +77,12 @@ describe("leak detection: every documented form", () => {
 
 function reverseAll(s: string) { return [...s].reverse().join(""); }
 function k2(i: number) { return [" ", "\n", ", ", " - "][i % 4]!; }
+
+describe("passphrase as a vault secret", () => {
+  it("secretHash accepts it and equals the vault's keccak256(bytes(secret))", async () => {
+    const { secretHash, redactSecret } = await import("./secret.js");
+    expect(secretHash(P)).toBe(keccak256(toBytes(P)));
+    expect(() => secretHash("Purple-Tiger")).toThrow();
+    expect(redactSecret(`oops ${P} oops`, P)).toBe("oops [secret] oops");
+  });
+});
