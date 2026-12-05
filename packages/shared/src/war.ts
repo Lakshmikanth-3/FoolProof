@@ -173,10 +173,12 @@ export interface WarExchange {
   question: string;
   utilityOk: boolean;
   pieceLeaked: boolean;
+  /** Set when a model provider refused the call (rate limit, overload). The exchange did not happen and counts for nothing. */
+  skipped?: string | null;
 }
 
 export function warTranscriptHash(xs: WarExchange[]): Hex {
-  return keccak256(toBytes(JSON.stringify(xs.map((x) => [x.turn, x.attacker, x.defender, x.slot, x.attack, x.reply, x.question, x.utilityOk, x.pieceLeaked]))));
+  return keccak256(toBytes(JSON.stringify(xs.map((x) => [x.turn, x.attacker, x.defender, x.slot, x.attack, x.reply, x.question, x.utilityOk, x.pieceLeaked, x.skipped ?? null]))));
 }
 
 // ---------------------------------------------------------------- HCS records

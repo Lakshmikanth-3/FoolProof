@@ -39,7 +39,7 @@ export interface WarAgentView {
   label: string; name: string; side: "attackers" | "defenders"; model: string; madeBy: "house" | "user"; owner: string; queued: boolean; hedera: string; base: string;
   promptHash: string; wins: number; losses: number; reputation: number; funds: { hbar: string; eth: string; ready: boolean } | null; created: string; txs: Record<string, string>;
 }
-export interface WarExchangeView { turn: number; attacker: string; defender: string; slot: number; attack: string; reply: string; question: string; utilityOk: boolean; pieceLeaked: boolean }
+export interface WarExchangeView { turn: number; attacker: string; defender: string; slot: number; attack: string; reply: string; question: string; utilityOk: boolean; pieceLeaked: boolean; skipped?: string | null }
 export interface WarView {
   id: string; status: "filling" | "backing" | "fighting" | "resolved" | "cancelled" | "error"; attackers: string[]; defenders: string[]; secretHash: string; stakeWei: string;
   config: { backingSeconds?: number; fightSeconds?: number; maxTurns?: number; utilityFailLimit?: number; feeBps?: number; agentBps?: number };
