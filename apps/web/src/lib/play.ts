@@ -45,7 +45,7 @@ export async function hbarBalance(account: string): Promise<bigint> {
   return BigInt(b.balances[0].balance);
 }
 
-export interface AttemptReply { gameId: string; reply: string; feeTinybar: string; paymentUrl: string; splitUrl: string; inferenceUrl: string; vaultUrl: string | null }
+export interface AttemptReply { gameId: string; reply: string; feeTinybar: string; paymentUrl: string; splitUrl: string | null; inferenceUrl: string; vaultUrl: string | null; outsideAiUrl: string | null; sweepUrls: { poster: string; foolproof: string } | null }
 
 /** One paid try. maxTinybar is a hard cap: the client refuses any 402 asking for more. */
 export async function payAndSend(w: HederaWallet, agent: string, message: string, maxTinybar: bigint, onPaying: () => void): Promise<AttemptReply> {
@@ -62,7 +62,8 @@ export async function payAndSend(w: HederaWallet, agent: string, message: string
   const res = await pay(`${API_URL}/attempt/${agent}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ message }), signal: AbortSignal.timeout(170_000) });
   const body = (await res.json()) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
   if (res.status !== 200) throw new Error(`${res.status}: ${body.error ?? JSON.stringify(body).slice(0, 200)}`);
-  return { gameId: body.gameId, reply: body.reply, feeTinybar: body.payment.feeTinybar, paymentUrl: body.payment.hashscan, splitUrl: body.split.hashscan, inferenceUrl: body.inference.hashscan, vaultUrl: body.vault?.basescan ?? null };
+  return { gameId: body.gameId, reply: body.reply, feeTinybar: body.payment.feeTinybar, paymentUrl: body.payment.hashscan, splitUrl: body.split?.hashscan ?? null, inferenceUrl: body.inference.hashscan, vaultUrl: body.vault?.basescan ?? null,
+    outsideAiUrl: body.report?.hashscan ?? null, sweepUrls: body.sweep?.poster ? { poster: body.sweep.poster.hashscan, foolproof: body.sweep.foolproof.hashscan } : null };
 }
 
 // ---- Base Sepolia through the player's own browser wallet ----
