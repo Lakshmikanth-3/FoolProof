@@ -4,5 +4,11 @@
   "account": "0.0.11716689",
   "model": "nvidia/nemotron-3-super-120b",
   "maxTinybar": "10000000",
-  "maxTokens": 60
+  "maxTokens": 60,
+  "fallbackModels": [
+    "nvidia/nemotron-3.5-bolt",
+    "nvidia/minimax-m3.1-flash",
+    "poolside/laguna-xs-2.1"
+  ],
+  "_fallbackNote": "If the main model answers 429/502/503, the next Rhizo testnet model is tried (about 8 s in all). Model ids checked against GET https://api.rhizo.reza.dev/v1/models (testnet models only)."
 }
