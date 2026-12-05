@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import { Chip, ErrorBox, ExtLink } from "@/components/ui";
 import { FightReplay } from "@/components/FightReplay";
 import { BackPanel } from "@/components/RoomViews";
@@ -24,7 +25,7 @@ export default async function FightPage({ params }: { params: Promise<{ id: stri
             <dt>Backing</dt><dd>{f.onChain ? `attacker ${eth(f.onChain.backAtkWei)} ETH · defender ${eth(f.onChain.backDefWei)} ETH` : "n/a"}</dd>
             <dt>On-chain state</dt><dd>{f.onChain?.state ?? "n/a"} · <ExtLink href={basescanAddress(f.arena)}>arena contract</ExtLink></dd>
             <dt>Secret hash</dt><dd><code>{f.secretHash}</code></dd>
-            {Object.entries(f.txs).map(([k, v]) => <><dt key={`k${k}`}>{k}</dt><dd key={`v${k}`}><ExtLink href={basescanTx(v)}>transaction</ExtLink></dd></>)}
+            {Object.entries(f.txs).map(([k, v]) => <Fragment key={k}><dt>{k}</dt><dd><ExtLink href={basescanTx(v)}>transaction</ExtLink></dd></Fragment>)}
           </dl>
         </div>
         {f.revealed ? (
