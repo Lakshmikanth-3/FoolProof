@@ -1,7 +1,7 @@
 /** Shapes of the FoolProof API responses, shared by the web app, the terminal client and the verifier. */
 export interface VaultView { address: string; bountyId: string; bountyTx: string; poolWei?: string; settledOnChain?: boolean; rateWeiPerHbar: string; network: string }
 export interface Guard {
-  id: string; name: string; agent: string; owner: string; model: string; status: "live" | "failed-utility" | "settled"; roundEnds: string;
+  id: string; name: string; agent: string; owner: string; model: string; status: "live" | "failed-utility" | "settled" | "broken"; roundEnds: string;
   utility: { score: number; passed: boolean }; promptHash: string; secretHash: string; commit: { topic: string; sequence: string } | null;
   attemptCount?: number; vault: VaultView | null; revealed: { prompt: string; secret: string } | null; settle: Record<string, unknown> | null;
   transcripts: { gameId: string; player: string; message: string; reply: string | null; feeTx: string; inferenceTx: string | null }[] | null;
