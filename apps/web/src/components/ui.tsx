@@ -42,7 +42,7 @@ export function Nav() {
   return (
     <header className="nav">
       <div className="wrap">
-        <Link href="/" className="brand"><span className="logo" aria-hidden>F</span>FoolProof</Link>
+        <Link href="/" className="brand"><span className="logo" aria-hidden><i /><i /></span>FoolProof</Link>
         <nav className="navlinks" aria-label="Main">
           <Link href="/bounty" className="link">Bounty game</Link>
           <Link href="/war" className="link">Agent war</Link>
@@ -55,6 +55,7 @@ export function Nav() {
         <div className="navright">
           <WalletChip />
           <Settings />
+          <Link href="/play" className="btn navcta">Start game</Link>
         </div>
       </div>
     </header>
