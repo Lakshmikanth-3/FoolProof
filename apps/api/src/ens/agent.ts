@@ -41,6 +41,11 @@ export interface CreateAgentInput {
   registrationTx?: Hex;
   /** Default true. Lifecycle test names (prune and spawn proofs) skip the ERC-8004 entry so the shared registry is not cluttered. */
   erc8004?: boolean;
+  /**
+   * A user's own wallet that owns the name (a user's war agent). We hold no key for it, so: no ERC-8004 entry, the arena writes
+   * description and agent-context, and the owner-only account and payment records are left for the user to write later.
+   */
+  userOwner?: Address;
 }
 
 export interface CreatedAgent {
@@ -80,14 +85,15 @@ export async function createAgentName(input: CreateAgentInput): Promise<CreatedA
   const txs: Record<string, string> = {};
   const pub = ensPublic();
   const ownerRole = input.ownerRole ?? "owner";
-  const owner = ensAccount(ownerRole).address;
+  const owner = input.userOwner ?? ensAccount(ownerRole).address;
+  const byUser = input.userOwner !== undefined;
   const arena = ensAccount("arena").address;
   const agent = ensAccount("agent").address;
   const registry = await parentRegistry();
   console.log(`Creating ${name}`);
 
   // 1. ERC-8004 identity
-  const withRegistry = input.erc8004 !== false;
+  const withRegistry = input.erc8004 !== false && !byUser;
   let agentId: bigint | null = null;
   if (withRegistry) {
   const regHash = input.registrationTx ?? (await send(ownerRole, ens.agentRegistry.identityRegistry, encodeFunctionData({ abi: identityRegistryAbi, functionName: "register" }), "1 owner registers the agent in ERC-8004", txs));
@@ -134,7 +140,7 @@ export async function createAgentName(input: CreateAgentInput): Promise<CreatedA
   const dataSetter = (k: string): Hex => setDataCall(name, k, "0x");
   const grants: Hex[] = [
     ...keys.arena.map((k) => grant(textSetter(k), arena)),
-    ...keys.owner.map((k) => grant(textSetter(k), owner)),
+    ...keys.owner.map((k) => grant(textSetter(k), byUser ? arena : owner)),
     ...keys.ownerData.map((k) => grant(dataSetter(k), owner)),
     ...keys.agent.map((k) => grant(textSetter(k), agent)),
   ];
@@ -154,7 +160,8 @@ export async function createAgentName(input: CreateAgentInput): Promise<CreatedA
     ...proofs.map(([k, v]) => setDataCall(name, k, v)),
     setDataCall(name, KEY_PAYMENT_PREFERENCE, encodePaymentPreference(input.payment)),
   ];
-  await send(ownerRole, resolver, multicallData(ownerCalls), `6 owner writes ${ownerCalls.length} records (multicall)`, txs);
+  if (byUser) await send("arena", resolver, multicallData([setTextCall(name, "description", input.description), setTextCall(name, KEY_AGENT_CONTEXT, input.agentContext)]), "6 arena writes description and agent-context (the user writes their own account records)", txs);
+  else await send(ownerRole, resolver, multicallData(ownerCalls), `6 owner writes ${ownerCalls.length} records (multicall)`, txs);
 
   const rep = reputationRecords({ survived: input.survived, fooled: input.fooled, bountyHbar: input.bountyHbar, wins: input.wins, losses: input.losses, promptHash: input.promptHash, parent: input.parent });
   await send("arena", resolver, multicallData(Object.entries(rep).map(([k, v]) => setTextCall(name, k, v))), `7 arena writes ${Object.keys(rep).length} fp: records (multicall)`, txs);
