@@ -110,3 +110,15 @@ export async function ensOwnerOf(label: string): Promise<Address> {
   if (!n) throw new Error(`${name} is not registered`);
   return (await ensPublic().readContract({ address: await parentRegistry(), abi: registryAbi, functionName: "ownerOf", args: [n.tokenId] } as never)) as Address;
 }
+
+/** Owners of many names with one subtree listing (ensOwnerOf lists the subtree once per name). Names not registered are left out. */
+export async function ensOwnersOf(labels: string[]): Promise<Map<string, Address>> {
+  const names = await listNames();
+  const registry = await parentRegistry();
+  const out = new Map<string, Address>();
+  await Promise.all(labels.map(async (l) => {
+    const n = names.find((x) => x.name === ensName(l));
+    if (n) out.set(l, (await ensPublic().readContract({ address: registry, abi: registryAbi, functionName: "ownerOf", args: [n.tokenId] } as never)) as Address);
+  }));
+  return out;
+}
