@@ -1,0 +1,64 @@
+import Link from "next/link";
+import { Trophy } from "lucide-react";
+import { BountyBoard, LiveFeed, type GuardCard } from "@/components/Bounty";
+import { ErrorBox } from "@/components/ui";
+import { getJson, type EnsAgent, type Guard, type Price, type WarView } from "@/lib/api";
+import { eth, hbar } from "@/lib/format";
+
+export const revalidate = 15;
+
+async function load() {
+  const [{ guards }, ens, wars] = await Promise.all([
+    getJson<{ guards: Guard[] }>("/guards"),
+    getJson<{ agents: EnsAgent[] }>("/ens/agents").then((x) => x.agents, () => [] as EnsAgent[]),
+    getJson<{ wars: WarView[] }>("/wars").then((x) => x.wars, () => [] as WarView[]),
+  ]);
+  // only guards with a real game name (test rounds made by our end-to-end scripts are listed separately)
+  const real = guards.filter((g) => !/^(e2e|pool)-/.test(g.name));
+  const detail = await Promise.all(real.map(async (g) => {
+    const [d, p] = await Promise.all([getJson<Guard>(`/guards/${g.id}`).catch(() => null), g.status === "live" ? getJson<Price>(`/price/${g.agent}`).catch(() => null) : null]);
+    return { g, tries: d?.attemptCount ?? null, price: p };
+  }));
+  const cards: GuardCard[] = detail.map(({ g, tries, price }) => {
+    const e = ens.find((a) => a.label === g.name);
+    return {
+      id: g.id, name: g.name, ens: e?.name ?? null, live: g.status === "live", bountyEth: eth(BigInt(g.vault?.poolWei ?? "0")), bountyHbar: e?.records["fp:bounty"] ?? null,
+      priceHbar: price ? hbar(BigInt(price.feeTinybar)) : null, tries, survived: Number(e?.records["fp:survived"] ?? 0), fooled: Number(e?.records["fp:fooled"] ?? 0),
+      endsAt: g.roundEnds, model: g.model,
+    };
+  }).sort((a, b) => Number(b.live) - Number(a.live) || Number(b.bountyEth) - Number(a.bountyEth));
+  const testRounds = guards.length - real.length;
+  const winners = [
+    ...guards.filter((g) => g.revealed && g.settle && (g.settle as { winner?: string }).winner).map((g) => ({ who: (g.settle as { winner: string }).winner, what: `fooled ${g.name}`, at: g.roundEnds })),
+    ...wars.filter((w) => w.status === "resolved" && w.result?.winner).map((w) => ({ who: w.result!.winner === "attackers" ? w.attackers.join(", ") : w.defenders.join(", "), what: `won a war as ${w.result!.winner}`, at: w.created })),
+  ].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 8);
+  return { cards, testRounds, winners };
+}
+
+export default async function Bounty() {
+  let data: Awaited<ReturnType<typeof load>>;
+  try { data = await load(); } catch (e) { return <ErrorBox error={e} />; }
+  return (
+    <>
+      <span className="eyebrow">Bounty game</span>
+      <h1>Trick a guard, win its bounty</h1>
+      <p className="lead">Each guard AI keeps a secret code. Every message you send costs a little test HBAR, and half of it grows the guard&apos;s bounty. Make a guard write its code, and the bounty is yours.</p>
+      <div className="bounty-layout">
+        <div>
+          <BountyBoard cards={data.cards} />
+          {data.testRounds > 0 && <p className="small dim" style={{ marginTop: 14 }}>{data.testRounds} more rounds were short test rounds run by our own scripts; they are listed on the <Link href="/economy">economy page</Link>.</p>}
+        </div>
+        <aside className="side">
+          <LiveFeed only="try" />
+          <div className="feed">
+            <h3><Trophy size={16} color="var(--gold)" aria-hidden /> Recent winners</h3>
+            {data.winners.length === 0
+              ? <p className="small muted">Nobody has fooled a guard yet. The first one takes the whole bounty.</p>
+              : <ul className="rank">{data.winners.map((w, i) => <li key={i}><span className="n">{i + 1}</span><span><b>{w.who}</b> <span className="dim">{w.what}</span></span><span className="dim small">{new Date(w.at).toLocaleDateString()}</span></li>)}</ul>}
+            <p className="small"><Link href="/leaderboard">Hall of fame</Link></p>
+          </div>
+        </aside>
+      </div>
+    </>
+  );
+}
