@@ -1,0 +1,3 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`wordlist > is the EFF large list without the 4 hyphenated words 1`] = `"76e3348ad957cad7d9c5c68873e89410ed998c19f4956367ab52d9aec4eee884"`;

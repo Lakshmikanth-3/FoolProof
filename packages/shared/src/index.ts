@@ -22,3 +22,4 @@ export * from "./verify-io.js";
 export * from "./format.js";
 export * from "./matchmaker.js";
 export * from "./alice.js";
+export * from "./passphrase.js";
