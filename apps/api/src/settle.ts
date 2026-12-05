@@ -6,6 +6,7 @@
 import { Hbar, HbarUnit, TransferTransaction } from "@hiero-ledger/sdk";
 import { proRataSplit, type RoundSettleRecord } from "@foolproof/shared";
 import { attemptsFor, getGuard, getPosted, markSettled, movePosted, setSettle } from "./db.js";
+import { closeBooks } from "./books.js";
 import { submitJson } from "./hcs.js";
 import { hashscanTx } from "./hedera.js";
 import type { AppDeps } from "./app.js";
@@ -24,6 +25,13 @@ export async function settleRound(d: AppDeps, guardId: string) {
   // the vault compares Base Sepolia's own block time with the deadline: check it first, before anything is paid
   if (g.vault) {
     const onChain = await readBounty(guardId);
+    if (onChain.settled && posted && posted.status !== "settled") {
+      // a posted agent whose bounty a hacker already claimed (broken): only its books are closed
+      const books = await closeBooks(d, guardId);
+      await movePosted(guardId, ["live", "broken", "revoked"], "settled", { txs: books.loanReturn ? { loanReturn: books.loanReturn.hashscan } : {} });
+      const h = await submitJson(d.houseClient, d.topics.results, { v: 1, type: "books-closed", guardId, sweep: books.sweep, loanReturn: books.loanReturn, ts: new Date().toISOString() });
+      return { type: "books-closed", guardId, ...books, hcs: { topic: d.topics.results, sequence: h.sequence } } as never;
+    }
     if (onChain.settled) throw new SettleRefused(`the vault bounty ${bountyIdOf(guardId)} is already settled on-chain (claimed by a player)`);
     if ((await baseNowSeconds()) <= onChain.deadline) throw new SettleRefused("Base Sepolia's clock has not passed the bounty deadline yet; try again in a few seconds");
   }
@@ -45,14 +53,16 @@ export async function settleRound(d: AppDeps, guardId: string) {
   }
   // the labelled-rate ETH pool goes back to the treasury; players were paid in HBAR above
   const vaultSettle = !g.vault ? null : posted ? await settleExpiredToOwner(guardId, posted.owner_address as `0x${string}`) : await settleExpiredToTreasury(guardId);
-  if (posted) await movePosted(guardId, ["live", "broken", "revoked"], "settled", { txs: vaultSettle ? { settle: basescanTx(vaultSettle.tx) } : {} });
+  const books = posted ? await closeBooks(d, guardId).catch((e) => ({ error: e instanceof Error ? e.message : String(e) })) : null;
+  const loanTx: Record<string, string> = books && "loanReturn" in books && books.loanReturn ? { loanReturn: books.loanReturn.hashscan } : {};
+  if (posted) await movePosted(guardId, ["live", "broken", "revoked"], "settled", { txs: { ...(vaultSettle ? { settle: basescanTx(vaultSettle.tx) } : {}), ...loanTx } });
   const rec: RoundSettleRecord = {
     v: 1, type: "round-settle", guardId, agent: g.agent, poolTinybar: pool.toString(), settleTx,
     vaultSettleTx: vaultSettle?.tx ?? null,
     payouts: payouts.map((p) => ({ player: p.player, tinybar: p.tinybar.toString() })), ts: new Date().toISOString(),
   };
   const h = await submitJson(d.houseClient, d.topics.results, rec);
-  const out = { ...rec, hashscan: settleTx ? hashscanTx(settleTx) : null, vaultSettleBasescan: vaultSettle ? basescanTx(vaultSettle.tx) : null, hcs: { topic: d.topics.results, sequence: h.sequence } };
+  const out = { ...rec, books, hashscan: settleTx ? hashscanTx(settleTx) : null, vaultSettleBasescan: vaultSettle ? basescanTx(vaultSettle.tx) : null, hcs: { topic: d.topics.results, sequence: h.sequence } };
   await setSettle(guardId, out);
   return out;
 }
