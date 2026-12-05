@@ -1,4 +1,5 @@
 "use client";
+import { Check as CheckIcon, Info, X } from "lucide-react";
 import { useState } from "react";
 import { getJson, type Rules } from "@/lib/api";
 import { realIO } from "@/lib/io";
@@ -43,7 +44,7 @@ export function VerifyClient({ initialId }: { initialId: string }) {
           <h3>{failed === 0 ? "All checks passed" : `${failed} check(s) FAILED`}</h3>
           {checks.map((c) => (
             <div className={`check ${c.status}`} key={c.id}>
-              <div className="ic">{c.status === "pass" ? "✓" : c.status === "fail" ? "✗" : "i"}</div>
+              <div className="ic">{c.status === "pass" ? <CheckIcon size={18} aria-label="pass" /> : c.status === "fail" ? <X size={18} aria-label="fail" /> : <Info size={18} aria-label="info" />}</div>
               <div><div>{c.link ? <a href={c.link} target="_blank" rel="noreferrer">{c.label}</a> : c.label}</div><div className="d">{c.detail}</div></div>
             </div>
           ))}
