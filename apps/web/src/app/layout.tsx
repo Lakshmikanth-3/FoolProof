@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Nav } from "@/components/ui";
+import { Tour } from "@/components/Chrome";
 import { JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <div className="banner">Testnet only, no real money. A skill game for adults (18+). Users back a side; nothing here is a bet on chance.</div>
         <Nav />
         <main><div className="wrap">{children}</div></main>
+        <Tour />
         <footer><div className="wrap">FoolProof runs on Hedera testnet (fees, AI costs, logs), Base Sepolia (vault and arena, governed by a Bloxchain account) and Ethereum Sepolia (ENS names and reputation).</div></footer>
       </body>
     </html>

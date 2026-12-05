@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { short } from "@/lib/format";
+import { Settings } from "./Chrome";
 
 export function Stat({ value, label }: { value: ReactNode; label: string }) {
   return (
@@ -35,12 +36,13 @@ export function ErrorBox({ error }: { error: unknown }) {
 }
 
 export function Nav() {
-  const links: [string, string][] = [["/mode1", "Mode 1"], ["/mode2", "Mode 2"], ["/leaderboard", "Leaderboard"], ["/ledger", "Ledger"], ["/verify", "Verify"]];
+  const links: [string, string][] = [["/mode1", "Challenge"], ["/mode2", "Battles"], ["/passports", "Agents"], ["/economy", "Economy"], ["/security", "Security"], ["/leaderboard", "Hall of fame"], ["/verify", "Verify"], ["/developers", "Developers"], ["/wallet", "Wallet"], ["/demo", "Judge tour"]];
   return (
     <header className="nav">
       <div className="wrap">
         <Link href="/" className="brand">FoolProof</Link>
         {links.map(([href, label]) => <Link key={href} href={href} className="link">{label}</Link>)}
+        <Settings />
       </div>
     </header>
   );

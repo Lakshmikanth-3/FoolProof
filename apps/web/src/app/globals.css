@@ -97,3 +97,41 @@ details { background: var(--white); border: 1px solid var(--line); border-radius
   .hero-copy { position: static; margin-top: 14px; max-width: none; } .hero-copy h1 { font-size: 30px; }
 }
 @media (prefers-reduced-motion: reduce) { .btn, .agent-card { transition: none; } }
+
+/* play panel */
+.play { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; margin-top: 14px; }
+.play-chat { background: var(--white); border: 1px solid var(--line); border-radius: 18px; padding: 16px; max-height: 460px; overflow-y: auto; }
+.play-chat .line { margin-bottom: 14px; } .play-chat .you { background: var(--lav); border-radius: 12px; padding: 8px 12px; }
+.play-chat .them { background: #eafaf3; border-radius: 12px; padding: 8px 12px; margin-top: 6px; white-space: pre-wrap; }
+.play-side { display: flex; flex-direction: column; gap: 10px; }
+.walletbox, .claimbox { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+textarea.txt { width: 100%; background: var(--white); border: 1px solid var(--line); color: var(--text); border-radius: 12px; padding: 11px 14px; font: inherit; resize: vertical; }
+.linkbtn { background: none; border: 0; color: var(--purple); cursor: pointer; font: 600 13px var(--ui); display: inline-flex; gap: 4px; align-items: center; padding: 0; }
+.spin { animation: spin 1s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
+details.cli { margin-top: 14px; }
+@media (max-width: 760px) { .play { grid-template-columns: 1fr; } }
+
+/* settings, tour, rooms */
+.settings { margin-left: auto; display: flex; gap: 6px; position: relative; }
+.settings .iconbtn { border: 1px solid var(--line); }
+.settings-panel { position: absolute; right: 0; top: 44px; background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 14px; width: 240px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 12px 30px rgba(33,26,112,0.18); font-size: 14px; }
+.settings-panel fieldset { border: 0; padding: 0; margin: 0; display: flex; gap: 10px; } .settings-panel legend { font-weight: 700; margin-bottom: 4px; }
+.tour { position: fixed; right: 20px; bottom: 20px; z-index: 50; background: var(--white); border-radius: 22px; padding: 18px; width: min(380px, calc(100vw - 40px)); display: grid; grid-template-columns: 56px 1fr; gap: 14px; box-shadow: 0 16px 40px rgba(33,26,112,0.3); border: 2px solid var(--gold); }
+.tour-x { position: absolute; top: 8px; right: 8px; }
+.tour-host { width: 56px; height: 48px; background: #c9cfdc; border-radius: 12px; display: flex; gap: 8px; align-items: center; justify-content: center; box-shadow: inset 0 -6px 0 #a9b0c2; }
+.tour-host span { width: 10px; height: 10px; background: var(--cyan); border-radius: 2px; animation: blink 3.5s infinite; }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+.tour p { margin: 4px 0 10px; color: var(--muted); }
+.tour-steps li { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 8px 0; list-style: none; }
+.tour-steps { padding: 0; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+.tab { display: inline-flex; gap: 6px; align-items: center; border: 2px solid var(--line); background: var(--white); color: var(--text); border-radius: 999px; padding: 8px 14px; font: 600 14px var(--ui); cursor: pointer; }
+.tab[aria-selected="true"] { border-color: var(--purple); color: var(--purple); }
+.tab svg { width: 16px; height: 16px; }
+.passport { width: 300px; color: #fff; font-family: var(--ui); padding: 14px 18px; }
+.pp-name { font: 700 20px var(--display); margin-bottom: 6px; color: var(--gold); } .pp-line { font-size: 13px; opacity: 0.95; }
+.stamp { border: 4px solid; border-radius: 10px; padding: 4px 12px; font: 800 20px var(--display); background: rgba(255,255,255,0.9); transform: rotate(-8deg); white-space: nowrap; }
+.screen3d { color: #fff; font: 600 14px var(--mono); width: 200px; text-align: center; }
+.backpanel { margin: 14px 0; }
+@media (max-width: 760px) { .settings { margin-left: 0; } }
+@media (prefers-reduced-motion: reduce) { .tour-host span { animation: none; } }
