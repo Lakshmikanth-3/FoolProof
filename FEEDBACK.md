@@ -32,6 +32,13 @@ This is our honest feedback from building FoolProof with `@bloxchain/contracts` 
 5. **Error decoding across our own contracts** works by passing `[...ourAbi, ...ALL_ERROR_ABI]` to `explainError`. That's easy once known, but we found it by reading the SDK types.
    - *Suggestion:* a short docs example of it.
 
+6. **Native transfers can't be target-gated, and the attached-payment recipient list is refused on the deployed engine.**
+   - We wanted "this AI wallet may pay only its owner".
+   - `NATIVE_TRANSFER_SELECTOR` destinations are open by design: `addTargetToWhitelist` reverts `NotSupported`.
+   - The documented `ATTACHED_PAYMENT_RECIPIENT` list also reverted `NotSupported` on the deployed v1.1.0 catalog, while the npm 2.0.0 source suggests it should work.
+   - **What worked:** a registered marker function (`fpPayout()`) whose target list is the payee, with the ETH sent as the call value, and no native-transfer permission for the agent role. A payment to anyone else is then a clean on-chain `TargetNotWhitelisted`. [proof](proofs/boundary-money/PROOF.md)
+   - *Suggestion:* a "pay only these addresses" recipe in the docs, and a note on which engine version supports the attached-payment list.
+
 ## Would we use it again?
 Yes, for any app where an AI agent can request money but a human or rule must approve it. The model of roles, guards and time locks matched our trust story ("the AI can never move funds by itself") with very little custom code.
 

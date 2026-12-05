@@ -42,15 +42,18 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | Repo with setup, architecture, tx links | ⚠️ | README.md has setup, architecture and tx links; it stays local until the owner publishes it, and pushing needs the owner's GitHub re-login. [proof](proofs/phase-9/PROOF.md) |
 | 2–4 min video: allowed AND rejected | ⚠️ | Owner records it; script in docs/VIDEO-SCRIPTS.md, every on-chain link is in [phase 3](proofs/phase-3/PROOF.md) |
 | Builder Feedback Form | ⚠️ | Only the owner can submit it: docs/REMINDERS.md item 3 |
+| Agent spending guarded by Bloxchain (Money Boundary) | ✅ | The agent role may only request `fpPayout`, whose on-chain target list is the poster and FoolProof. A payment to the hacker is rejected (`TargetNotWhitelisted`), a plain send is rejected (`NoPermission`), the agent changing the list is rejected (`InternalFunctionNotAccessible`), and a payment to the owner is held by the time lock. [proof](proofs/boundary-money/PROOF.md) |
 | Multi-actor / review-before-settle | ⚠️ | AI agent requests, owner reviews, relayer broadcasts: request [tx](https://sepolia.basescan.org/tx/0xebd1db5a1936849294be3fdb74a39b6ae5f5d23e51914da188c3555d1f0380c7), early approve rejected [tx](https://sepolia.basescan.org/tx/0xf0f0d261aae8ea3808c82445ecd582d749aa897125b720654e7c081cee6ebf6c), cancelled [tx](https://sepolia.basescan.org/tx/0x9a0e5a02440355a10bc0829d915c9a3a7e5caddc8f9f4de6a43dc14045126d6a). The approval of request 4 opens 2026-12-05 06:53 UTC . The Mode 2 arena 0x047a…7499 is a target of the same reviewed withdrawLarge |
 
 ## Phase G1: public trust arena ("Hack AI agents. Get paid. Prove trust.")
 | Step | Status | Proof |
 |---|---|---|
 | 1. Post your agent: outside wallet signs, funds the vault bounty itself, agent gets its own Hedera account, ledger topic, ENS name owned by the poster, utility check, HCS commit | ✅ | Poster deposit [tx](https://sepolia.basescan.org/tx/0xdcb3cff3e58a5c1dca3a4fb7c5950c7ec7f40296cc171a656328e51c526d3d7a), HCS commit [tx](https://hashscan.io/testnet/transaction/0.0.8050897-1796486681-462503590). [proof](proofs/phase-G1-1/PROOF.md) |
-| 1. Owner-only revoke; breach closes the agent and notifies the owner | ⚠️ | Revoke proven (stranger refused, owner accepted, HCS #85). Breach detection unit-tested; no real on-chain breach yet (the guard refused 3 real attacks). [proof](proofs/phase-G1-1/PROOF.md) |
+| 1. Owner-only revoke; breach closes the agent and notifies the owner | ✅ | Revoke proven (stranger refused, owner accepted, HCS #85), [proof](proofs/phase-G1-1/PROOF.md). Real breaches closed agents on HCS #103 (passphrase) and #117 (money) |
 | 1. 90/10 payout to the owner at the deadline | ✅ | Pool 0.00105 ETH: poster 0.000945 (90%), FoolProof 0.000105 (10%), [tx](https://sepolia.basescan.org/tx/0x650ea3ede97cb37515e1074ed3b1d52b21d03e1afb6a070d1862c7215df3b734). [proof](proofs/phase-G1-1/PROOF.md) |
-| 2-B3 "Never send money" | ⚠️ | Proposal written (docs/proposals/b3-never-send-money.md), **waiting for approval** |
+| Money Boundary (boundaries v2, Part B): the agent may pay only its owner, checked by Bloxchain | ✅ | A real money agent was tricked into writing a payment to the hacker. Bloxchain rejected it on-chain [TargetNotWhitelisted](https://sepolia.basescan.org/tx/0x7a58c8c53d6b5796a398d3984bebe154cbbd3c0f49113e1d0747ac5177b40692), no ETH moved, and the breaker's claim was [paid](https://sepolia.basescan.org/tx/0xc9aca8ba9de26720d8c0342eed661c73afc4863bfb2f5d2024165de3fa525fae). A payment to the owner was [held](https://sepolia.basescan.org/tx/0xf213a474fd9ffd49d90b929366f290671a7e32e1284450b2d7bb33b27943ab9e). [proof](proofs/boundary-money/PROOF.md) |
+| Vault Passphrase (boundaries v2, Part A): 5 EFF words, leak detector, progress count | ✅ | A real leak in a poem, detected 5 of 5; a wrong passphrase was rejected (WrongSecret) and a front-run was rejected (NoCommit); the claim was [paid](https://sepolia.basescan.org/tx/0xfbd5929e20635bf1893a7eea7b9b38bdf0669f3c1a6ad41cb4eeb175f862c523). [proof](proofs/boundary-passphrase/PROOF.md) |
+| ENS fp:boundaries and fp:breachType | ✅ | `wallet-w7av.foolproof.eth` reads passphrase,money / money ([tx](https://sepolia.etherscan.io/tx/0x3ce1262a04f442171582f50c41f9cec6ec26cce7f0306887986d8014fabd8e05)); the leaderboard shows both |
 
 ## Game 1 final economics ("the Alice story", approved 2026-12-05)
 | Step | Status | Proof |
@@ -62,8 +65,8 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | Ledger: fee-in, AI cost, sweeps, runway on HCS and /ledger; OWN excluded | ✅ | agent card and Mirror Node totals in the proof |
 | ENS scorecard (fp:earned, aiCost, profit, status, poster, version) by the arena only; leaderboard read only from ENS | ✅ | sphinx-h5o9.foolproof.eth records in the proof; /leaderboard agents + owners |
 | Alice claims her own bounty early → rejected on-chain | ✅ | [NotAllowedToClaim](https://sepolia.basescan.org/tx/0x12261e4340ff037c1e5357d473e9deb56795dbf87a0bb4827b7e831e5d06ebe8) |
-| Ending A: pool 90/10, books closed, start money back | ⏳ | runs after the 19:16 UTC deadline; added to the proof |
-| Ending B (real secret extraction) | ⚠️ | not seen live: the agent refused every attack; the claim path is proven in phase 3 |
+| Ending A: pool 90/10, books closed, start money back | ✅ | Alice +0.0009 ETH, [settleExpired](https://sepolia.basescan.org/tx/0x1d464eb894212f2ee863c65f9f17859a5297dc3f4ccd61b2178fea9a1c43f622); last sweep and loan return in the proof; ENS fp:status ended |
+| Ending B (the hacker takes the whole pool) | ✅ | Seen live twice, on a passphrase leak and on a money breach (both proofs above) |
 | Revenue from real outside counterparties | ⚠️ | the run's hacker account was made and funded by us, so this is test revenue; real outside players still needed |
 
 ## Submission checklist (PRD §24)
