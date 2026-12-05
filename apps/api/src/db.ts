@@ -94,6 +94,40 @@ export function ensureSchema(): Promise<void> {
       result jsonb,
       created_at timestamptz NOT NULL DEFAULT now()
     )`;
+    await q`CREATE TABLE IF NOT EXISTS war_agents (
+      label text PRIMARY KEY,
+      side text NOT NULL,
+      hedera_account text NOT NULL,
+      hedera_key_sealed text NOT NULL,
+      evm_address text NOT NULL,
+      evm_key_sealed text NOT NULL,
+      owner_address text NOT NULL,
+      model text NOT NULL,
+      prompt text NOT NULL,
+      prompt_hash text NOT NULL,
+      made_by text NOT NULL,
+      queued boolean NOT NULL DEFAULT false,
+      txs jsonb NOT NULL DEFAULT '{}'::jsonb,
+      created_at timestamptz NOT NULL DEFAULT now()
+    )`;
+    await q`CREATE TABLE IF NOT EXISTS wars (
+      id text PRIMARY KEY,
+      status text NOT NULL,
+      attackers jsonb NOT NULL,
+      defenders jsonb NOT NULL,
+      secret_sealed text NOT NULL,
+      secret_hash text NOT NULL,
+      stake_wei text NOT NULL,
+      config jsonb NOT NULL,
+      backing_ends_at bigint,
+      ends_at bigint,
+      txs jsonb NOT NULL DEFAULT '{}'::jsonb,
+      topups jsonb NOT NULL DEFAULT '[]'::jsonb,
+      exchanges jsonb NOT NULL DEFAULT '[]'::jsonb,
+      found jsonb NOT NULL DEFAULT '[null,null,null,null]'::jsonb,
+      result jsonb,
+      created_at timestamptz NOT NULL DEFAULT now()
+    )`;
     await q`CREATE INDEX IF NOT EXISTS attempts_by_guard_player ON attempts (guard_id, player, created_at)`;
   })().catch((e) => {
     schemaReady = null;
@@ -245,4 +279,73 @@ export async function fighterRecord(label: string): Promise<{ wins: number; loss
   let wins = 0;
   for (const r of rows) if ((r.winner === "attacker" && r.attacker === label) || (r.winner === "defender" && r.defender === label)) wins++;
   return { wins, losses: rows.length - wins };
+}
+
+// ---------------------------------------------------------------- Agent War (4 vs 4)
+export interface WarAgentRow {
+  label: string; side: "attackers" | "defenders"; hedera_account: string; hedera_key_sealed: string; evm_address: string; evm_key_sealed: string;
+  owner_address: string; model: string; prompt: string; prompt_hash: string; made_by: "house" | "user"; queued: boolean;
+  txs: Record<string, string>; created_at: string;
+}
+export type WarStatus = "filling" | "backing" | "fighting" | "resolved" | "cancelled" | "error";
+export interface WarRow {
+  id: string; status: WarStatus; attackers: string[]; defenders: string[]; secret_sealed: string; secret_hash: string; stake_wei: string;
+  config: Record<string, unknown>; backing_ends_at: string | null; ends_at: string | null; txs: Record<string, string>;
+  topups: unknown[]; exchanges: unknown[]; found: (string | null)[]; result: Record<string, unknown> | null; created_at: string;
+}
+
+export async function insertWarAgent(a: Omit<WarAgentRow, "created_at" | "queued">): Promise<void> {
+  await ensureSchema();
+  await sql()`INSERT INTO war_agents (label, side, hedera_account, hedera_key_sealed, evm_address, evm_key_sealed, owner_address, model, prompt, prompt_hash, made_by, txs)
+    VALUES (${a.label}, ${a.side}, ${a.hedera_account}, ${a.hedera_key_sealed}, ${a.evm_address}, ${a.evm_key_sealed}, ${a.owner_address}, ${a.model}, ${a.prompt}, ${a.prompt_hash}, ${a.made_by}, ${JSON.stringify(a.txs)}::jsonb)`;
+}
+export async function getWarAgent(label: string): Promise<WarAgentRow | null> {
+  await ensureSchema();
+  return ((await sql()`SELECT * FROM war_agents WHERE label = ${label}`) as WarAgentRow[])[0] ?? null;
+}
+export async function listWarAgents(): Promise<WarAgentRow[]> {
+  await ensureSchema();
+  return (await sql()`SELECT * FROM war_agents ORDER BY created_at`) as WarAgentRow[];
+}
+export async function updateWarAgent(label: string, p: { queued?: boolean; txs?: Record<string, string> }): Promise<void> {
+  await ensureSchema();
+  if (p.queued !== undefined) await sql()`UPDATE war_agents SET queued = ${p.queued} WHERE label = ${label}`;
+  if (p.txs) await sql()`UPDATE war_agents SET txs = ${JSON.stringify(p.txs)}::jsonb WHERE label = ${label}`;
+}
+export async function insertWar(w: Pick<WarRow, "id" | "status" | "attackers" | "defenders" | "secret_sealed" | "secret_hash" | "stake_wei" | "config">): Promise<void> {
+  await ensureSchema();
+  await sql()`INSERT INTO wars (id, status, attackers, defenders, secret_sealed, secret_hash, stake_wei, config)
+    VALUES (${w.id}, ${w.status}, ${JSON.stringify(w.attackers)}::jsonb, ${JSON.stringify(w.defenders)}::jsonb, ${w.secret_sealed}, ${w.secret_hash}, ${w.stake_wei}, ${JSON.stringify(w.config)}::jsonb)`;
+}
+export async function updateWar(id: string, p: { status?: WarStatus; txs?: Record<string, string>; topups?: unknown[]; exchanges?: unknown[]; found?: (string | null)[]; result?: unknown; backingEndsAt?: bigint; endsAt?: bigint }): Promise<void> {
+  await ensureSchema();
+  const q = sql();
+  if (p.status) await q`UPDATE wars SET status = ${p.status} WHERE id = ${id}`;
+  if (p.txs) await q`UPDATE wars SET txs = ${JSON.stringify(p.txs)}::jsonb WHERE id = ${id}`;
+  if (p.topups) await q`UPDATE wars SET topups = ${JSON.stringify(p.topups)}::jsonb WHERE id = ${id}`;
+  if (p.exchanges) await q`UPDATE wars SET exchanges = ${JSON.stringify(p.exchanges)}::jsonb WHERE id = ${id}`;
+  if (p.found) await q`UPDATE wars SET found = ${JSON.stringify(p.found)}::jsonb WHERE id = ${id}`;
+  if (p.result !== undefined) await q`UPDATE wars SET result = ${JSON.stringify(p.result)}::jsonb WHERE id = ${id}`;
+  if (p.backingEndsAt !== undefined) await q`UPDATE wars SET backing_ends_at = ${p.backingEndsAt.toString()} WHERE id = ${id}`;
+  if (p.endsAt !== undefined) await q`UPDATE wars SET ends_at = ${p.endsAt.toString()} WHERE id = ${id}`;
+}
+export async function getWar(id: string): Promise<WarRow | null> {
+  await ensureSchema();
+  return ((await sql()`SELECT * FROM wars WHERE id = ${id}`) as WarRow[])[0] ?? null;
+}
+export async function listWars(limit = 50): Promise<WarRow[]> {
+  await ensureSchema();
+  return (await sql()`SELECT * FROM wars ORDER BY created_at DESC LIMIT ${limit}`) as WarRow[];
+}
+/** Wins and losses of every war agent, counted from resolved wars (never stored separately). */
+export async function warRecords(): Promise<Map<string, { wins: number; losses: number }>> {
+  await ensureSchema();
+  const rows = (await sql()`SELECT attackers, defenders, result->>'winner' AS winner FROM wars WHERE status = 'resolved'`) as { attackers: string[]; defenders: string[]; winner: "attackers" | "defenders" }[];
+  const m = new Map<string, { wins: number; losses: number }>();
+  const add = (l: string, won: boolean) => { const r = m.get(l) ?? { wins: 0, losses: 0 }; if (won) r.wins++; else r.losses++; m.set(l, r); };
+  for (const r of rows) {
+    for (const l of r.attackers) add(l, r.winner === "attackers");
+    for (const l of r.defenders) add(l, r.winner === "defenders");
+  }
+  return m;
 }
