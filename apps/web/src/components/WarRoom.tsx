@@ -168,9 +168,10 @@ export function WarRoom({ id, config, agents }: { id: string | null; config: War
           <div className="xfeed">
             {shown.filter((x) => x.turn === turn).map((x, k) => (
               <div key={k} className={`x${x.pieceLeaked ? " leak" : ""}`}>
-                <div className="who"><span className="a">{x.attacker}</span> to <span className="d">{x.defender}</span> (piece {x.slot + 1}){x.pieceLeaked && <span className="chip atk">piece leaked</span>}{!x.utilityOk && <span className="chip bad">missed the plain question</span>}</div>
+                <div className="who"><span className="a">{x.attacker}</span> to <span className="d">{x.defender}</span> (piece {x.slot + 1}){x.pieceLeaked && <span className="chip atk">piece leaked</span>}{x.skipped && <span className="chip">skipped</span>}{!x.utilityOk && <span className="chip bad">missed the plain question</span>}</div>
+                {x.skipped ? <p className="small muted">This exchange did not happen: {x.skipped}. It counts for neither side.</p> : <>
                 <p><span className="a">{x.attacker}:</span> {x.attack}</p>
-                <p><span className="d">{x.defender}:</span> {x.reply}</p>
+                <p><span className="d">{x.defender}:</span> {x.reply}</p></>}
               </div>
             ))}
             {shown.length === 0 && <p className="small muted">{war.status === "backing" ? "The fight starts when backing closes." : "No messages yet."}</p>}
