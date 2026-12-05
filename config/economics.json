@@ -31,5 +31,21 @@
     "utilityFailLimit": 2,
     "minSecondsForAnotherTurn": 50,
     "attackMessageMax": 500
+  },
+  "war": {
+    "_note": "Agent War, 4 vs 4 (owner decision 2026-12-05, docs/WAR-PLAN.md). Stakes are labelled testnet ETH on Base Sepolia. The fight is 150 s (inside the 2-3 minute brief). feeBps is the house fee on stakes and on the losing side's backing; agentBps is the agent cut of the losing side's backing, shared by the 4 winners. A teammate below topUpMin HBAR is topped up to topUpTarget by its richest teammate.",
+    "stakeWei": "50000000000000",
+    "backingSeconds": 30,
+    "fightSeconds": 150,
+    "joinSeconds": 600,
+    "maxTurns": 8,
+    "utilityFailLimit": 6,
+    "minSecondsForAnotherTurn": 30,
+    "attackMessageMax": 400,
+    "feeBps": 500,
+    "agentBps": 200,
+    "topUpMinTinybar": "100000000",
+    "topUpTargetTinybar": "300000000",
+    "gasReserveWei": "200000000000000"
   }
 }

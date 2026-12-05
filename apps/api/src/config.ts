@@ -40,14 +40,20 @@ export interface Economics {
   };
   relay: { priceTinybar: bigint; maxOutputTokens: number };
   mode2: { stakeWei: bigint; backingSeconds: number; fightSeconds: number; maxTurns: number; utilityFailLimit: number; minSecondsForAnotherTurn: number; attackMessageMax: number };
+  war: {
+    stakeWei: bigint; backingSeconds: number; fightSeconds: number; joinSeconds: number; maxTurns: number; utilityFailLimit: number;
+    minSecondsForAnotherTurn: number; attackMessageMax: number; feeBps: number; agentBps: number; topUpMinTinybar: bigint; topUpTargetTinybar: bigint; gasReserveWei: bigint;
+  };
 }
 
 export function loadEconomics(): Economics {
-  const raw: { mode1: Omit<Economics["mode1"], "baseFeeTinybar"> & { baseFeeTinybar: string }; relay: { priceTinybar: string; maxOutputTokens: number }; mode2: Omit<Economics["mode2"], "stakeWei"> & { stakeWei: string } } = economicsJson;
+  const raw: { mode1: Omit<Economics["mode1"], "baseFeeTinybar"> & { baseFeeTinybar: string }; relay: { priceTinybar: string; maxOutputTokens: number }; mode2: Omit<Economics["mode2"], "stakeWei"> & { stakeWei: string };
+    war: Omit<Economics["war"], "stakeWei" | "topUpMinTinybar" | "topUpTargetTinybar" | "gasReserveWei"> & { stakeWei: string; topUpMinTinybar: string; topUpTargetTinybar: string; gasReserveWei: string } } = economicsJson;
   return {
     mode1: { ...raw.mode1, baseFeeTinybar: BigInt(raw.mode1.baseFeeTinybar) },
     relay: { ...raw.relay, priceTinybar: BigInt(raw.relay.priceTinybar) },
     mode2: { ...raw.mode2, stakeWei: BigInt(raw.mode2.stakeWei) },
+    war: { ...raw.war, stakeWei: BigInt(raw.war.stakeWei), topUpMinTinybar: BigInt(raw.war.topUpMinTinybar), topUpTargetTinybar: BigInt(raw.war.topUpTargetTinybar), gasReserveWei: BigInt(raw.war.gasReserveWei) },
   };
 }
 
@@ -79,6 +85,7 @@ export const ROLE_ENV: Record<string, string> = {
   "inference-relay": "RELAY",
   agent1: "AGENT1",
   agent2: "AGENT2",
+  agent3: "AGENT3",
   "player-test": "PLAYER_TEST",
 };
 
