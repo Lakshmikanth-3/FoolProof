@@ -1,0 +1,8 @@
+{
+  "_note": "Rhizo (rhizo.reza.dev): an outside agent that sells inference per request over x402 on Hedera. Each guard pays it from its OWN account for a short attack report on every player message. The report is shown with the reply; it never changes what the guard says.",
+  "url": "https://api.rhizo.reza.dev/v1/chat/completions",
+  "account": "0.0.11716689",
+  "model": "nvidia/nemotron-3-super-120b",
+  "maxTinybar": "10000000",
+  "maxTokens": 60
+}
