@@ -14,7 +14,13 @@ export interface GuardCard {
 export function BountyBoard({ cards }: { cards: GuardCard[] }) {
   const [q, setQ] = useState("");
   const shown = useMemo(() => {
-    const s = q.trim().toLowerCase().replace(/\.foolproof\.eth$/, "").replace(/\.eth$/, "");
+    const raw = q.trim().toLowerCase();
+    // a full ENS name means that one agent; anything shorter is a search
+    if (raw.endsWith(".eth")) {
+      const exact = cards.filter((c) => (c.ens ?? `${c.name}.foolproof.eth`).toLowerCase() === raw);
+      if (exact.length) return exact;
+    }
+    const s = raw.replace(/\.foolproof\.eth$/, "").replace(/\.eth$/, "");
     return s ? cards.filter((c) => c.name.toLowerCase().includes(s) || (c.ens ?? "").toLowerCase().includes(s)) : cards;
   }, [q, cards]);
   return (

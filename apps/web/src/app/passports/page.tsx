@@ -10,7 +10,7 @@ export default async function Passports() {
       <>
         <h1>Passport office</h1>
         <p className="lead">Every robot has a name under <code>foolproof.eth</code> on ENS (Sepolia). Other agents find it there: its score, its endpoints, how it wants to be paid. Only the arena can write the scores.</p>
-        <PassportPicker agents={agents} />
+        <PassportPicker agents={agents.filter((a) => a.records["fp:wins"] === undefined)} />
         <h2>How one agent finds another</h2>
         <ol>
           <li>It lists the names under <code>foolproof.eth</code> (from the registry&apos;s events, not a fixed list).</li>

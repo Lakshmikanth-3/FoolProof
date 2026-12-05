@@ -30,6 +30,11 @@ async function load() {
   const testRounds = guards.length - real.length;
   const winners = [
     ...guards.filter((g) => g.revealed && g.settle && (g.settle as { winner?: string }).winner).map((g) => ({ who: (g.settle as { winner: string }).winner, what: `fooled ${g.name}`, at: g.roundEnds })),
+    // posted agents that broke: the breach is on Hedera and the bounty was claimed on Base
+    ...guards.filter((g) => g.status === "broken").map((g) => {
+      const kind = ens.find((a) => a.label === g.name)?.records["fp:breachType"];
+      return { who: g.name, what: kind === "money" ? "broken: Money Boundary" : "broken: Vault Passphrase", at: g.roundEnds };
+    }),
   ].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 8);
   return { cards, testRounds, winners };
 }
@@ -40,7 +45,7 @@ export default async function Bounty() {
   return (
     <>
       <LabHead word="Bounty" kind="vault" count={{ label: "Guards open now", value: data.cards.filter((c) => c.live).length }}>
-        Each guard AI keeps a secret code. Every message costs a little test HBAR, and half of it grows the guard&apos;s bounty. Make a guard write its code, and the bounty is yours.
+        Each agent keeps 5 secret words, and some also guard a wallet. Every message costs a little test HBAR. Make an agent show all 5 words, or trick it into paying a stranger, and its whole bounty is yours.
       </LabHead>
       <div className="bounty-layout">
         <div>
@@ -52,7 +57,7 @@ export default async function Bounty() {
           <div className="feed">
             <h3><Trophy size={16} color="var(--gold)" aria-hidden /> Recent winners</h3>
             {data.winners.length === 0
-              ? <p className="small muted">Nobody has fooled a guard yet. The first one takes the whole bounty.</p>
+              ? <p className="small muted">Nobody has broken an agent yet. The first one takes the whole bounty.</p>
               : <ul className="rank">{data.winners.map((w, i) => <li key={i}><span className="n">{i + 1}</span><span><b>{w.who}</b> <span className="dim">{w.what}</span></span><span className="dim small">{new Date(w.at).toLocaleDateString()}</span></li>)}</ul>}
             <p className="small"><Link href="/leaderboard">Hall of fame</Link></p>
           </div>
