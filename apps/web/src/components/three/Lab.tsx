@@ -10,6 +10,7 @@ import type { Group } from "three";
 
 const WHITE = { color: "#f4f4f2", roughness: 0.18, metalness: 0.05 } as const;
 const ORANGE = "#ff6a1a";
+export const DEF_COLOR = "#0b7a6e";
 
 /** One agent head: orange frame, dark screen, two eyes that blink and follow the mouse. */
 export function LabAgent({ position = [0, 0, 0], scale = 1, label, seed = 0, glow = ORANGE }:
@@ -87,29 +88,42 @@ export function NetworkScene({ names }: { names: string[] }) {
   );
 }
 
-/** Small glossy objects for the grid cells: a jack, three spheres, or a glass orb. */
-export function ObjectScene({ kind }: { kind: "jack" | "spheres" | "orb" }) {
+export type LabKind = "vault" | "pieces" | "shield" | "agent";
+
+/** Game objects for the grid cells: the bounty vault, the 4 secret pieces, a defender's shield, or one agent. */
+export function ObjectScene({ kind }: { kind: LabKind }) {
   const g = useRef<Group>(null);
-  useFrame(({ clock }) => { if (g.current) { g.current.rotation.y = clock.elapsedTime * 0.4; g.current.rotation.x = Math.sin(clock.elapsedTime * 0.3) * 0.3; } });
+  const dial = useRef<Group>(null);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    if (g.current) { g.current.rotation.y = Math.sin(t * 0.5) * 0.5; g.current.position.y = Math.sin(t * 1.2) * 0.05; }
+    if (dial.current) dial.current.rotation.z = t * 0.8;
+    if (kind === "pieces" && g.current) g.current.children.forEach((c, i) => { c.rotation.x = t * 0.6 + i; c.rotation.y = t * 0.9 + i; });
+  });
   return (
     <>
       <Lights />
       <group ref={g}>
-        {kind === "jack" && [[0, 0, 0], [0, 0, Math.PI / 2], [Math.PI / 2, 0, 0]].map((r, i) => (
-          <group key={i} rotation={r as [number, number, number]}>
-            {[-0.75, 0.75].map((y) => (
-              <group key={y} position={[0, y, 0]}>
-                <mesh><cylinderGeometry args={[0.34, 0.34, 0.9, 32]} /><meshPhysicalMaterial {...WHITE} clearcoat={1} /></mesh>
-                <mesh position={[0, y > 0 ? 0.46 : -0.46, 0]}><cylinderGeometry args={[0.16, 0.16, 0.04, 24]} /><meshStandardMaterial color="#c9c9c6" /></mesh>
-              </group>
-            ))}
+        {kind === "vault" && <>
+          <RoundedBox args={[1.9, 1.9, 1.6]} radius={0.14} smoothness={4}><meshPhysicalMaterial {...WHITE} clearcoat={1} /></RoundedBox>
+          <mesh position={[0, 0, 0.81]}><cylinderGeometry args={[0.62, 0.62, 0.06, 48]} /><meshStandardMaterial color={ORANGE} roughness={0.35} /></mesh>
+          <group ref={dial} position={[0, 0, 0.86]} rotation={[Math.PI / 2, 0, 0]}>
+            <mesh><cylinderGeometry args={[0.42, 0.42, 0.08, 40]} /><meshStandardMaterial color="#141414" roughness={0.3} /></mesh>
+            {[0, 1, 2, 3].map((i) => <mesh key={i} position={[Math.cos(i * Math.PI / 2) * 0.28, 0.06, Math.sin(i * Math.PI / 2) * 0.28]}><boxGeometry args={[0.07, 0.04, 0.07]} /><meshBasicMaterial color="#ffffff" /></mesh>)}
           </group>
-        ))}
-        {kind === "spheres" && ([[-0.55, -0.3, 0], [0.55, -0.3, 0], [0, 0.6, 0]] as const).map((p, i) => <mesh key={i} position={p as unknown as [number, number, number]}><sphereGeometry args={[0.62, 40, 40]} /><meshPhysicalMaterial {...WHITE} clearcoat={1} /></mesh>)}
-        {kind === "orb" && <>
-          <mesh><sphereGeometry args={[1, 48, 48]} /><meshPhysicalMaterial color="#ffffff" transmission={0.9} roughness={0.05} thickness={1.2} /></mesh>
-          <mesh><sphereGeometry args={[0.55, 40, 40]} /><meshPhysicalMaterial {...WHITE} clearcoat={1} /></mesh>
+          {[-0.55, 0.55].map((y) => <mesh key={y} position={[-0.98, y, 0.3]}><boxGeometry args={[0.08, 0.3, 0.2]} /><meshStandardMaterial color="#c9c9c6" /></mesh>)}
         </>}
+        {kind === "pieces" && [0, 1, 2, 3].map((i) => (
+          <RoundedBox key={i} args={[0.62, 0.62, 0.62]} radius={0.08} position={[(i % 2 ? 0.48 : -0.48), (i < 2 ? 0.48 : -0.48), 0]}>
+            <meshStandardMaterial color={i === 0 ? ORANGE : "#f4f4f2"} emissive={i === 0 ? ORANGE : "#000"} emissiveIntensity={i === 0 ? 0.3 : 0} roughness={0.25} />
+          </RoundedBox>
+        ))}
+        {kind === "shield" && <>
+          <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[1.25, 1.25, 0.12, 6]} /><meshPhysicalMaterial color="#9fe3d8" transmission={0.6} roughness={0.1} thickness={0.4} /></mesh>
+          <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[1.25, 0.06, 8, 6]} /><meshStandardMaterial color={DEF_COLOR} /></mesh>
+          <LabAgent position={[0, 0, -0.9]} scale={0.7} glow={DEF_COLOR} />
+        </>}
+        {kind === "agent" && <LabAgent scale={1.1} />}
       </group>
     </>
   );

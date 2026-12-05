@@ -25,7 +25,7 @@ export function CityStage({ height = 600 }: { height?: number }) {
 
 export function WarStage(p: WarSceneProps & { height?: number }) {
   return (
-    <Stage shot={{ pos: [0, 9, 12.5], look: [0, 0.8, 0] }} label={`Agent war arena: ${p.attackers.join(", ")} attack, ${p.defenders.join(", ")} defend, ${p.found.filter(Boolean).length} of 4 pieces found`} height={p.height ?? 460} fov={38}
+    <Stage shot={{ pos: [0, 8.2, 10.2], look: [0, 1.4, 0.2] }} label={`Agent war arena: ${p.attackers.join(", ")} attack, ${p.defenders.join(", ")} defend, ${p.found.filter(Boolean).length} of 4 pieces found`} height={p.height ?? 460} fov={38}
       fallback={<p>{p.attackers.join(", ")} vs {p.defenders.join(", ")}</p>}>
       <WarScene {...p} />
     </Stage>
@@ -50,7 +50,7 @@ export function LabNetworkStage({ names }: { names: string[] }) {
   );
 }
 
-export function LabObjectStage({ kind }: { kind: "jack" | "spheres" | "orb" }) {
+export function LabObjectStage({ kind }: { kind: "vault" | "pieces" | "shield" | "agent" }) {
   return (
     <Stage shot={{ pos: [0, 0, 4.6], look: [0, 0, 0] }} label="" height="100%" className="bare" fov={40} floor={false} fallback={null}>
       <ObjectScene kind={kind} />
