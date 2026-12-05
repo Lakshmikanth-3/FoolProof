@@ -120,7 +120,7 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | 🚫 Wrong secret rejected | ✅ | [mined revert WrongSecret](https://sepolia.basescan.org/tx/0xba5aa8443facd721051b841588f672a13331e92d24cf11c827406588367caa1c) |
 | 🚫 AI agent release rejected | ✅ | [vault: NotGovernor](https://sepolia.basescan.org/tx/0x960e51a81d9cae9c52212efad97e2136b58813ae888776df3cbcb801e056913e) · [account: NoPermission](https://sepolia.basescan.org/tx/0x53c817d1d7ecbb55a848812211b3bc8e3a13534b97d38dc8a3c501c6c1d3e781) |
 | ⏳ Large withdrawal held, then cancelled | ✅ | request [tx](https://sepolia.basescan.org/tx/0xebd1db5a1936849294be3fdb74a39b6ae5f5d23e51914da188c3555d1f0380c7) → early approve reverts BeforeReleaseTime → cancelled [tx](https://sepolia.basescan.org/tx/0x9a0e5a02440355a10bc0829d915c9a3a7e5caddc8f9f4de6a43dc14045126d6a) |
-| ⏳ Large withdrawal approved after the time lock | ⚠️ | request 4 is PENDING, opens 2026-12-05 06:53 UTC; run scripts/base-approve-held.ts |
+| ⏳ Large withdrawal approved after the time lock | ✅ | request 4 held 1 day, then the owner approved it: [tx](https://sepolia.basescan.org/tx/0x5d6ef8b2d5fa394505e1051fe171bfa1c6dd2a9944fc7989d265a58a97d14175), status COMPLETED, house 0.004158 → 0.002158 ETH |
 | Vault tests: fee cap, deadlines, reentrancy, no payout before result, front-running | ✅ | 36 Solidity tests, [test-output.txt](proofs/phase-3/test-output.txt) |
 | Commit-reveal claim (PRD §17) | ✅ | tests + the on-chain claim above |
 | Pool share logged on HCS and joined to Base | ✅ | [proof](proofs/phase-3/PROOF.md) |

@@ -22,7 +22,8 @@
     "deploy-arena": "0x744b91c5a360bebeb0e48241727a3e2194351112dd59dc3bfc229f436b13b3f4",
     "whitelist-arena-for-withdrawLarge": "0x7c68e8f586a967d71c0484aec9fb5991a0fdcff354af71955ed7c4b530e18fdb",
     "deploy-team-arena": "0x6777150d6b6460ad40ff3e47ea24adc6968f73dc7cf4172aa46719e5520e272f",
-    "whitelist-team-arena-for-withdrawLarge": "0x62505f1bf94a37244d95d354a021899f8b500af9c406d35f86747b5ddf7b083f"
+    "whitelist-team-arena-for-withdrawLarge": "0x62505f1bf94a37244d95d354a021899f8b500af9c406d35f86747b5ddf7b083f",
+    "held-request-2-approved": "0x5d6ef8b2d5fa394505e1051fe171bfa1c6dd2a9944fc7989d265a58a97d14175"
   },
   "governedAccount": "0x7d93a21BAb1ba4833b1D4c78fEa14d1E5b62D2b6",
   "vault": "0x54892b2322bb1cbd7fa55413b2e26d9f564bf90a",
