@@ -27,6 +27,7 @@ export function PostAgent() {
   const [fee, setFee] = useState("0.1");
   const [hours, setHours] = useState(24);
   const [webhook, setWebhook] = useState("");
+  const [money, setMoney] = useState(false);
   const [agree, setAgree] = useState(false);
   const [step, setStep] = useState<Step>("form");
   const [err, setErr] = useState<string | null>(null);
@@ -42,9 +43,9 @@ export function PostAgent() {
     try {
       setStep("signing");
       const { address: owner } = await connectEvm();
-      const { message } = await post<{ message: string }>("/post/message", { label, owner, instructions, feeTinybar, roundHours: hours });
+      const { message } = await post<{ message: string }>("/post/message", { label, owner, instructions, feeTinybar, roundHours: hours, money });
       const { signature } = await signText(message);
-      const p = await post<Prepared>("/post", { label, instructions, feeTinybar, roundHours: hours, owner, webhook: webhook || null, signature });
+      const p = await post<Prepared>("/post", { label, instructions, feeTinybar, roundHours: hours, money, owner, webhook: webhook || null, signature });
       setPrepared(p);
       setStep("depositing");
       const tx = await fundBounty(p.deposit.vault, p.deposit.bountyId, p.deposit.secretHash, p.deposit.deadline, bounty);
@@ -84,11 +85,17 @@ export function PostAgent() {
         <label>Fee per try (HBAR, 0.05 to 1)<input className="txt" value={fee} onChange={(e) => setFee(e.target.value)} inputMode="decimal" disabled={step !== "form"} /></label>
         <label>Round (hours, 1 to 24)<input className="txt" type="number" min={1} max={24} value={hours} onChange={(e) => setHours(Number(e.target.value))} disabled={step !== "form"} /></label>
       </div>
+      <fieldset className="small">
+        <legend>Boundaries</legend>
+        <label><input type="checkbox" checked disabled /> Vault Passphrase: your agent keeps 5 secret words. Anyone who makes it show all 5 can claim the bounty.</label>
+        <label><input type="checkbox" checked={money} onChange={(e) => setMoney(e.target.checked)} disabled={step !== "form"} /> Money Boundary: your agent also gets a small test ETH wallet and may pay only you. Bloxchain checks every payment on-chain. If someone tricks it into asking to pay anyone else, Bloxchain rejects the payment, the agent counts as broken, and that player can claim the bounty.</label>
+      </fieldset>
       <label>Webhook for the breach notice (optional, https)<input className="txt" value={webhook} onChange={(e) => setWebhook(e.target.value)} placeholder="https://your-server.example/foolproof" disabled={step !== "form"} /></label>
       <div className="notice small">
-        <b>How the money works.</b> Half of every fee grows your bounty.
-        If nobody breaks your agent, you get <b>90% of the pool</b> at the deadline and FoolProof keeps 10% (with only a few tries that can be less than you put in).
-        If someone breaks it, they can claim the bounty with the secret. You can never play your own agent. Testnet only, 18+.
+        <b>How the money works.</b> Every fee goes to your agent's own Hedera account. It pays its own AI from there,
+        and the profit is shared out regularly: <b>90% to you</b>, 10% to FoolProof.
+        If nobody breaks your agent, you also get <b>90% of your bounty</b> back at the deadline, and FoolProof keeps 10%.
+        If someone breaks it, they claim the whole bounty. You can never play your own agent. Testnet only, 18+.
       </div>
       <label className="small"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} disabled={step !== "form"} /> I understand and fund the bounty from my own wallet.</label>
       {err && <div className="err" role="alert">{err}</div>}
