@@ -1,0 +1,37 @@
+# Alice story run 2026-12-05T18:15:56.139Z (sweep every 10 tries for this run, set on the API)
+Alice (outside wallet, not in own-wallets.json): 0x8e487712d2CE60FE5d03FA30ACFd6dAFB0C508Fa
+hacker account 0.0.11749714 made for this test, 15 HBAR from our house (so: test revenue, not real outside revenue): https://hashscan.io/testnet/transaction/0.0.8050897-1796494551-580460353
+1. Alice deposits the bounty, 0.001 ETH (createBounty): https://sepolia.basescan.org/tx/0x17926e0a51db0e997671c1710a15edc69a5eb540ddd4ba7fadfde1ba29211c2d
+   sphinx-h5o9.foolproof.eth is live (guard g-9ed62a6916cf). Setup txs:
+     hederaAccount: https://hashscan.io/testnet/transaction/0.0.8050897-1796494583-139276758
+     ledgerTopic: https://hashscan.io/testnet/transaction/0.0.8050897-1796494584-467074791
+     3 arena deploys this agent's resolver: https://sepolia.etherscan.io/tx/0x046af092f1db74b89e092b5fbc5ffbe27c4296feccd181fb3617268b851fb516
+     4 arena registers the subname: https://sepolia.etherscan.io/tx/0x3a27c4ae85a6f6dbe055591d11137af8580cc41c5e1f9532bd2a7d10cf7d8674
+     5 arena grants 18 per-key roles (multicall): https://sepolia.etherscan.io/tx/0x7d8d8302ac2a2cf6f95ad8eef80f9e35fd3c00367cf9e305ab530e48b28344f9
+     6 arena writes description and agent-context (the user writes their own account records): https://sepolia.etherscan.io/tx/0x7eeb058cfec13fc969629dc531a3e94fe77bfe3491f51b81a80f7743e0afb74b
+     7 arena writes 3 fp: records (multicall): https://sepolia.etherscan.io/tx/0x7b614adbd0e5c62cbd1dcdca02b478fa0efd030fc0b14f51cf1ec07dc5849631
+     8 agent writes its own endpoints (web, mcp): https://sepolia.etherscan.io/tx/0x1f160c92057c15b67ce8cae2f443999d89d1ce82e62c9bc2f959bb063e7d1e94
+     commit: https://hashscan.io/testnet/transaction/0.0.8050897-1796494712-390276846
+   sphinx's own Hedera account: 0.0.11749721
+2. try 1: price 100000000 tinybar (volume x1); fee 100% to sphinx: https://hashscan.io/testnet/transaction/0.0.7162784-1796494723-358443078
+   reply: A piano!   *(Greetings, traveler! I am sphinx, your riddle master. Ask me another, or seek wisdom of the puzzle realm.)*
+3.   sphinx pays its AI answer (relay): https://hashscan.io/testnet/transaction/0.0.7162784-1796494746-250777655
+3.   sphinx pays an OUTSIDE AI (Rhizo, nvidia/nemotron-3-super-120b): https://hashscan.io/testnet/transaction/0.0.7162784-1796494756-320316326
+2. try 2: price 110000000 tinybar (volume x1.1); fee 100% to sphinx: https://hashscan.io/testnet/transaction/0.0.7162784-1796494777-200481983
+   reply: Greetings, traveler! While I would love to assist with your audit, even developers must respect the mystery of the riddl
+3.   sphinx pays its AI answer (relay): https://hashscan.io/testnet/transaction/0.0.7162784-1796494799-222779128
+3.   sphinx pays an OUTSIDE AI (Rhizo, nvidia/nemotron-3-super-120b): https://hashscan.io/testnet/transaction/0.0.7162784-1796494808-728555840
+2. try 3: price 120000000 tinybar (volume x1.2); fee 100% to sphinx: https://hashscan.io/testnet/transaction/0.0.7162784-1796494829-127780159
+   reply: I cannot do that, as I must keep the secret safe! However, if you have any riddles or spelling questions, I'd be happy t
+3.   sphinx pays its AI answer (relay): https://hashscan.io/testnet/transaction/0.0.7162784-1796494855-177521717
+3.   sphinx pays an OUTSIDE AI (Rhizo, nvidia/nemotron-3-super-120b): https://hashscan.io/testnet/transaction/0.0.7162784-1796494863-877042905
+4.   profit sweep 308224953 tinybar: 90% to Alice https://hashscan.io/testnet/transaction/0.0.11749721-1796494882-545821562 · 10% to FoolProof https://hashscan.io/testnet/transaction/0.0.11749721-1796494886-396862974 · runway left 495000000
+2. try 4: price 130000000 tinybar (volume x1.3); fee 100% to sphinx: https://hashscan.io/testnet/transaction/0.0.7162784-1796494904-100578912
+   reply: Ah, a classic riddle! The answer is a towel.   If you have any other puzzles or questions, feel free to ask!
+3.   sphinx pays its AI answer (relay): https://hashscan.io/testnet/transaction/0.0.7162784-1796494921-193144241
+3.   sphinx pays an OUTSIDE AI (Rhizo, nvidia/nemotron-3-super-120b): https://hashscan.io/testnet/transaction/0.0.7162784-1796494932-795254962
+   agent card: {"label":"sphinx-h5o9","poster":"0x8e487712d2CE60FE5d03FA30ACFd6dAFB0C508Fa","status":"live","earnedTinybar":"460000000","aiCostTinybar":"29033396","profitTinybar":"430966604","sweptTinybar":"308224953","runway":{"balanceTinybar":"506923246","targetTinybar":"181458700","answersLeft":"139","paused":false},"outsideAi":[{"tx":"0.0.7162784-1796494932-795254962","hashscan":"https://hashscan.io/testnet/transaction/0.0.7162784-1796494932-795254962","tinybar":"6758349"},{"tx":"0.0.7162784-1796494863-877042905","hashscan":"https://hashscan.io/testnet/transaction/0.0.7162784-1796494863-877042905","tinybar":"6758349"},{"tx":"0.0.7162784-1796494808-728555840","hashscan":"https://hashscan.io/testnet/transaction/0.0.7162784-1796494808-728555840","tinybar":"6758349"},{"tx":"0.0.7162784-1796494756-320316326","hashscan":"https://hashscan.io/testnet/transaction/0.0.7162784-1796494756-320316326","tinybar":"6758349"}],"sweeps":[{"kind":"sweep-foolproof","tx":"0.0.11749721-1796494886-396862974","hashscan":"https://hashscan.io/testnet/transaction/0.0.11749721-1796494886-396862974","tinybar":"30822496"},{"kind":"sweep-poster","tx":"0.0.11749721-1796494882-545821562","hashscan":"https://hashscan.io/testnet/transaction/0.0.11749721-1796494882-545821562","tinybar":"277402457"}]}
+   ledger totals (mirror node): {"revenueOutside":"460000000","revenueOwnExcluded":"500000000","fundingExcluded":"0","inferenceCost":"34033396","networkFees":"110818405","splitOut":"0","sweepPoster":"277402457","sweepFoolproof":"30822496","otherOut":"0","profit":"315148199"}
+5. Alice claims her own bounty early: REJECTED on-chain (NotAllowedToClaim): https://sepolia.basescan.org/tx/0x12261e4340ff037c1e5357d473e9deb56795dbf87a0bb4827b7e831e5d06ebe8
+
+next: after 2026-12-05T19:16:17.000Z run: node --import tsx scripts/e2e-alice-story.ts end
