@@ -385,8 +385,14 @@ export function buildApp(d: AppDeps): Hono<Vars> {
 
   app.onError((err, c) => {
     console.error(`[api] ${c.req.method} ${c.req.path}:`, err);
-    return c.json({ error: err.message }, 500);
+    return c.json({ error: redactUrls(err.message) }, 500);
   });
 
   return app;
+}
+
+/** Errors from RPC clients quote the full node URL, which carries the provider key: never send that to a client. */
+export function redactUrls(msg: string): string {
+  return msg.replace(/https?:\/\/[^\s"'\\]+/g, (u) => { try { return `${new URL(u).origin}/…`; } catch { return "[url]"; } })
+    .replace(/Request body:[\s\S]*$/, "").trim();
 }
