@@ -37,7 +37,7 @@ export function BountyBoard({ cards }: { cards: GuardCard[] }) {
               </div>
               <div className="body">
                 <div><div className="name">{c.name}</div><div className="ens">{c.ens ?? "no ENS name"}</div></div>
-                <div className="prize"><b>{c.bountyEth}</b><span>test ETH bounty{c.bountyHbar ? ` · ${c.bountyHbar}` : ""}</span></div>
+                <div className="prize"><div><b>{c.bountyEth}</b> <span>test ETH</span></div><span>bounty{c.bountyHbar ? `, ENS says ${c.bountyHbar}` : ""}</span></div>
                 <div className="wl">
                   <div><b>{c.tries ?? "n/a"}</b>tries</div>
                   <div><b>{c.fooled}</b>fooled</div>
