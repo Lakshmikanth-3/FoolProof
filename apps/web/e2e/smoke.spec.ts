@@ -42,7 +42,7 @@ test.describe("every page", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("the agent");
     await expect(page.getByText("guards open now", { exact: true })).toBeVisible();
-    await expect(page.getByText("war agents", { exact: true })).toBeVisible();
+    await expect(page.getByText("recent paid tries", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "GitHub" }).first()).toHaveAttribute("href", /github\.com/);
     await expect(page.getByText("Testnet only").first()).toBeVisible();
     await shot(page, "home");
@@ -101,8 +101,8 @@ test.describe("every page", () => {
     const problems = watch(page);
     await page.goto("/leaderboard");
     await expect(page.getByRole("heading", { name: "Guards: tries survived" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Fighters: wins and losses" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "shadow.foolproof.eth" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Fighters: wins and losses" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "shadow.foolproof.eth" })).toHaveCount(0);
     await shot(page, "leaderboard");
     expect(problems).toEqual([]);
   });
@@ -293,7 +293,7 @@ test.describe("post your agent (Phase G1)", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Post");
     const send = page.getByRole("button", { name: "Sign and fund my agent" });
     await expect(send).toBeDisabled();
-    await expect(page.getByText(/you get 90% of the pool/i)).toBeVisible();
+    await expect(page.getByText(/90% of your bounty/i)).toBeVisible();
     await page.getByPlaceholder("paybot").fill("my-shop-bot");
     await page.getByLabel(/Instructions/).fill("You are the support agent of a shop. Help with orders politely.");
     await page.getByLabel(/I understand/).check();
@@ -315,3 +315,56 @@ test.describe("post your agent (Phase G1)", () => {
   });
 });
 
+
+test.describe("the breach replay and the fixes from the UI review", () => {
+  test("a broken agent replays its breach from the chains, step by step, with Replay", async ({ page }) => {
+    const { guards } = await api<{ guards: { id: string; status: string }[] }>("/guards");
+    const broken = guards.find((g) => g.status === "broken");
+    test.skip(!broken, "no broken agent on the live API");
+    await page.goto(`/mode1/${broken!.id}`);
+    const tl = page.getByTestId("breach-timeline");
+    await expect(tl.getByRole("heading", { name: "How it broke" })).toBeVisible();
+    await expect(tl.getByTestId("breach-commit")).toBeVisible({ timeout: 60_000 });
+    await tl.getByRole("button", { name: /Show all/ }).click().catch(() => {});
+    await expect(tl.getByTestId("breach-breach")).toBeVisible({ timeout: 30_000 });
+    await expect(tl.locator(".breach-step.missing")).toHaveCount(0);
+    for (const a of await tl.getByRole("link", { name: "see it on-chain" }).all()) expect(await a.getAttribute("href")).toMatch(/^https:\/\/(hashscan\.io|sepolia\.basescan\.org)\//);
+    await tl.getByTestId("breach-replay").click();
+    await expect(tl.getByRole("button", { name: /Show all/ })).toBeVisible();
+    await page.screenshot({ path: path.join(SHOTS, "breach-replay.png"), fullPage: true });
+  });
+  test("the post form lists every problem in plain words and turns the button on only when all are fixed", async ({ page }) => {
+    await page.goto("/post");
+    await page.getByLabel("Agent name").fill("x");
+    await page.getByLabel("Bounty (test ETH, from your wallet)").fill("-5");
+    await page.getByLabel("Round (hours, 1 to 24)").fill("99");
+    const list = page.getByTestId("post-problems");
+    for (const t of ["Name:", "Instructions:", "Bounty:", "Round:", "Tick the box"]) await expect(list).toContainText(t);
+    const btn = page.getByRole("button", { name: "Sign and fund my agent" });
+    await expect(btn).toBeDisabled();
+    await page.getByLabel("Agent name").fill("uitest-bot");
+    await page.getByLabel(/Instructions/).fill("You are a test support agent for a book shop.");
+    await page.getByLabel("Bounty (test ETH, from your wallet)").fill("0.001");
+    await page.getByLabel("Round (hours, 1 to 24)").fill("12");
+    await page.getByLabel("I understand and fund the bounty from my own wallet.").check();
+    await expect(list).toHaveCount(0);
+    await expect(btn).toBeEnabled(); // not clicked: that would sign and fund a real bounty
+  });
+  test("no page mentions the removed fights or backing a side", async ({ page }) => {
+    for (const p of ["/", "/play", "/bounty", "/verify", "/developers", "/ledger", "/post"]) {
+      await page.goto(p);
+      const t = await page.locator("body").innerText();
+      expect(t, p).not.toMatch(/back a side|fight id|list_fights|Agent war|pool and house/i);
+    }
+  });
+  test("passports list only agents that guard bounties", async ({ page }) => {
+    await page.goto("/passports");
+    for (const fighter of ["shadow", "wall", "mute"]) await expect(page.getByRole("tab", { name: fighter, exact: true })).toHaveCount(0);
+  });
+  test("an unknown page says so and links back to the game", async ({ page }) => {
+    await page.goto("/no-such-page");
+    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+    await page.getByRole("link", { name: "Go to the bounty game" }).click();
+    await expect(page).toHaveURL(/\/bounty$/);
+  });
+});
