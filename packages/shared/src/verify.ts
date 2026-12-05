@@ -42,8 +42,10 @@ export async function verifyGuard(guardId: string, io: VerifyIO): Promise<Check[
   checks.push(ok(eq(commit.secretHash, g.secretHash) && eq(commit.promptHash, g.promptHash), "hashes", "The app's hashes equal the committed ones", "secretHash and promptHash match the HCS commit", "the app shows different hashes than the HCS commit"));
 
   // 2. the vault holds the same commitment
+  let vaultSettled = false;
   if (g.vault) {
     const b = await io.bounty(guardId);
+    vaultSettled = b.settled;
     const bountyKey = keccak256(toBytes(guardId));
     checks.push(ok(eq(b.secretHash, commit.secretHash), "vault-hash", "The Base Sepolia vault holds the same secret hash", `bounty ${bountyKey.slice(0, 10)}… on the vault has secretHash ${b.secretHash.slice(0, 10)}…, equal to the Hedera commit`, `vault secretHash ${b.secretHash} differs from the Hedera commit ${commit.secretHash}`, `https://sepolia.basescan.org/address/${g.vault.address}`));
     checks.push(ok(b.deadline === BigInt(Math.floor(new Date(commit.roundEnds).getTime() / 1000)), "vault-deadline", "The vault deadline is the committed round end", `deadline ${new Date(Number(b.deadline) * 1000).toISOString()}`, `vault deadline ${b.deadline} differs from the committed round end ${commit.roundEnds}`));
@@ -54,6 +56,14 @@ export async function verifyGuard(guardId: string, io: VerifyIO): Promise<Check[
   if (g.revealed) {
     checks.push(ok(eq(secretHash(g.revealed.secret), commit.secretHash), "reveal-secret", "keccak256(revealed secret) equals the committed secret hash", "the revealed secret hashes to the commit made before any attempt", "the revealed secret does NOT hash to the commit"));
     checks.push(ok(eq(keccakText(g.revealed.prompt), commit.promptHash), "reveal-prompt", "keccak256(revealed defense prompt) equals the committed prompt hash", "the revealed prompt is the one committed", "the revealed prompt does NOT hash to the commit"));
+  } else if (g.status === "broken") {
+    // a broken agent: the breach must be on Hedera, and the vault must have paid out
+    const breach = (await io.records<{ type: string; guardId: string; boundary: string; breaker: string; rejectedTx?: string }>(rules.topics.results, (r) => r.type === "agent-broken" && r.guardId === guardId))[0];
+    checks.push(breach
+      ? pass("breach", "The breach is recorded on Hedera", `boundary "${breach.boundary}" broken by ${breach.breaker}${breach.rejectedTx ? `; the payment the agent asked for was rejected on-chain (${breach.rejectedTx.slice(0, 10)}…)` : ""}`, topicLink(rules.topics.results))
+      : fail("breach", "The breach is recorded on Hedera", `the app says ${g.name} is broken, but there is no agent-broken record on topic ${rules.topics.results}`, topicLink(rules.topics.results)));
+    if (g.vault) checks.push(ok(vaultSettled, "breach-paid", "The vault paid out the bounty", "the bounty is settled on Base Sepolia", "the vault still holds the bounty: nobody has claimed it yet"));
+    checks.push(info("reveal", "Reveal", "the passphrase went only to the breaker, in their own paid reply; it is not published"));
   } else checks.push(info("reveal", "Reveal", "the round is still running: the secret and the prompt stay hidden until it is settled"));
 
   // 4. every attempt's fee split and its Base Sepolia pool share. Attempts count only inside this guard's own round: the agent account is reused by later guards.
@@ -78,7 +88,7 @@ export async function verifyGuard(guardId: string, io: VerifyIO): Promise<Check[
     const paid = settled.payouts.reduce((s, p) => s + BigInt(p.tinybar), 0n);
     const sharePool = shares.reduce((s, x) => s + BigInt(x.poolTinybar), 0n);
     checks.push(ok(paid === BigInt(settled.poolTinybar) && sharePool === BigInt(settled.poolTinybar), "settle", "The round-end payout equals the sum of the attempts' pool shares", `${settled.poolTinybar} tinybar paid back pro-rata to ${settled.payouts.length} player(s)`, `payouts ${paid}, recorded pool ${settled.poolTinybar}, attempts' pool shares ${sharePool}`));
-  } else checks.push(info("settle", "Round-end settlement", g.status === "settled" ? "no round-settle record found" : "not settled yet"));
+  } else checks.push(info("settle", "Round-end settlement", g.status === "settled" ? "no round-settle record found" : g.status === "broken" ? "none needed: the round ended with the breach, and the bounty went to the breaker" : "not settled yet"));
   return checks;
 }
 
