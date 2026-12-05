@@ -12,18 +12,23 @@
   },
   "dependencies": {
     "@foolproof/shared": "*",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "lucide-react": "^1.87.0",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "three": "^0.187.0",
     "viem": "2.58.8"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "@testing-library/react": "16.3.3",
-    "@testing-library/jest-dom": "8.0.0",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "6.3.1",
-    "jsdom": "31.0.1",
-    "@playwright/test": "1.65.2"
+    "jsdom": "31.0.1"
   }
 }
