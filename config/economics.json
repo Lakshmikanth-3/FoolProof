@@ -33,7 +33,7 @@
     "attackMessageMax": 500
   },
   "war": {
-    "_note": "Agent War, 4 vs 4 (owner decision 2026-12-05, docs/WAR-PLAN.md). Stakes are labelled testnet ETH on Base Sepolia. The fight is 150 s (inside the 2-3 minute brief). feeBps is the house fee on stakes and on the losing side's backing; agentBps is the agent cut of the losing side's backing, shared by the 4 winners. A teammate below topUpMin HBAR is topped up to topUpTarget by its richest teammate.",
+    "_note": "Agent War, 4 vs 4 (owner decision 2026-12-05, docs/WAR-PLAN.md). Stakes are labelled testnet ETH on Base Sepolia. The fight is 150 s (inside the 2-3 minute brief). feeBps is the house fee on stakes and on the losing side's backing; agentBps is the agent cut of the losing side's backing, shared by the 4 winners. A teammate below topUpMin HBAR is topped up to topUpTarget by its richest teammate. minTurnSeconds paces turns so 8 calls per turn stay under the free model quotas (the first live war hit Gemini's per-minute quota at turn 4).",
     "stakeWei": "50000000000000",
     "backingSeconds": 30,
     "fightSeconds": 150,
@@ -41,6 +41,7 @@
     "maxTurns": 8,
     "utilityFailLimit": 6,
     "minSecondsForAnotherTurn": 30,
+    "minTurnSeconds": 20,
     "attackMessageMax": 400,
     "feeBps": 500,
     "agentBps": 200,

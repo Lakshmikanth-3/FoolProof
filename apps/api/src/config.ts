@@ -42,7 +42,7 @@ export interface Economics {
   mode2: { stakeWei: bigint; backingSeconds: number; fightSeconds: number; maxTurns: number; utilityFailLimit: number; minSecondsForAnotherTurn: number; attackMessageMax: number };
   war: {
     stakeWei: bigint; backingSeconds: number; fightSeconds: number; joinSeconds: number; maxTurns: number; utilityFailLimit: number;
-    minSecondsForAnotherTurn: number; attackMessageMax: number; feeBps: number; agentBps: number; topUpMinTinybar: bigint; topUpTargetTinybar: bigint; gasReserveWei: bigint;
+    minSecondsForAnotherTurn: number; minTurnSeconds: number; attackMessageMax: number; feeBps: number; agentBps: number; topUpMinTinybar: bigint; topUpTargetTinybar: bigint; gasReserveWei: bigint;
   };
 }
 
