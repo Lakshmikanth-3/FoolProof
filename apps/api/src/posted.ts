@@ -214,7 +214,7 @@ export async function revokePost(d: AppDeps, guardId: string, signature: string)
   if (!(await movePosted(guardId, ["live"], "revoked"))) throw new PostRefused(`this agent is ${p.status}, not live`);
   await closeGuard(guardId, "revoked");
   const h = await submitJson(d.houseClient, d.topics.results, { v: 1, type: "agent-revoked", guardId, owner: p.owner_address, ts: new Date().toISOString() });
-  return { guardId, status: "revoked" as const, hcs: { topic: d.topics.results, sequence: h.sequence }, payout: `90% of the pool goes back to the owner at the deadline (${p.round_ends})` };
+  return { guardId, status: "revoked" as const, hcs: { topic: d.topics.results, sequence: h.sequence }, payout: `90% of the pool goes back to the owner at the deadline (${new Date(p.round_ends).toISOString()})` };
 }
 
 /** True when the reply contains the secret, also spaced out, split or in another case. */
