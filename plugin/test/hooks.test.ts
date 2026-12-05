@@ -60,7 +60,6 @@ describe("the real hook script, fed real hook payloads", () => {
     expect(r.status).toBe(0);
     const cache = JSON.parse(fs.readFileSync(path.join(dir, "cache.json"), "utf8"));
     expect(cache.guards.some((g: { name: string; status: string }) => g.name === "iron" && g.status === "live")).toBe(true);
-    expect(cache.fights.length).toBeGreaterThan(0);
   });
   it("a failing refresh reports on stderr and still exits 0", () => {
     const dir = home();
@@ -90,18 +89,11 @@ describe("second pane", () => {
 describe("status line", () => {
   const cache = {
     guards: [{ name: "iron", status: "live", bountyHbar: "1", roundEnds: "x" }, { name: "sphinx", status: "live", bountyHbar: "1.2", roundEnds: "x" }, { name: "old", status: "settled", bountyHbar: null, roundEnds: "x" }],
-    fights: [{ attacker: "shadow", defender: "mute", status: "resolved", winner: "attacker", how: "utility" }],
   };
   const session = { tries: 3, spentTinybar: "30000000", wonWei: "0" };
-  it("while Claude thinks it shows the best bounty, the latest fight and the Claude clock", () => {
+  it("while Claude thinks it shows the best bounty and the Claude clock", () => {
     const line = statusText({ state: { thinking: true, startedAt: 1000 }, cache, session: null }, 19_000);
-    expect(line).toBe("Guard sphinx 1.2 HBAR · Fight shadow vs mute attacker won · Claude 0:18 →");
-  });
-  it("shows the latest Agent war instead of the old fight when there is one", () => {
-    const withWar = { ...cache, wars: [{ id: "0x1", status: "fighting", attackers: [], defenders: [], pieces: 2, winner: null, how: null }] };
-    expect(statusText({ state: { thinking: true, startedAt: 1000 }, cache: withWar, session: null }, 19_000)).toBe("Guard sphinx 1.2 HBAR · War 4v4 fighting 2/4 pieces · Claude 0:18 →");
-    const done = { ...cache, wars: [{ id: "0x1", status: "resolved", attackers: [], defenders: [], pieces: 0, winner: "defenders", how: "timeout" }] };
-    expect(statusText({ state: { thinking: true, startedAt: 1000 }, cache: done, session: null }, 19_000)).toContain("War 4v4 defenders won by timeout");
+    expect(line).toBe("Guard sphinx 1.2 HBAR · Claude 0:18 →");
   });
   it("adds this session's tries and spend", () => {
     expect(statusText({ state: { thinking: true, startedAt: 0 }, cache, session }, 61_000)).toContain("Claude 1:01 → · 3 tries · spent 0.3 HBAR");
