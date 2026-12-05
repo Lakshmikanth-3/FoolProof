@@ -452,4 +452,24 @@ header.nav { position: sticky; top: 0; z-index: 60; }
 .postform label { display: grid; gap: 6px; }
 .postform .inrow { display: flex; gap: 8px; align-items: center; }
 .postform .inrow .txt { flex: 1; }
+.postform fieldset label, .postform label.small { display: flex; gap: 10px; align-items: flex-start; }
+.postform fieldset label input[type="checkbox"], .postform label.small input[type="checkbox"] { margin-top: 3px; flex: none; }
+.postform fieldset { display: grid; gap: 10px; }
+.postform .problems { margin: 0; padding-left: 18px; color: var(--muted, #666); }
+.notfound { min-height: 50vh; display: grid; place-content: center; gap: 12px; text-align: center; }
 .notice { border: 1px solid #ff6a1a; background: #fff4ec; padding: 12px 14px; }
+
+/* breach timeline */
+.breach-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; justify-content: space-between; }
+.breach-steps { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+.breach-step { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 12px; border: 1px solid var(--line, #ddd); border-left: 4px solid var(--orange, #f60); background: var(--card, #fff); animation: breachIn .45s ease-out both; }
+.breach-step p { margin: 4px 0 0; }
+.breach-step .n { width: 28px; height: 28px; display: grid; place-content: center; font-weight: 700; border: 2px solid currentColor; }
+.breach-step.blocked { border-left-color: #1f9d55; }
+.breach-step.ask { border-left-color: #d64545; }
+.breach-step.paid { border-left-color: #c9a227; }
+.breach-step.missing { border-left-color: #999; opacity: .8; }
+.chainchip { font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+@keyframes breachIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .breach-step { animation: none; } }
+.breach .err { overflow-wrap: anywhere; white-space: pre-wrap; }
