@@ -10,6 +10,8 @@
  * - Money out to the inference relay is an inference cost.
  * - Money out to the house is the fee-split distribution (house and pool share). It is not an operating cost.
  * - Network fees the agent paid as transaction payer are costs.
+ * - Money out to a known OUTSIDE AI seller (e.g. Rhizo) is an inference cost too (`opts.outsideAi`).
+ * - A profit sweep (memo "fp sweep poster" / "fp sweep foolproof") is a profit distribution, not a cost.
  * - Any other money out is listed as "other-out", with its counterparty.
  */
 
@@ -26,7 +28,7 @@ export interface MirrorTransaction {
 
 export interface OwnWallet { id: string; role: string }
 
-export type LineKind = "revenue" | "revenue-own" | "funding" | "inference-cost" | "network-fee" | "split-out" | "other-out";
+export type LineKind = "revenue" | "revenue-own" | "funding" | "inference-cost" | "network-fee" | "split-out" | "sweep-poster" | "sweep-foolproof" | "other-out";
 
 export interface LedgerLine {
   txId: string;
@@ -45,6 +47,8 @@ export interface LedgerTotals {
   inferenceCost: bigint;
   networkFees: bigint;
   splitOut: bigint;
+  sweepPoster: bigint;
+  sweepFoolproof: bigint;
   otherOut: bigint;
   /** revenueOutside − inferenceCost − networkFees − otherOut. Own money and split distributions are not counted. */
   profit: bigint;
@@ -71,8 +75,11 @@ function counterpartyOf(tx: MirrorTransaction, account: string, direction: "in" 
   return opposite[0]?.account ?? null;
 }
 
-export function buildLedger(account: string, txs: MirrorTransaction[], ownWallets: OwnWallet[]): { lines: LedgerLine[]; totals: LedgerTotals } {
+const memoOf = (tx: MirrorTransaction): string => (tx.memo_base64 ? (typeof atob === "function" ? atob(tx.memo_base64) : "") : "");
+
+export function buildLedger(account: string, txs: MirrorTransaction[], ownWallets: OwnWallet[], opts: { outsideAi?: string[] } = {}): { lines: LedgerLine[]; totals: LedgerTotals } {
   const roleOf = new Map(ownWallets.map((w) => [w.id, w.role]));
+  const outsideAi = new Set(opts.outsideAi ?? []);
   const lines: LedgerLine[] = [];
 
   for (const tx of txs) {
@@ -97,7 +104,9 @@ export function buildLedger(account: string, txs: MirrorTransaction[], ownWallet
     } else {
       const cp = counterpartyOf(tx, account, "out");
       const role = cp ? roleOf.get(cp) ?? null : null;
-      const kind: LineKind = role === "inference-relay" ? "inference-cost" : role === "house" ? "split-out" : "other-out";
+      const memo = memoOf(tx);
+      const kind: LineKind = memo.startsWith("fp sweep poster") ? "sweep-poster" : memo.startsWith("fp sweep foolproof") ? "sweep-foolproof"
+        : role === "inference-relay" || (cp !== null && outsideAi.has(cp)) ? "inference-cost" : role === "house" ? "split-out" : "other-out";
       lines.push({ ...base, kind, counterparty: cp, counterpartyRole: role, tinybar: -net });
     }
   }
@@ -110,6 +119,8 @@ export function buildLedger(account: string, txs: MirrorTransaction[], ownWallet
     inferenceCost: sum("inference-cost"),
     networkFees: sum("network-fee"),
     splitOut: sum("split-out"),
+    sweepPoster: sum("sweep-poster"),
+    sweepFoolproof: sum("sweep-foolproof"),
     otherOut: sum("other-out"),
     profit: 0n,
   };
