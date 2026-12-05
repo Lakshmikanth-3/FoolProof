@@ -444,3 +444,6 @@ footer.labfoot .fnote { padding: 16px 22px; }
 .piece:first-child { border-left-width: 1px; }
 .piece.got { background: #ff6a1a; color: #111; border-color: #ff6a1a; }
 @media (max-width: 720px) { .teams { grid-template-columns: 1fr; } }
+/* the settings panel must open above the page */
+header.nav { position: sticky; top: 0; z-index: 60; }
+.settings-panel { z-index: 70; background: #f4f4f2; color: #111; border-radius: 0; }
