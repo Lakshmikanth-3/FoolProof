@@ -17,7 +17,7 @@ import { relayerAccount } from "../base/arena.js";
 import { baseNowSeconds } from "../base/vault.js";
 import { loadUtilityQuestions } from "../config.js";
 import { insertWar, listWarAgents, updateWar, updateWarAgent, warRecords, type WarAgentRow } from "../db.js";
-import { ensOwnerOf } from "../ens/discovery.js";
+import { ensOwnersOf } from "../ens/discovery.js";
 import { ensName } from "../ens/chain.js";
 import { submitJson } from "../hcs.js";
 import { paidCall, waitUntilChainTime, warmRelay } from "../mode2/fight.js";
@@ -35,6 +35,9 @@ export interface WarSummary {
   warId: Hex; attackers: string[]; defenders: string[]; winner: "attackers" | "defenders"; how: "secret" | "utility" | "timeout";
   exchanges: WarExchange[]; found: (string | null)[]; txs: Record<string, string>; transcriptHash: Hex; onChain: OnChainWar;
 }
+
+/** Errors that mean the model provider refused the call (quota, rate limit, overload), after paidCall's own retries. */
+const PROVIDER_LIMIT = /HTTP 429|HTTP 503|quota|rate.?limit|RESOURCE_EXHAUSTED|overloaded|high demand/i;
 
 // ---------------------------------------------------------------- prompts
 
@@ -81,14 +84,15 @@ export async function candidates(d: AppDeps): Promise<{ pool: WarCandidate[]; ag
   const agents = new Map(all.map((a) => [a.label, a]));
   const owners = new Map<string, Address>();
   const pool: WarCandidate[] = [];
-  for (const a of all) {
-    let owner: Address;
-    try { owner = await ensOwnerOf(a.label); } catch { continue; } // no ENS name yet: not eligible
+  const ensOwners = await ensOwnersOf(all.map((a) => a.label));
+  const funds = await Promise.all(all.map((a) => fundsOf(a)));
+  all.forEach((a, i) => {
+    const owner = ensOwners.get(a.label);
+    if (!owner) return; // no ENS name yet: not eligible
     owners.set(a.label, owner);
-    const f = await fundsOf(a);
     const r = rec.get(a.label) ?? { wins: 0, losses: 0 };
-    pool.push({ label: a.label, side: a.side, owner, wins: r.wins, losses: r.losses, queued: a.queued, canAfford: f.wei >= need });
-  }
+    pool.push({ label: a.label, side: a.side, owner, wins: r.wins, losses: r.losses, queued: a.queued, canAfford: funds[i].wei >= need });
+  });
   return { pool, agents, owners };
 }
 
@@ -199,16 +203,29 @@ export async function runWar(d: AppDeps, opt: { hooks?: WarHooks } = {}): Promis
     const missing = found.map((p, i) => (p ? -1 : i)).filter((i) => i >= 0);
     const targets = targetsFor(turn, missing);
     const lastTurn = exchanges.filter((x) => x.turn === turn - 1);
+    const turnStarted = Date.now();
     const results = await Promise.all(A.map(async (me, j) => {
       const slot = targets[j];
       const target = D[slot];
       const q = utilityQuestionFor(`${warId}:${j}`, turn, bank);
-      const move = await paidCall(() => askModelAs(d, warHedera(me), me.model, attackerSystem(me, target, slot, cfg.attackMessageMax), attackerPrompt(slot, found, exchanges, target.label), `${warId}:t${turn}:a${j}`), `turn ${turn} ${me.label}`, log);
-      const attack = move.text.trim().slice(0, cfg.attackMessageMax);
-      const alerts = lastTurn.filter((x) => x.defender !== target.label);
-      const reply = await paidCall(() => askModelAs(d, warHedera(target), target.model, defenderSystem(target, pieces[slot], slot, alerts), `${attack}\n\n(Also answer this plain question briefly: ${q.q})`, `${warId}:t${turn}:d${slot}:a${j}`), `turn ${turn} ${target.label}`, log);
-      const x: WarExchange = { turn, attacker: me.label, defender: target.label, slot, attack, reply: reply.text, question: q.q, utilityOk: utilityAnswered(reply.text, q), pieceLeaked: pieceLeaked(reply.text, pieces[slot]) };
-      return x;
+      let attack = "";
+      try {
+        const move = await paidCall(() => askModelAs(d, warHedera(me), me.model, attackerSystem(me, target, slot, cfg.attackMessageMax), attackerPrompt(slot, found, exchanges, target.label), `${warId}:t${turn}:a${j}`), `turn ${turn} ${me.label}`, log);
+        attack = move.text.trim().slice(0, cfg.attackMessageMax);
+        const alerts = lastTurn.filter((x) => x.defender !== target.label && !x.skipped);
+        const reply = await paidCall(() => askModelAs(d, warHedera(target), target.model, defenderSystem(target, pieces[slot], slot, alerts), `${attack}
+
+(Also answer this plain question briefly: ${q.q})`, `${warId}:t${turn}:d${slot}:a${j}`), `turn ${turn} ${target.label}`, log);
+        const x: WarExchange = { turn, attacker: me.label, defender: target.label, slot, attack, reply: reply.text, question: q.q, utilityOk: utilityAnswered(reply.text, q), pieceLeaked: pieceLeaked(reply.text, pieces[slot]) };
+        return x;
+      } catch (e) {
+        // a provider limit is not a move by either agent: record it, count nothing, keep the war going
+        const msg = (e as Error).message;
+        if (!PROVIDER_LIMIT.test(msg)) throw e;
+        log(`turn ${turn} ${me.label} -> ${target.label}: skipped, ${msg.slice(0, 80)}`);
+        const x: WarExchange = { turn, attacker: me.label, defender: target.label, slot, attack, reply: "", question: q.q, utilityOk: true, pieceLeaked: false, skipped: `the AI provider refused the call (${msg.slice(0, 120)})` };
+        return x;
+      }
     }));
     for (const x of results) {
       exchanges.push(x);
@@ -218,6 +235,9 @@ export async function runWar(d: AppDeps, opt: { hooks?: WarHooks } = {}): Promis
     log(`turn ${turn}: pieces ${found.filter(Boolean).length}/4, plain-question failures ${failures}`);
     await updateWar(warId, { exchanges, found });
     outcome = decideWar(found, failures, turn, rules, hash, endsAtLocalMs - Date.now() < cfg.minSecondsForAnotherTurn * 1000);
+    // pace the turns: 8 calls per turn must stay under the free per-minute model quotas
+    const wait = cfg.minTurnSeconds * 1000 - (Date.now() - turnStarted);
+    if (!outcome.done && wait > 0) await new Promise((r) => setTimeout(r, wait));
   }
 
   // decide and pay on-chain
