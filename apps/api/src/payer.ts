@@ -11,6 +11,8 @@ import type { Account } from "./hedera.js";
 export function payingFetch(a: Account, maxTinybar: bigint): typeof fetch {
   const signer = createClientHederaSigner(a.id, a.key, { network: "hedera:testnet" });
   const client = x402Client.fromConfig({
+    // always pay in HBAR: sellers that also offer USDC (for example Rhizo) list it first, and our agents hold no USDC
+    paymentRequirementsSelector: (_v, accepts) => accepts.find((r) => r.network === "hedera:testnet" && r.asset === "0.0.0") ?? accepts[0],
     schemes: [{ network: "hedera:testnet", client: new ExactHederaScheme(signer) }],
     spendControls: { allowedAssets: [{ network: "hedera:testnet", asset: "0.0.0", maxAmountPerPayment: maxTinybar.toString() }] },
   });
