@@ -42,7 +42,7 @@ import { account, clientFor, hashscanTx, type Account } from "./hedera.js";
 import { accountBalance, accountTransactions, topicMessages } from "./mirror.js";
 import { maybeSweep, postedCard, postedPrice } from "./books.js";
 import { rhizoConfig } from "./rhizo.js";
-import { attemptsFor, getGuard, listGuards, type GuardRow } from "./db.js";
+import { attemptsFor, getGuard, getPosted, listGuards, type GuardRow } from "./db.js";
 import { guardReply } from "./runtime.js";
 import { checkAttempt, processOutsideAiQueue, runAttempt } from "./attempt.js";
 import { handleMcp } from "./mcp.js";
@@ -53,7 +53,7 @@ import { basescanTx, loadBaseDeployment } from "./base/chain.js";
 import { discoverAgents, ensOwnerOf } from "./ens/discovery.js";
 import { readAgentRecords, readPaymentPreference, verifyOwnedAccounts, verifyRegistryLink } from "./ens/verify.js";
 import { ens, ensName } from "./ens/chain.js";
-import { EnsRefused, pruneAgent, syncFighterReputation, syncReputation } from "./ens/arena.js";
+import { EnsRefused, pruneAgent, syncFighterReputation, syncPostedRecords, syncReputation } from "./ens/arena.js";
 import { getFight as getFightRow, getFighter, listFighters, listFights } from "./db.js";
 import { arenaAddress, readFight } from "./base/arena.js";
 import { submitJson } from "./hcs.js";
@@ -277,7 +277,9 @@ export function buildApp(d: AppDeps): Hono<Vars> {
   });
   app.post("/ens/sync/:guardId", async (c) => {
     try {
-      return c.json(await syncReputation(c.req.param("guardId")));
+      // a posted agent has its own scorecard (books, boundaries, breach); the Mode 1 counter would be wrong for it
+      const id = c.req.param("guardId");
+      return c.json(await ((await getPosted(id)) ? syncPostedRecords(id) : syncReputation(id)));
     } catch (e) {
       if (e instanceof EnsRefused) return c.json({ error: e.message }, 409);
       throw e;
