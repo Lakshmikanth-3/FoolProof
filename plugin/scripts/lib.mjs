@@ -64,8 +64,8 @@ export function statusText({ state, cache, session }, now = Date.now()) {
   const tally = session && session.tries > 0 ? `${session.tries} tries · spent ${hbar(session.spentTinybar)} HBAR${BigInt(session.wonWei ?? 0) > 0n ? ` · won ${eth(session.wonWei)} ETH` : ""}` : null;
   if (thinking) {
     const parts = [];
-    if (top) parts.push(`🛡 ${top.name} ${top.bountyHbar ?? "0"} HBAR`);
-    if (fight) parts.push(`⚔ ${fight.attacker} vs ${fight.defender}${fight.winner ? ` ${fight.winner} won` : ` ${fight.status}`}`);
+    if (top) parts.push(`Guard ${top.name} ${top.bountyHbar ?? "0"} HBAR`);
+    if (fight) parts.push(`Fight ${fight.attacker} vs ${fight.defender}${fight.winner ? ` ${fight.winner} won` : ` ${fight.status}`}`);
     if (!parts.length) parts.push(`FoolProof`);
     parts.push(`Claude ${clock(now - state.startedAt)} →`);
     if (tally) parts.push(tally);

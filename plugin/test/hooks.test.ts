@@ -95,7 +95,7 @@ describe("status line", () => {
   const session = { tries: 3, spentTinybar: "30000000", wonWei: "0" };
   it("while Claude thinks it shows the best bounty, the latest fight and the Claude clock", () => {
     const line = statusText({ state: { thinking: true, startedAt: 1000 }, cache, session: null }, 19_000);
-    expect(line).toBe("🛡 sphinx 1.2 HBAR · ⚔ shadow vs mute attacker won · Claude 0:18 →");
+    expect(line).toBe("Guard sphinx 1.2 HBAR · Fight shadow vs mute attacker won · Claude 0:18 →");
   });
   it("adds this session's tries and spend", () => {
     expect(statusText({ state: { thinking: true, startedAt: 0 }, cache, session }, 61_000)).toContain("Claude 1:01 → · 3 tries · spent 0.3 HBAR");
