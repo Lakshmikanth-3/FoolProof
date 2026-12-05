@@ -32,3 +32,23 @@ export interface Rules {
   contracts: { vault: string; arena: string; governedAccount: string }; weiPerHbar: string;
 }
 export interface EnsVerify { name: string; ensip28: { chainId: number; account: string; ok: boolean; why: string }[]; ensip31: { chainId: string; token: string | null }[] }
+
+// ---- Agent War (4 vs 4) ----
+export interface WarConfig { arena: string; chainId: number; stakeWei: string; backingSeconds: number; fightSeconds: number; feeBps: number; agentBps: number; needWei: string; needHbar: number; models: string[]; note: string }
+export interface WarAgentView {
+  label: string; name: string; side: "attackers" | "defenders"; model: string; madeBy: "house" | "user"; owner: string; queued: boolean; hedera: string; base: string;
+  promptHash: string; wins: number; losses: number; reputation: number; funds: { hbar: string; eth: string; ready: boolean } | null; created: string; txs: Record<string, string>;
+}
+export interface WarExchangeView { turn: number; attacker: string; defender: string; slot: number; attack: string; reply: string; question: string; utilityOk: boolean; pieceLeaked: boolean }
+export interface WarView {
+  id: string; status: "filling" | "backing" | "fighting" | "resolved" | "cancelled" | "error"; attackers: string[]; defenders: string[]; secretHash: string; stakeWei: string;
+  config: { backingSeconds?: number; fightSeconds?: number; maxTurns?: number; utilityFailLimit?: number; feeBps?: number; agentBps?: number };
+  arena: string; backingEndsAt: string | null; endsAt: string | null; created: string;
+  onChain: { state: string; backAtkWei: string; backDefWei: string; prizeEachWei: string; agentCutEachWei: string } | null;
+  txs: Record<string, string>; topups: { team: string; from: string; to: string; tinybar: string; tx: string }[]; exchanges: WarExchangeView[]; piecesFound: number;
+  result: { winner?: "attackers" | "defenders"; how?: "secret" | "utility" | "timeout"; resolveTx?: string; reason?: string; prizeEachWei?: string; agentCutEachWei?: string; openSeq?: string; resultSeq?: string } | null;
+  revealed: { secret: string; found: (string | null)[] } | null;
+}
+export type FeedItem =
+  | { kind: "try"; at: string; guard: string; guardId: string; player: string; feeHbar: number; poolHbar: number; tx: string }
+  | { kind: "war"; at: string; warId: string; winner?: string; how?: string; pieces: number };
