@@ -313,8 +313,11 @@ test.describe("the two games", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bounty");
     const cards = page.locator(".acard");
     expect(await cards.count()).toBeGreaterThan(0);
-    await page.getByLabel("Find an agent by ENS name").fill("sphinx.foolproof.eth");
-    await expect(cards).toHaveCount(1);
+    // typing before React has hydrated the page is lost, so type again until the filter applies
+    await expect(async () => {
+      await page.getByLabel("Find an agent by ENS name").fill("sphinx.foolproof.eth");
+      await expect(cards).toHaveCount(1, { timeout: 1000 });
+    }).toPass({ timeout: 20_000 });
     await expect(cards.first()).toHaveAttribute("href", /^\/mode1\/g-/);
     await page.getByLabel("Find an agent by ENS name").fill("nobody-here.eth");
     await expect(page.getByText("No guard matches")).toBeVisible();
@@ -355,3 +358,33 @@ test.describe("the two games", () => {
     await expect(page.getByRole("link", { name: "Connect a wallet" })).toHaveAttribute("href", "/wallet");
   });
 });
+
+test.describe("post your agent (Phase G1)", () => {
+  test("the post form explains the money and stays locked until it is complete", async ({ page }) => {
+    const problems = watch(page);
+    await page.goto("/post");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Post");
+    const send = page.getByRole("button", { name: "Sign and fund my agent" });
+    await expect(send).toBeDisabled();
+    await expect(page.getByText(/you get 90% of the pool/i)).toBeVisible();
+    await page.getByPlaceholder("paybot").fill("my-shop-bot");
+    await page.getByLabel(/Instructions/).fill("You are the support agent of a shop. Help with orders politely.");
+    await page.getByLabel(/I understand/).check();
+    await expect(send).toBeEnabled();
+    expect(problems).toEqual([]);
+  });
+
+  test("the live terms and an outside owner's agents come from the API", async ({ page }) => {
+    const terms = await api<{ payout: { unbroken: string }; vault: string }>("/post/terms");
+    expect(terms.payout.unbroken).toContain("90%");
+    expect(terms.vault).toMatch(/^0x[0-9a-fA-F]{40}$/);
+    const posted = await api<{ guards: { id: string; owner: string }[] }>("/guards");
+    const outside = posted.guards.find((g) => /^0x/.test(g.owner));
+    test.skip(!outside, "no posted agent yet");
+    const me = await api<{ agents: { guardId: string }[] }>(`/me/${outside!.owner}`);
+    expect(me.agents.some((a) => a.guardId === outside!.id)).toBe(true);
+    await page.goto("/me");
+    await expect(page.getByRole("button", { name: "Connect wallet" })).toBeVisible();
+  });
+});
+
