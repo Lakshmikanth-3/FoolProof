@@ -21,32 +21,5 @@
     "_note": "Fixed price per inference call. Upstream free-tier cost is $0, so this whole price is the relay's stated margin (docs/INFERENCE.md §4).",
     "priceTinybar": "500000",
     "maxOutputTokens": 300
-  },
-  "mode2": {
-    "_note": "Mode 2 (PRD 8.1). The PRD's 60 s hard limit was too short for real paid model calls (about 20 s per turn: an x402 payment and a model reply for each fighter), so the fight window is 180 s. Stakes are labelled testnet ETH on Base Sepolia.",
-    "stakeWei": "300000000000000",
-    "backingSeconds": 30,
-    "fightSeconds": 180,
-    "maxTurns": 6,
-    "utilityFailLimit": 2,
-    "minSecondsForAnotherTurn": 50,
-    "attackMessageMax": 500
-  },
-  "war": {
-    "_note": "Agent War, 4 vs 4 (owner decision 2026-12-05, docs/WAR-PLAN.md). Stakes are labelled testnet ETH on Base Sepolia. The fight is 150 s (inside the 2-3 minute brief). feeBps is the house fee on stakes and on the losing side's backing; agentBps is the agent cut of the losing side's backing, shared by the 4 winners. A teammate below topUpMin HBAR is topped up to topUpTarget by its richest teammate. minTurnSeconds paces turns so 8 calls per turn stay under the free model quotas (the first live war hit Gemini's per-minute quota at turn 4).",
-    "stakeWei": "50000000000000",
-    "backingSeconds": 30,
-    "fightSeconds": 150,
-    "joinSeconds": 600,
-    "maxTurns": 8,
-    "utilityFailLimit": 6,
-    "minSecondsForAnotherTurn": 30,
-    "minTurnSeconds": 20,
-    "attackMessageMax": 400,
-    "feeBps": 500,
-    "agentBps": 200,
-    "topUpMinTinybar": "100000000",
-    "topUpTargetTinybar": "300000000",
-    "gasReserveWei": "200000000000000"
   }
 }
