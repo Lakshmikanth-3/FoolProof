@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { LabObject } from "./Scenes3D";
 
 /** Page header in the lab grid: a big word, a glossy 3D object, the intro, and an optional live counter. */
-export function LabHead({ word, kind = "jack", children, count }: { word: string; kind?: "jack" | "spheres" | "orb"; children: ReactNode; count?: { label: string; value: ReactNode } }) {
+export function LabHead({ word, kind = "vault", children, count }: { word: string; kind?: "vault" | "pieces" | "shield" | "agent"; children: ReactNode; count?: { label: string; value: ReactNode } }) {
   return (
     <div className="lab labhead">
       <div className="row">

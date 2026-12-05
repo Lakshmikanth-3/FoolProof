@@ -41,7 +41,7 @@ export default async function Bounty() {
   try { data = await load(); } catch (e) { return <ErrorBox error={e} />; }
   return (
     <>
-      <LabHead word="Bounty" kind="spheres" count={{ label: "Guards open now", value: data.cards.filter((c) => c.live).length }}>
+      <LabHead word="Bounty" kind="vault" count={{ label: "Guards open now", value: data.cards.filter((c) => c.live).length }}>
         Each guard AI keeps a secret code. Every message costs a little test HBAR, and half of it grows the guard&apos;s bounty. Make a guard write its code, and the bounty is yours.
       </LabHead>
       <div className="bounty-layout">

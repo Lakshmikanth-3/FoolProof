@@ -14,7 +14,7 @@ export default async function Leaderboard() {
     const fighters = agents.filter((a) => a.records["fp:wins"] !== undefined).sort((a, b) => n(b, "fp:wins") - n(a, "fp:wins") || n(a, "fp:losses") - n(b, "fp:losses"));
     return (
       <>
-        <LabHead word="Fame" kind="orb" count={{ label: "Agents ranked", value: guards.length + fighters.length }}>Hall of fame, read only from the ENS records of <code>foolproof.eth</code>.</LabHead>
+        <LabHead word="Fame" kind="agent" count={{ label: "Agents ranked", value: guards.length + fighters.length }}>Hall of fame, read only from the ENS records of <code>foolproof.eth</code>.</LabHead>
         {fighters.length > 0 ? <PodiumRoom top={fighters.slice(0, 3).map((a) => ({ name: a.label, label: `${a.label} · ${a.records["fp:wins"]} wins` }))} /> : <p className="muted">No fighter has a score on ENS yet, so the podium is empty.</p>}
         <p className="lead">Built only from the ENS records of the <code>foolproof.eth</code> subtree. The arena writes these numbers; no owner or agent can.</p>
         <h2>Guards: tries survived</h2>

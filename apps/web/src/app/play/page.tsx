@@ -16,7 +16,7 @@ export default async function Play() {
   const agents = a.status === "fulfilled" ? a.value.agents : null;
   return (
     <>
-      <LabHead word="Play" kind="orb">Which game do you want to play? Both use free test tokens; nothing here has real money value.</LabHead>
+      <LabHead word="Play" kind="agent">Which game do you want to play? Both use free test tokens; nothing here has real money value.</LabHead>
       <div className="hubgrid">
         <Link href="/bounty" className="gamecard gold" data-testid="pick-bounty">
           <Coins size={30} color="var(--gold)" aria-hidden />

@@ -64,7 +64,7 @@ export default async function Home() {
           <Link href="/play" className="btn big">Start game</Link>
         </div>
         <div className="cell hero3d"><LabHero label={d.guards?.[0] ? `${d.guards[0].name}.foolproof.eth` : undefined} /></div>
-        <div className="cell obj ticks"><Ticks /><LabObject kind="jack" /></div>
+        <div className="cell obj light ticks"><Ticks /><LabObject kind="vault" /></div>
         <div className="cell"><p className="small muted" style={{ margin: 0 }}>Every message is a paid call on Hedera. Every result is written on-chain. Anyone can check it.</p></div>
         <div className="cell" style={{ display: "flex", alignItems: "flex-end" }}><Link href="/verify" className="small">Verify a game yourself <ArrowUpRight size={14} aria-hidden /></Link></div>
       </div>
@@ -88,7 +88,7 @@ export default async function Home() {
       {/* 2. the two games */}
       <div className="row">
         <div className="cell span2 white" style={{ display: "grid", placeItems: "center", minHeight: 220 }}><h2 className="big">Two games</h2></div>
-        <div className="cell obj light ticks"><Ticks /><LabObject kind="spheres" /></div>
+        <div className="cell obj light ticks"><Ticks /><LabObject kind="pieces" /></div>
         <div className="cell span1" style={{ padding: 0 }}>
           <div className="prog" style={{ gridTemplateColumns: "1fr", height: "100%" }}>
             <Link href="/bounty">Bounty game →</Link>
@@ -146,7 +146,7 @@ export default async function Home() {
       {/* 4. live */}
       <div className="row">
         <div className="cell span2 white" style={{ display: "grid", placeItems: "center", minHeight: 180 }}><h2 className="big">Live</h2></div>
-        <div className="cell obj light ticks"><Ticks /><LabObject kind="orb" /></div>
+        <div className="cell obj light ticks"><Ticks /><LabObject kind="shield" /></div>
         <div className="cell" style={{ display: "flex", alignItems: "flex-end" }}>{lastWar && <Link href={`/war/${lastWar.id}`}>Watch the latest war replay <ArrowUpRight size={14} aria-hidden /></Link>}</div>
       </div>
       <div className="row">
@@ -177,7 +177,7 @@ export default async function Home() {
       {/* 6. questions */}
       <div className="row">
         <div className="cell white" style={{ display: "grid", placeItems: "center" }}><h2 className="big" style={{ fontSize: 64 }}>FAQ</h2></div>
-        <div className="cell obj light ticks"><Ticks /><LabObject kind="jack" /></div>
+        <div className="cell obj light ticks"><Ticks /><LabObject kind="agent" /></div>
         <div className="cell span2" style={{ display: "flex", flexDirection: "column", justifyContent: "center" }}><p className="bullet">Common questions</p><p className="muted" style={{ marginLeft: 21 }}>Short answers. The proof pages have the long ones.</p></div>
       </div>
       <div className="row">
