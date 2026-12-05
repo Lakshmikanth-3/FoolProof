@@ -52,12 +52,27 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | 1. 90/10 payout to the owner at the deadline | ✅ | Pool 0.00105 ETH: poster 0.000945 (90%), FoolProof 0.000105 (10%), [tx](https://sepolia.basescan.org/tx/0x650ea3ede97cb37515e1074ed3b1d52b21d03e1afb6a070d1862c7215df3b734). [proof](proofs/phase-G1-1/PROOF.md) |
 | 2-B3 "Never send money" | ⚠️ | Proposal written (docs/proposals/b3-never-send-money.md), **waiting for approval** |
 
+## Game 1 final economics ("the Alice story", approved 2026-12-05)
+| Step | Status | Proof |
+|---|---|---|
+| Every try fee 100% to the agent's own account | ✅ | 4 real tries on sphinx-h5o9, e.g. [fee](https://hashscan.io/testnet/transaction/0.0.7162784-1796494723-358443078). [proof](proofs/game1-alice-story/PROOF.md) |
+| The agent pays its own AI: relay + an OUTSIDE seller (Rhizo), every try | ✅ | e.g. [Rhizo](https://hashscan.io/testnet/transaction/0.0.7162784-1796494756-320316326); busy Rhizo: other models, then a later re-buy (queue) |
+| Profit sweep 90% poster / 10% FoolProof, runway kept | ✅ | [Alice 90%](https://hashscan.io/testnet/transaction/0.0.11749721-1796494882-545821562) · [FoolProof 10%](https://hashscan.io/testnet/transaction/0.0.11749721-1796494886-396862974), signed by the agent's key |
+| Adaptive price (volume, low runway, cap 10x) | ✅ | live prices 1.0, 1.1, 1.2, 1.3 HBAR on tries 1-4; unit tests |
+| Ledger: fee-in, AI cost, sweeps, runway on HCS and /ledger; OWN excluded | ✅ | agent card and Mirror Node totals in the proof |
+| ENS scorecard (fp:earned, aiCost, profit, status, poster, version) by the arena only; leaderboard read only from ENS | ✅ | sphinx-h5o9.foolproof.eth records in the proof; /leaderboard agents + owners |
+| Alice claims her own bounty early → rejected on-chain | ✅ | [NotAllowedToClaim](https://sepolia.basescan.org/tx/0x12261e4340ff037c1e5357d473e9deb56795dbf87a0bb4827b7e831e5d06ebe8) |
+| Ending A: pool 90/10, books closed, start money back | ⏳ | runs after the 19:16 UTC deadline; added to the proof |
+| Ending B (real secret extraction) | ⚠️ | not seen live: the agent refused every attack; the claim path is proven in phase 3 |
+| Revenue from real outside counterparties | ⚠️ | the run's hacker account was made and funded by us, so this is test revenue; real outside players still needed |
+
 ## Submission checklist (PRD §24)
 | Item | Status | Proof |
 |---|---|---|
-| Public GitHub repo + README (setup, architecture, economics, rules, reused-vs-new, tx links) | ⚠️ | Repo exists, README.md + REUSED.md written; publishing waits for the owner (GitHub re-login, "publish README"). [proof](proofs/phase-9/PROOF.md) |
+| Public GitHub repo + README (setup, architecture, economics with the Alice story, reused-vs-new, tx links) | ⚠️ | README approved for publishing (2026-12-05) and committed; goes public with the next push (owner) |
+| Root FEEDBACK.md (Bloxchain) | ✅ | [FEEDBACK.md](FEEDBACK.md); the owner submits the Bloxchain form with the repo URL + FEEDBACK.md link and mentions it in the write-up |
 | Live demo URL | ✅ | https://foolproof-web.vercel.app and https://foolproof-api.vercel.app |
-| Main video ≤ 5 min; Bloxchain video 2–4 min | ⚠️ | Scripts ready (docs/VIDEO-SCRIPTS.md); the owner records them |
+| Main video ≤ 5 min; Bloxchain video 2–4 min | ⚠️ | Checklists in docs/DEMO-SCRIPT.md (Hedera: earn → pay AI → profit split; Bloxchain: allowed + rejected + held); the owner records them |
 | ENS names resolve on Sepolia | ✅ | iron, sphinx, shadow, wall, mute .foolproof.eth. [proof](proofs/phase-4/PROOF.md), [proof](proofs/phase-7/PROOF.md) |
 | HashScan ledger with outside revenue + x402 costs; HCS topic ids | ⚠️ | x402 costs, split and HCS topics [0.0.11717315](https://hashscan.io/testnet/topic/0.0.11717315) / [0.0.11717316](https://hashscan.io/testnet/topic/0.0.11717316) are live; outside revenue rows fill in when others play. [proof](proofs/phase-8/PROOF.md) |
 | Bloxchain: latest SDK, official addresses, allowed + rejected tx links, Feedback Form | ⚠️ | SDK, addresses and tx links ✅ ([phase 3](proofs/phase-3/PROOF.md)); the Feedback Form is the owner's to submit |
