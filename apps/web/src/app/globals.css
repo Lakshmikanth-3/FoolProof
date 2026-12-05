@@ -436,3 +436,11 @@ footer.labfoot .fnote { padding: 16px 22px; }
 .seg button { border-radius: 0; padding: 10px 18px; font: 500 13px var(--ui); letter-spacing: .5px; text-transform: uppercase; color: var(--text); }
 .seg button[aria-pressed="true"] { background: var(--orange); color: #121212; }
 .iconbtn { border-radius: 0 !important; }
+
+/* lab: square war boxes */
+.lab .team, .team { border-radius: 0; background: #f4f4f2; border: 1px solid #d6d6d2; }
+.team.atk { border-top: 3px solid #ff6a1a; } .team.def { border-top: 3px solid #0b7a6e; }
+.pieces { gap: 0; } .piece { border-radius: 0; border: 1px solid #d6d6d2; border-left-width: 0; background: #f4f4f2; text-transform: uppercase; letter-spacing: .08em; }
+.piece:first-child { border-left-width: 1px; }
+.piece.got { background: #ff6a1a; color: #111; border-color: #ff6a1a; }
+@media (max-width: 720px) { .teams { grid-template-columns: 1fr; } }
