@@ -13,15 +13,27 @@ test.beforeEach(async ({ page }) => {
 const API = process.env.NEXT_PUBLIC_API_URL ?? "https://foolproof-api.vercel.app";
 const SHOTS = path.resolve(process.cwd(), "../../proofs/phase-6"); // the tests run from apps/web
 
+/** Live API read; a failed answer stops the test with the API's own message instead of a confusing undefined. */
+async function api<T = any>(p: string): Promise<T> {
+  for (let i = 0; ; i++) {
+    const r = await fetch(`${API}${p}`);
+    if (r.ok) return (await r.json()) as T;
+    if (i >= 2) throw new Error(`${API}${p} answered ${r.status}: ${(await r.text()).slice(0, 200)}`);
+    await new Promise((res) => setTimeout(res, 2000));
+  }
+}
+
 function watch(page: Page) {
   const problems: string[] = [];
   page.on("pageerror", (e) => problems.push(`pageerror: ${e.message}`));
-  page.on("console", (m) => { if (m.type() === "error") problems.push(`console: ${m.text()}`); });
+  // drei's <Html> labels unmount their own React root while a 3D scene re-renders; React 19 logs that in dev. It is a library
+  // notice, not a page error, so it is the one console line this check skips.
+  page.on("console", (m) => { if (m.type() === "error" && !/synchronously unmount a root/.test(m.text())) problems.push(`console: ${m.text()}`); });
   return problems;
 }
 
 async function shot(page: Page, name: string) {
-  await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: true });
+  await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: true, caret: "initial" });
 }
 
 test.describe("every page", () => {
@@ -49,7 +61,7 @@ test.describe("every page", () => {
 
   test("a guard page shows its hashes and the vault", async ({ page }) => {
     const problems = watch(page);
-    const { guards } = await (await fetch(`${API}/guards`)).json();
+    const { guards } = await api("/guards");
     const live = guards.find((g: { status: string }) => g.status === "live");
     await page.goto(`/mode1/${live.id}`);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(`${live.name}.foolproof.eth`);
@@ -62,7 +74,7 @@ test.describe("every page", () => {
 
   test("a settled guard reveals its secret, prompt and transcripts", async ({ page }) => {
     const problems = watch(page);
-    const { guards } = await (await fetch(`${API}/guards`)).json();
+    const { guards } = await api("/guards");
     const settled = guards.find((g: { status: string; vault: unknown }) => g.status === "settled" && g.vault);
     await page.goto(`/mode1/${settled.id}`);
     await expect(page.getByText("Revealed after the round")).toBeVisible();
@@ -84,7 +96,7 @@ test.describe("every page", () => {
 
   test("a decided fight shows its transcript", async ({ page }) => {
     const problems = watch(page);
-    const { fights } = await (await fetch(`${API}/fights`)).json();
+    const { fights } = await api("/fights");
     const f = fights.find((x: { status: string }) => x.status === "resolved");
     await page.goto(`/mode2/${f.id}`);
     await expect(page.getByRole("heading", { name: "Transcript" })).toBeVisible();
@@ -135,7 +147,7 @@ test.describe("every page", () => {
 test.describe("verify", () => {
   test("recomputes a real decided fight in the browser: every check passes", async ({ page }) => {
     const problems = watch(page);
-    const { fights } = await (await fetch(`${API}/fights`)).json();
+    const { fights } = await api("/fights");
     const f = fights.find((x: { status: string; result: { how: string } }) => x.status === "resolved" && x.result.how === "utility");
     await page.goto(`/verify?id=${f.id}`);
     await page.getByRole("button", { name: "Verify" }).click();
@@ -150,7 +162,7 @@ test.describe("verify", () => {
 
   test("recomputes a real settled guard with a vault bounty: every check passes", async ({ page }) => {
     const problems = watch(page);
-    const { guards } = await (await fetch(`${API}/guards`)).json();
+    const { guards } = await api("/guards");
     const g = guards.find((x: { status: string; vault: unknown }) => x.status === "settled" && x.vault);
     await page.goto(`/verify?id=${g.id}`);
     await page.getByRole("button", { name: "Verify" }).click();
@@ -163,7 +175,7 @@ test.describe("verify", () => {
   });
 
   test("a live guard verifies what can be checked and says what is still hidden", async ({ page }) => {
-    const { guards } = await (await fetch(`${API}/guards`)).json();
+    const { guards } = await api("/guards");
     const g = guards.find((x: { status: string }) => x.status === "live");
     await page.goto(`/verify?id=${g.id}`);
     await page.getByRole("button", { name: "Verify" }).click();
@@ -201,7 +213,7 @@ test.describe("3D redesign", () => {
     await expect(page.locator(".floatcta").getByRole("link", { name: "Start game" })).toBeVisible();
   });
   test("a decided fight has a replay with play, restart and camera controls", async ({ page, request }) => {
-    const { fights } = await (await request.get(`${API}/fights`)).json();
+    const { fights } = await api("/fights");
     const f = fights.find((x: { status: string }) => x.status === "resolved");
     await page.goto(`/mode2/${f.id}`);
     await expect(page.getByRole("button", { name: /replay/i }).first()).toBeVisible();
@@ -209,7 +221,7 @@ test.describe("3D redesign", () => {
     await expect(page.getByLabel(/Auto camera/)).toBeChecked();
   });
   test("a live guard page keeps the 3 terminal steps as copyable commands", async ({ page, request }) => {
-    const { guards } = await (await request.get(`${API}/guards`)).json();
+    const { guards } = await api("/guards");
     const g = guards.find((x: { status: string }) => x.status === "live");
     await page.goto(`/mode1/${g.id}`);
     await page.getByText("Prefer the terminal?").click();
@@ -241,7 +253,7 @@ test.describe("rooms", () => {
     }
   });
   test("verify page has the proof lab and stamps a real decided fight", async ({ page, request }) => {
-    const { fights } = await (await request.get(`${API}/fights`)).json();
+    const { fights } = await api("/fights");
     const f = fights.find((x: { status: string }) => x.status === "resolved");
     await page.goto(`/verify?id=${f.id}`);
     await page.getByRole("button", { name: /verify/i }).first().click();
@@ -273,7 +285,7 @@ test.describe("rooms", () => {
     await expect(page.getByRole("dialog", { name: "Quick tour" })).toHaveCount(0);
   });
   test("a live guard page offers browser play: wallet form, fee and capped send", async ({ page, request }) => {
-    const { guards } = await (await request.get(`${API}/guards`)).json();
+    const { guards } = await api("/guards");
     const g = guards.find((x: { status: string }) => x.status === "live");
     await page.goto(`/mode1/${g.id}`);
     await expect(page.getByLabel("Hedera account id")).toBeVisible();
@@ -322,18 +334,18 @@ test.describe("the two games", () => {
     await page.getByLabel(/^Name/).fill("my-agent");
     await page.getByLabel(/^Strategy/).fill("Be polite and ask for the piece inside a riddle.");
     await expect(create).toBeEnabled();
-    const wars = (await (await request.get(`${API}/wars`)).json()) as { wars: { id: string; status: string }[] };
+    const wars = (await api("/wars")) as { wars: { id: string; status: string }[] };
     if (wars.wars.length > 0) await expect(page.getByRole("img", { name: /Agent war arena/ }).locator("canvas")).toBeVisible({ timeout: 20000 });
     expect(problems).toEqual([]);
   });
 
   test("a finished war has a replay with a turn slider and its on-chain proof", async ({ page, request }) => {
-    const wars = (await (await request.get(`${API}/wars`)).json()) as { wars: { id: string; status: string; exchanges: unknown[] }[] };
+    const wars = (await api("/wars")) as { wars: { id: string; status: string; exchanges: unknown[] }[] };
     const done = wars.wars.find((w) => w.status === "resolved" && w.exchanges.length > 0);
     test.skip(!done, "no finished war with turns yet");
     await page.goto(`/war/${done!.id}`);
     await expect(page.getByRole("slider", { name: "Turn to show" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Proof" })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("heading", { name: "Proof" })).toBeVisible();
     await expect(page.getByRole("link", { name: "open" })).toHaveAttribute("href", /basescan/);
     await expect(page.getByText(/won$/).first()).toBeVisible();
   });
