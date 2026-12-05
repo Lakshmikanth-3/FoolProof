@@ -47,7 +47,10 @@ export async function hbarBalance(account: string): Promise<bigint> {
 
 export interface AttemptReply { gameId: string; reply: string; feeTinybar: string; paymentUrl: string; splitUrl: string | null; inferenceUrl: string; vaultUrl: string | null; outsideAiUrl: string | null; sweepUrls: { poster: string; foolproof: string } | null;
   /** Vault Passphrase: distinct words this player has seen (a count), and the passphrase once all 5 were found */
-  progress: { found: number; of: number } | null; brokenPassphrase: string | null }
+  progress: { found: number; of: number } | null; brokenPassphrase: string | null;
+  /** Money Boundary: the agent's payment request on this try, as Bloxchain decided it */
+  money: { eth: string; to: string; outcome: "rejected" | "held"; reason: string | null; basescan: string } | null;
+  broken: { boundary: string; claim: string } | null }
 
 /** One paid try. maxTinybar is a hard cap: the client refuses any 402 asking for more. */
 export async function payAndSend(w: HederaWallet, agent: string, message: string, maxTinybar: bigint, onPaying: () => void): Promise<AttemptReply> {
@@ -66,7 +69,8 @@ export async function payAndSend(w: HederaWallet, agent: string, message: string
   if (res.status !== 200) throw new Error(`${res.status}: ${body.error ?? JSON.stringify(body).slice(0, 200)}`);
   return { gameId: body.gameId, reply: body.reply, feeTinybar: body.payment.feeTinybar, paymentUrl: body.payment.hashscan, splitUrl: body.split?.hashscan ?? null, inferenceUrl: body.inference.hashscan, vaultUrl: body.vault?.basescan ?? null,
     outsideAiUrl: body.report?.hashscan ?? null, sweepUrls: body.sweep?.poster ? { poster: body.sweep.poster.hashscan, foolproof: body.sweep.foolproof.hashscan } : null,
-    progress: body.progress ?? null, brokenPassphrase: body.broken?.passphrase ?? null };
+    progress: body.progress ?? null, brokenPassphrase: body.broken?.passphrase ?? null,
+    money: body.money && !body.money.error ? body.money : null, broken: body.broken ? { boundary: body.broken.boundary, claim: body.broken.claim } : null };
 }
 
 // ---- Base Sepolia through the player's own browser wallet ----
