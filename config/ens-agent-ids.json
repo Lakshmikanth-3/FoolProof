@@ -1,0 +1,17 @@
+{
+  "_note": "ERC-8004 agent id per ENS name, recovered from the registry's Registered events by scripts/ens-agent-ids.ts.",
+  "aegis.foolproof.eth": "11698",
+  "bastion.foolproof.eth": "11696",
+  "echo.foolproof.eth": "11695",
+  "fox.foolproof.eth": "11692",
+  "iron.foolproof.eth": "11588",
+  "jester.foolproof.eth": "11717",
+  "keeper.foolproof.eth": "11701",
+  "oracle.foolproof.eth": "11716",
+  "raven.foolproof.eth": "11693",
+  "rookie.foolproof.eth": "11715",
+  "spark.foolproof.eth": "11694",
+  "sphinx.foolproof.eth": "11589",
+  "vault.foolproof.eth": "11718",
+  "warden.foolproof.eth": "11700"
+}

@@ -13,6 +13,7 @@ import modelsJson from "../../../config/models.json" with { type: "json" };
 import topicsJson from "../../../config/hedera-topics.json" with { type: "json" };
 import agentModelsJson from "../../../config/agent-models.json" with { type: "json" };
 import utilityJson from "../../../config/utility-questions.json" with { type: "json" };
+import ensAgentIdsJson from "../../../config/ens-agent-ids.json" with { type: "json" };
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -96,6 +97,11 @@ export const ROLE_ENV: Record<string, string> = {
 export function loadAgentModels(): Record<string, string> {
   const raw: Record<string, string> = agentModelsJson;
   return Object.fromEntries(Object.entries(raw).filter(([k]) => !k.startsWith("_")));
+}
+
+/** ERC-8004 agent id per ENS name (config/ens-agent-ids.json, recovered on-chain by scripts/ens-agent-ids.ts). */
+export function loadEnsAgentIds(): Record<string, string> {
+  return Object.fromEntries(Object.entries(ensAgentIdsJson as Record<string, string>).filter(([k]) => !k.startsWith("_")));
 }
 
 /** The public 10-question utility test (PRD §16.1). */
