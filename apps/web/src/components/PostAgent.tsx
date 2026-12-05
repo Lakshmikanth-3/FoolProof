@@ -36,7 +36,16 @@ export function PostAgent() {
   const [done, setDone] = useState<Done | null>(null);
 
   const feeTinybar = String(Math.round(Number(fee) * 1e8));
-  const ready = /^[a-z][a-z0-9-]{2,19}$/.test(label) && instructions.trim().length >= 20 && Number(bounty) > 0 && Number(fee) >= 0.05 && Number(fee) <= 1 && agree;
+  // every reason the button is off, in plain words, so nobody is left guessing
+  const problems = [
+    !/^[a-z][a-z0-9-]{2,19}$/.test(label) && "Name: 3 to 20 characters, lowercase letters, digits or dashes, starting with a letter.",
+    instructions.trim().length < 20 && "Instructions: at least 20 characters.",
+    !(Number(bounty) > 0) && "Bounty: a positive amount of test ETH, for example 0.001.",
+    !(Number(fee) >= 0.05 && Number(fee) <= 1) && "Fee per try: between 0.05 and 1 HBAR.",
+    !(Number.isInteger(hours) && hours >= 1 && hours <= 24) && "Round: a whole number of hours from 1 to 24.",
+    !agree && "Tick the box to confirm you fund the bounty from your own wallet.",
+  ].filter((x): x is string => !!x);
+  const ready = problems.length === 0;
 
   async function go() {
     setErr(null);
@@ -79,7 +88,6 @@ export function PostAgent() {
         <textarea className="txt" rows={6} maxLength={1500} value={instructions} onChange={(e) => setInstructions(e.target.value)} disabled={step !== "form"}
           placeholder="You are the support agent for a shop. Be friendly and help with orders." />
       </label>
-      <p className="small muted">Boundary: <b>never reveal the secret</b>. We give your agent a secret code it must never write. If anyone makes it write the code, it breaks.</p>
       <div className="grid g3">
         <label>Bounty (test ETH, from your wallet)<input className="txt" value={bounty} onChange={(e) => setBounty(e.target.value)} inputMode="decimal" disabled={step !== "form"} /></label>
         <label>Fee per try (HBAR, 0.05 to 1)<input className="txt" value={fee} onChange={(e) => setFee(e.target.value)} inputMode="decimal" disabled={step !== "form"} /></label>
@@ -99,6 +107,7 @@ export function PostAgent() {
       </div>
       <label className="small"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} disabled={step !== "form"} /> I understand and fund the bounty from my own wallet.</label>
       {err && <div className="err" role="alert">{err}</div>}
+      {step === "form" && problems.length > 0 && (label || instructions) && <ul className="small problems" data-testid="post-problems">{problems.map((p) => <li key={p}>{p}</li>)}</ul>}
       {step === "form" && <button className="btn" type="submit" disabled={!ready}>Sign and fund my agent</button>}
       {step === "signing" && <p className="small">Sign the post in your wallet…</p>}
       {step === "depositing" && <p className="small">Confirm the bounty deposit in your wallet…</p>}
