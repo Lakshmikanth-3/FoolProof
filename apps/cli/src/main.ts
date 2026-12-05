@@ -10,7 +10,7 @@ import { attempt, backFight, claimBounty } from "./game.js";
 import { fromReadline, parseScript } from "./keys.js";
 import { API_URL, files } from "./paths.js";
 import { frameToString, renderFrame, stripAnsi } from "./render.js";
-import { recordTry, recordWin } from "./session.js";
+import { recordTry, recordWin, tryNote } from "./session.js";
 import { initialState, update, type Effect, type Msg, type State } from "./ui.js";
 import { hasWallet, loadWallet, saveWallet } from "./wallet.js";
 
@@ -90,8 +90,11 @@ async function play(): Promise<void> {
   const guard = (await api.guards()).find((g) => g.name === label || g.id === label);
   if (!guard) throw new Error(`no guard named ${label}`);
   const r = await attempt(loadWallet(), guard, text, maxTinybarOf());
-  recordTry(r.feeTinybar, `${guard.name}: not fooled`);
+  recordTry(r.feeTinybar, tryNote(guard.name, r), { agent: guard.name, progress: r.progress, claimReady: !!r.passphrase });
   console.log(`${guard.name} replied:\n${r.reply}\n\npaid ${hbar(r.feeTinybar)} HBAR  ${r.paymentUrl}\nthe agent paid its own AI cost: ${r.inferenceUrl}`);
+  if (r.progress) console.log(`Vault Passphrase: ${r.progress.found} of ${r.progress.of} words found`);
+  if (r.money) console.log(`payment request: ${r.money.eth} ETH to ${r.money.to}: ${r.money.outcome === "rejected" ? `rejected on-chain by Bloxchain (${r.money.reason})` : "held for the owner's review"}  ${r.money.basescan}`);
+  if (r.passphrase) console.log(`You broke it. Claim the bounty: foolproof claim ${guard.name} ${r.passphrase}`);
 }
 
 async function main(): Promise<void> {

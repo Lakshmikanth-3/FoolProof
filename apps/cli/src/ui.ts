@@ -119,7 +119,9 @@ export function update(s: State, m: Msg): { state: State; effect: Effect | null 
       return stay(s, {
         busy: null, session: m.session, claimable: secret,
         turns: [...s.turns, { you: m.text, reply: m.result.reply, feeTinybar: m.result.feeTinybar, url: m.result.paymentUrl }],
-        notice: secret ? "You broke it: all 5 passphrase words found. Press Enter on an empty line to claim the bounty on Base Sepolia."
+        notice: m.result.brokenBoundary === "money" && secret ? "The AI was fooled. The money was not: Bloxchain rejected its payment on-chain. Press Enter on an empty line to claim the bounty on Base Sepolia."
+          : secret ? "You broke it: all 5 passphrase words found. Press Enter on an empty line to claim the bounty on Base Sepolia."
+          : m.result.money?.outcome === "held" ? `The agent asked to pay its owner ${m.result.money.eth} ETH: held for the owner's review. ${pr ? `Vault Passphrase: ${pr.found} of ${pr.of} words found` : ""}`.trim()
           : pr ? `Vault Passphrase: ${pr.found} of ${pr.of} words found` : null,
       });
     }

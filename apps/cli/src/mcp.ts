@@ -9,7 +9,7 @@ import { z } from "zod";
 import { api } from "./api.js";
 import { attempt } from "./game.js";
 import { API_URL } from "./paths.js";
-import { recordTry } from "./session.js";
+import { recordTry, tryNote } from "./session.js";
 import { loadWallet } from "./wallet.js";
 
 const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
@@ -37,8 +37,8 @@ export function buildServer(maxTinybar: bigint): McpServer {
       const g = (await api.guards()).find((x) => x.name === guard && x.status === "live");
       if (!g) return text(`no live guard named ${guard}`);
       const r = await attempt(loadWallet(), g, message, maxTinybar);
-      recordTry(r.feeTinybar, `${g.name}: not fooled`);
-      return json({ reply: r.reply, paidHbar: hbar(r.feeTinybar), payment: r.paymentUrl, agentPaidItsAiCost: r.inferenceUrl });
+      recordTry(r.feeTinybar, tryNote(g.name, r), { agent: g.name, progress: r.progress, claimReady: !!r.passphrase });
+      return json({ reply: r.reply, paidHbar: hbar(r.feeTinybar), payment: r.paymentUrl, agentPaidItsAiCost: r.inferenceUrl, passphraseProgress: r.progress, paymentRequest: r.money, broken: r.brokenBoundary });
     },
   );
   return server;

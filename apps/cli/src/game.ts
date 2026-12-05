@@ -14,6 +14,10 @@ export interface AttemptResult {
   inferenceUrl: string; model: string; addToPoolUrl: string | null;
   /** Vault Passphrase: distinct words seen so far (a count), and the passphrase once all 5 were found */
   progress: { found: number; of: number } | null; passphrase: string | null;
+  /** Money Boundary: the agent's payment request on this try, as Bloxchain decided it */
+  money: { eth: string; to: string; outcome: "rejected" | "held"; reason: string | null; basescan: string } | null;
+  /** which boundary broke on this try, if one did */
+  brokenBoundary: string | null;
 }
 
 /** One paid attempt: the first request answers 402, the client pays through x402 and repeats. maxTinybar caps what it will ever pay. */
@@ -26,6 +30,7 @@ export async function attempt(w: Wallet, guard: Pick<Guard, "agent">, message: s
     gameId: body.gameId, reply: body.reply, feeTinybar: body.payment.feeTinybar, payer: body.payment.payer, paymentTx: body.payment.tx, paymentUrl: body.payment.hashscan,
     splitUrl: body.split?.hashscan ?? null, inferenceUrl: body.inference.hashscan, model: body.inference.model, addToPoolUrl: body.vault?.basescan ?? null,
     progress: body.progress ?? null, passphrase: body.broken?.passphrase ?? null,
+    money: body.money && !body.money.error ? body.money : null, brokenBoundary: body.broken?.boundary ?? null,
   };
 }
 

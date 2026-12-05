@@ -4,7 +4,7 @@ import { api } from "./api.js";
 import { buildCache, writeCache } from "./cache.js";
 import { attempt, backFight, claimBounty } from "./game.js";
 import { API_URL } from "./paths.js";
-import { readSession, recordTry, recordWin } from "./session.js";
+import { readSession, recordTry, recordWin, tryNote } from "./session.js";
 import type { Effect, Msg } from "./ui.js";
 import { loadWallet } from "./wallet.js";
 
@@ -34,7 +34,7 @@ export async function runEffect(e: Effect, ctx: { maxTinybar: bigint }): Promise
       case "attempt": {
         const w = loadWallet();
         const result = await attempt(w, e.guard, e.text, ctx.maxTinybar);
-        const session = recordTry(result.feeTinybar, `${e.guard.name}: not fooled`);
+        const session = recordTry(result.feeTinybar, tryNote(e.guard.name, result), { agent: e.guard.name, progress: result.progress, claimReady: !!result.passphrase });
         return { type: "attempted", guard: e.guard, text: e.text, result, session };
       }
       case "back": {
