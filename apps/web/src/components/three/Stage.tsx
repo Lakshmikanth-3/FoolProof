@@ -31,7 +31,7 @@ function hasWebGL(): boolean {
   }
 }
 
-export function Stage({ shot, children, label, fallback, height = 520 }: { shot: Shot; children: ReactNode; label: string; fallback: ReactNode; height?: number | string }) {
+export function Stage({ shot, children, label, fallback, height = 520, className = "", fov = 42 }: { shot: Shot; children: ReactNode; label: string; fallback: ReactNode; height?: number | string; className?: string; fov?: number }) {
   const [gl, setGl] = useState<boolean | null>(null);
   const [still, setStill] = useState(false);
   const [visible, setVisible] = useState(true);
@@ -49,11 +49,11 @@ export function Stage({ shot, children, label, fallback, height = 520 }: { shot:
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     setStill(mq.matches);
   }, []);
-  if (gl === false) return <div className="stage stage-fallback" role="img" aria-label={label}>{fallback}</div>;
+  if (gl === false) return <div className={`stage stage-fallback ${className}`} role="img" aria-label={label}>{fallback}</div>;
   return (
-    <div ref={box} className="stage" style={{ height }} role="img" aria-label={label}>
+    <div ref={box} className={`stage ${className}`} style={{ height }} role="img" aria-label={label}>
       {gl && (
-        <Canvas shadows={quality !== "low"} dpr={quality === "low" ? 1 : quality === "high" ? [1, 2] : [1, 1.5]} camera={{ position: shot.pos, fov: 42 }} frameloop={!visible ? "never" : still ? "demand" : "always"}>
+        <Canvas shadows={quality !== "low"} dpr={quality === "low" ? 1 : quality === "high" ? [1, 2] : [1, 1.5]} camera={{ position: shot.pos, fov }} frameloop={!visible ? "never" : still ? "demand" : "always"}>
           <AdaptiveDpr pixelated />
           <Rig shot={shot} still={still} />
           {children}
