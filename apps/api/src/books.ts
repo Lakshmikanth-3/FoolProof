@@ -54,7 +54,9 @@ export async function maybeSweep(d: AppDeps, guardId: string, opts: { force?: bo
   if (!agent) return null;
   const e = await economicsOf(d, p);
   const since = e.books.lastSweepAt ? Date.now() - new Date(e.books.lastSweepAt).getTime() : Date.now() - new Date(p.created_at).getTime();
-  if (!opts.force && !sweepDue(e.books.triesSinceSweep, since)) return null;
+  // G1_SWEEP_EVERY_TRIES lowers the trigger for a short live test run (the proof log says so); the default is 10
+  const every = Number(process.env.G1_SWEEP_EVERY_TRIES ?? "") || undefined;
+  if (!opts.force && !sweepDue(e.books.triesSinceSweep, since, every)) return null;
   const amount = sweepAmount({ balance: e.balance, unswept: e.unswept, runway: e.runway, min: opts.force ? 1n : undefined });
   if (amount <= 0n) return null;
   // claim the sweep in the books first, so two requests can never sweep the same profit

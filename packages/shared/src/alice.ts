@@ -38,8 +38,8 @@ export function sweepAmount(input: { balance: bigint; unswept: bigint; runway: b
   return s >= (input.min ?? MIN_SWEEP_TINYBAR) ? s : 0n;
 }
 
-export const sweepDue = (triesSinceSweep: number, msSinceSweep: number): boolean =>
-  triesSinceSweep >= SWEEP_EVERY_TRIES || (triesSinceSweep > 0 && msSinceSweep >= SWEEP_EVERY_MS);
+export const sweepDue = (triesSinceSweep: number, msSinceSweep: number, everyTries = SWEEP_EVERY_TRIES): boolean =>
+  triesSinceSweep >= everyTries || (triesSinceSweep > 0 && msSinceSweep >= SWEEP_EVERY_MS);
 
 /** Tries are paused when the balance is under PAUSE_BELOW_ANSWERS answers. */
 export const runwayPaused = (balance: bigint, avgCost: bigint): boolean => avgCost > 0n && balance < avgCost * BigInt(PAUSE_BELOW_ANSWERS);
