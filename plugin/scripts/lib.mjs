@@ -61,11 +61,13 @@ export function statusText({ state, cache, session }, now = Date.now()) {
   const live = (cache?.guards ?? []).filter((g) => g.status === "live");
   const top = [...live].sort((a, b) => Number(b.bountyHbar ?? 0) - Number(a.bountyHbar ?? 0))[0];
   const fight = (cache?.fights ?? [])[0];
+  const war = (cache?.wars ?? [])[0];
   const tally = session && session.tries > 0 ? `${session.tries} tries · spent ${hbar(session.spentTinybar)} HBAR${BigInt(session.wonWei ?? 0) > 0n ? ` · won ${eth(session.wonWei)} ETH` : ""}` : null;
   if (thinking) {
     const parts = [];
     if (top) parts.push(`Guard ${top.name} ${top.bountyHbar ?? "0"} HBAR`);
-    if (fight) parts.push(`Fight ${fight.attacker} vs ${fight.defender}${fight.winner ? ` ${fight.winner} won` : ` ${fight.status}`}`);
+    if (war) parts.push(warText(war));
+    else if (fight) parts.push(`Fight ${fight.attacker} vs ${fight.defender}${fight.winner ? ` ${fight.winner} won` : ` ${fight.status}`}`);
     if (!parts.length) parts.push(`FoolProof`);
     parts.push(`Claude ${clock(now - state.startedAt)} →`);
     if (tally) parts.push(tally);
@@ -75,6 +77,12 @@ export function statusText({ state, cache, session }, now = Date.now()) {
     return `FoolProof: Claude finished in ${clock(state.lastElapsedMs)} · ${tally ?? "no tries this session"}`;
   }
   return `FoolProof · ${live.length} live guard${live.length === 1 ? "" : "s"}${top ? ` · best bounty ${top.bountyHbar ?? "0"} HBAR` : ""} · run \`foolproof\``;
+}
+
+/** One war in a few words: a live war shows its phase and pieces, a finished one its winner. */
+export function warText(w) {
+  if (w.winner) return `War 4v4 ${w.winner} won by ${w.how}`;
+  return `War 4v4 ${w.status}${w.status === "fighting" ? ` ${w.pieces}/4 pieces` : ""}`;
 }
 
 /** Opens the second pane next to Claude when the player turned it on and the terminal can do it. Returns what it did. */
@@ -100,7 +108,8 @@ export async function refreshCache(api = API_URL) {
     if (!r.ok) throw new Error(`${api}${p} answered ${r.status}`);
     return r.json();
   };
-  const [{ guards }, { fights }, rules] = await Promise.all([get("/guards"), get("/fights"), get("/rules")]);
+  // an API without the Agent war answers /wars with 404: then there are simply no wars to show
+  const [{ guards }, { fights }, rules, { wars }] = await Promise.all([get("/guards"), get("/fights"), get("/rules"), get("/wars").catch(() => ({ wars: [] }))]);
   const rate = BigInt(rules.weiPerHbar);
   const toHbar = (wei) => {
     const scaled = (BigInt(wei) * 10000n) / rate;
@@ -110,6 +119,7 @@ export async function refreshCache(api = API_URL) {
   return {
     at: new Date().toISOString(),
     guards: guards.map((g) => ({ name: g.name, status: g.status, bountyHbar: g.vault?.poolWei ? toHbar(g.vault.poolWei) : null, roundEnds: g.roundEnds })),
+    wars: wars.filter((w) => ["backing", "fighting", "resolved"].includes(w.status)).slice(0, 5).map((w) => ({ id: w.id, status: w.status, attackers: w.attackers, defenders: w.defenders, pieces: w.piecesFound, winner: w.result?.winner ?? null, how: w.result?.how ?? null })),
     fights: fights.filter((f) => f.status !== "error").map((f) => ({ attacker: f.attacker, defender: f.defender, status: f.status, winner: f.result?.winner ?? null, how: f.result?.how ?? null })),
   };
 }

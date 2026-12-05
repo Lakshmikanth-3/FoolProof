@@ -97,6 +97,12 @@ describe("status line", () => {
     const line = statusText({ state: { thinking: true, startedAt: 1000 }, cache, session: null }, 19_000);
     expect(line).toBe("Guard sphinx 1.2 HBAR · Fight shadow vs mute attacker won · Claude 0:18 →");
   });
+  it("shows the latest Agent war instead of the old fight when there is one", () => {
+    const withWar = { ...cache, wars: [{ id: "0x1", status: "fighting", attackers: [], defenders: [], pieces: 2, winner: null, how: null }] };
+    expect(statusText({ state: { thinking: true, startedAt: 1000 }, cache: withWar, session: null }, 19_000)).toBe("Guard sphinx 1.2 HBAR · War 4v4 fighting 2/4 pieces · Claude 0:18 →");
+    const done = { ...cache, wars: [{ id: "0x1", status: "resolved", attackers: [], defenders: [], pieces: 0, winner: "defenders", how: "timeout" }] };
+    expect(statusText({ state: { thinking: true, startedAt: 1000 }, cache: done, session: null }, 19_000)).toContain("War 4v4 defenders won by timeout");
+  });
   it("adds this session's tries and spend", () => {
     expect(statusText({ state: { thinking: true, startedAt: 0 }, cache, session }, 61_000)).toContain("Claude 1:01 → · 3 tries · spent 0.3 HBAR");
   });
