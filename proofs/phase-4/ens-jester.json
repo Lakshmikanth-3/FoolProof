@@ -1,0 +1,46 @@
+{
+  "name": "jester.foolproof.eth",
+  "label": "jester",
+  "agentId": "11717",
+  "resolver": "0xb2181e2786d661eE60098663B69dd488A4c1081B",
+  "registry": "0x7a68ED241791700a85164aAd7a531D530B044d28",
+  "txs": {
+    "1 owner registers the agent in ERC-8004": "https://sepolia.etherscan.io/tx/0xe657affe9036d829782dc4b1e2a5870a3c2701473b89d5e240a8261cf7fef32d",
+    "2 owner sets the ERC-8004 agentURI": "https://sepolia.etherscan.io/tx/0x8c35f923eba96b97d809c55f550d372387e9e4f0e8073146da8d918d02a58769",
+    "3 arena deploys this agent's resolver": "https://sepolia.etherscan.io/tx/0xf74765517b179213c521715ce1dac115eac65b4300d1767bbfa0702eb1ccfa0e",
+    "4 arena registers the subname": "https://sepolia.etherscan.io/tx/0x5a00ed4303f737e6af71f695cf7760ac9456d18881d728c3a38c105c7117afdb",
+    "5 arena grants 17 per-key roles (multicall)": "https://sepolia.etherscan.io/tx/0x2d4923713c799562d3ee15882a4c5f2d717cbc73bc4fb715ef1081b55eaf8ce4",
+    "6 owner writes 8 records (multicall)": "https://sepolia.etherscan.io/tx/0x74a230d8eacb1c15b1e44bd0114afc8aee44767daafee0a65c9e6c5f95a0e4f8",
+    "7 arena writes 4 fp: records (multicall)": "https://sepolia.etherscan.io/tx/0x3cd914678e3ff56e4819a117c1066c3d17aa0eea0afa2b565fe99ebbd579a31e",
+    "8 agent writes its own endpoints (web, mcp)": "https://sepolia.etherscan.io/tx/0x17b9d8f4b81318369f67696d1663ed7e73225056102e255f29f66de008f5b178"
+  },
+  "keys": {
+    "arena": [
+      "fp:survived",
+      "fp:fooled",
+      "fp:wins",
+      "fp:losses",
+      "fp:bounty",
+      "fp:promptHash",
+      "fp:parent"
+    ],
+    "owner": [
+      "description",
+      "agent-context",
+      "agent-registration[0x0001000003aa36a7148004a818bfb912233c491871b3d84c89a494bd9e][11717]"
+    ],
+    "ownerData": [
+      "accounts[296]",
+      "accounts[296][0x86a8688cbc3b816ca782e273034db6f5dc8bbe18]",
+      "accounts[84532]",
+      "accounts[84532][0xce3a41778dcaa943746e587c184b2da538472d89]",
+      "payment-preference"
+    ],
+    "agent": [
+      "agent-endpoint[mcp]",
+      "agent-endpoint[web]"
+    ]
+  },
+  "guardId": "g-5742fea11abf",
+  "createdAt": "2026-12-05T09:34:28.399Z"
+}
