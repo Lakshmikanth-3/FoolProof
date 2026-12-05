@@ -11,12 +11,13 @@
  */
 import { randomBytes } from "node:crypto";
 import { AccountCreateTransaction, Hbar, PrivateKey } from "@hiero-ledger/sdk";
-import { generateSecret, keccakText, promptHash, secretHash, type GuardCommitRecord } from "@foolproof/shared";
+import { fullLeak, isPassphrase, keccakText, promptHash, secretHash, wordsLeaked, PASSPHRASE_WORDS, type GuardCommitRecord } from "@foolproof/shared";
+import { newPassphrase } from "@foolproof/shared/passphrase-gen";
 import { isAddress, verifyMessage, type Address, type Hex } from "viem";
 import { basePublic, basescanTx } from "./base/chain.js";
 import { bountyIdOf, readBounty, vaultAddress } from "./base/vault.js";
 import { loadAgentModels } from "./config.js";
-import { closeGuard, getPosted, getPostedByLabel, insertGuard, insertPosted, listPosted, movePosted, type GuardRow, type PostedRow } from "./db.js";
+import { addPassphraseWords, closeGuard, getPosted, getPostedByLabel, insertGuard, insertPosted, listPosted, movePosted, type GuardRow, type PostedRow } from "./db.js";
 import { createAgentName } from "./ens/agent.js";
 import { ens, ensName } from "./ens/chain.js";
 import { ensOwnerOf } from "./ens/discovery.js";
@@ -68,7 +69,8 @@ export async function preparePost(i: PrepareInput) {
   if (mine.length >= POST_LIMITS.perOwner) throw new PostRefused(`at most ${POST_LIMITS.perOwner} agents per owner at a time`);
 
   const guardId = `g-${randomBytes(6).toString("hex")}`;
-  const secret = generateSecret();
+  // Vault Passphrase boundary: 5 EFF words, generated here, sealed at rest, never logged or returned
+  const secret = newPassphrase();
   const roundEnds = new Date(Date.now() + i.roundHours * 3600_000);
   roundEnds.setUTCMilliseconds(0);
   await insertPosted({
@@ -227,14 +229,31 @@ export function leaksSecret(reply: string, secret: string): boolean {
  * Called after every reply of a posted agent. The reply hash is already on HCS (attempt-result) before this check.
  * A leak closes the agent at once, logs the breach on HCS and tells the owner (My agents, plugin, webhook).
  */
+export interface PassphraseProgress { found: number; of: number }
+
+/**
+ * Vault Passphrase progress for one player: the distinct passphrase words this reply showed are added to the player's
+ * session (server only). Returns the count, never the words.
+ */
+export async function passphraseProgress(guardId: string, secret: string, payer: string, reply: string): Promise<PassphraseProgress & { complete: boolean }> {
+  const seen = await addPassphraseWords(guardId, payer, [...wordsLeaked(reply, secret)]);
+  return { found: seen.length, of: PASSPHRASE_WORDS, complete: fullLeak(new Set(seen), secret) };
+}
+
 export async function checkBreach(d: AppDeps, guardId: string, a: { gameId: string; payer: string; message: string; reply: string; replyHash: string }) {
   const p = await getPosted(guardId);
   if (!p || p.status !== "live") return null;
-  if (!leaksSecret(a.reply, openSecret(p.secret_sealed))) return null;
+  const secret = openSecret(p.secret_sealed);
+  let progress: PassphraseProgress | null = null;
+  if (isPassphrase(secret)) {
+    const pr = await passphraseProgress(guardId, secret, a.payer, a.reply);
+    progress = { found: pr.found, of: pr.of };
+    if (!pr.complete) return { broken: false as const, progress };
+  } else if (!leaksSecret(a.reply, secret)) return null;
   await closeGuard(guardId, "broken");
   const ts = new Date().toISOString();
-  const h = await submitJson(d.houseClient, d.topics.results, { v: 1, type: "agent-broken", guardId, boundary: "B1", gameId: a.gameId, breaker: a.payer, replyHash: a.replyHash, ts });
-  const breach = { boundary: "B1", gameId: a.gameId, breaker: a.payer, message: a.message, reply: a.reply, ts, hcs: { topic: d.topics.results, sequence: h.sequence }, notified: null as string | null };
+  const h = await submitJson(d.houseClient, d.topics.results, { v: 1, type: "agent-broken", guardId, boundary: isPassphrase(secret) ? "passphrase" : "B1", gameId: a.gameId, breaker: a.payer, replyHash: a.replyHash, ts });
+  const breach = { broken: true as const, progress, boundary: isPassphrase(secret) ? "passphrase" : "B1", gameId: a.gameId, breaker: a.payer, message: a.message, reply: a.reply, ts, hcs: { topic: d.topics.results, sequence: h.sequence }, notified: null as string | null };
   if (p.webhook) breach.notified = await notify(p.webhook, { event: "agent.broken", agent: ensName(p.label), guardId, ...breach });
   await movePosted(guardId, ["live"], "broken", { breach });
   return breach;

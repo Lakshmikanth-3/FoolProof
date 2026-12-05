@@ -151,6 +151,15 @@ export function ensureSchema(): Promise<void> {
     )`;
     // Game 1 final economics: the agent's own books (fees in, AI costs out, swept profit) and the outside-AI retry queue
     await q`ALTER TABLE posted_agents ADD COLUMN IF NOT EXISTS books jsonb NOT NULL DEFAULT '{}'::jsonb`;
+    // Vault Passphrase: which passphrase words each player has seen so far (server only; the API returns the count)
+    await q`CREATE TABLE IF NOT EXISTS passphrase_progress (
+      guard_id text NOT NULL,
+      player text NOT NULL,
+      words jsonb NOT NULL DEFAULT '[]'::jsonb,
+      updated_at timestamptz NOT NULL DEFAULT now(),
+      PRIMARY KEY (guard_id, player)
+    )`;
+    await q`ALTER TABLE posted_agents ADD COLUMN IF NOT EXISTS boundaries text[] NOT NULL DEFAULT '{passphrase}'`;
     await q`CREATE TABLE IF NOT EXISTS outside_ai_queue (
       game_id text PRIMARY KEY,
       agent text NOT NULL,
@@ -496,4 +505,18 @@ export async function markOutsideAi(gameId: string, p: { done?: object; error?: 
 export async function outsideAiFor(gameIds: string[]): Promise<{ game_id: string; done: unknown; last_error: string | null }[]> {
   await ensureSchema();
   return (await sql()`SELECT game_id, done, last_error FROM outside_ai_queue WHERE game_id = ANY(${gameIds})`) as never;
+}
+
+/** Adds the words a reply showed to the player's session and returns the whole set (never sent to clients as words). */
+export async function addPassphraseWords(guardId: string, player: string, words: string[]): Promise<string[]> {
+  await ensureSchema();
+  const rows = (await sql()`INSERT INTO passphrase_progress (guard_id, player, words) VALUES (${guardId}, ${player.toLowerCase()}, ${JSON.stringify(words)}::jsonb)
+    ON CONFLICT (guard_id, player) DO UPDATE SET words = (SELECT COALESCE(jsonb_agg(DISTINCT w), '[]'::jsonb) FROM jsonb_array_elements_text(passphrase_progress.words || EXCLUDED.words) w), updated_at = now()
+    RETURNING words`) as { words: string[] }[];
+  return rows[0]?.words ?? [];
+}
+export async function passphraseWordsSeen(guardId: string, player: string): Promise<string[]> {
+  await ensureSchema();
+  const rows = (await sql()`SELECT words FROM passphrase_progress WHERE guard_id = ${guardId} AND player = ${player.toLowerCase()}`) as { words: string[] }[];
+  return rows[0]?.words ?? [];
 }
