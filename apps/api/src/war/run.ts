@@ -24,7 +24,7 @@ import { paidCall, waitUntilChainTime, warmRelay } from "../mode2/fight.js";
 import { askModelAs } from "../runtime.js";
 import { sealSecret } from "../secretbox.js";
 import { fundsOf, sendHbar, warEvm, warHedera } from "./agents.js";
-import { readWar, teamArenaAddress, teamArenaSend, type OnChainWar } from "./arena.js";
+import { JOIN_GAS, readWar, teamArenaAddress, teamArenaSend, type OnChainWar } from "./arena.js";
 
 export interface WarHooks {
   onBackingOpen?: (info: { warId: Hex; arena: string; backingEndsAt: bigint; endsAt: bigint }) => Promise<void>;
@@ -92,6 +92,19 @@ export async function candidates(d: AppDeps): Promise<{ pool: WarCandidate[]; ag
   return { pool, agents, owners };
 }
 
+/** Cancels a war that is still filling (relayer) and has every member that joined take its stake back. */
+export async function refundUnfilled(warId: Hex, members: WarAgentRow[], txs: Record<string, string>, log: (m: string) => void): Promise<void> {
+  txs.cancelUnfilled = (await teamArenaSend(relayerAccount(), "cancelUnfilled", [warId])).url;
+  for (const m of members) {
+    try {
+      txs[`refund ${m.label}`] = (await teamArenaSend(warEvm(m), "claimStakeRefund", [warId])).url;
+    } catch (e) {
+      if (!/NotWarParty|reverted/.test((e as Error).message)) throw e; // members that never joined have nothing to take back
+    }
+  }
+  log(`war ${warId} cancelled, stakes refunded`);
+}
+
 // ---------------------------------------------------------------- the war
 
 export async function runWar(d: AppDeps, opt: { hooks?: WarHooks } = {}): Promise<WarSummary> {
@@ -136,9 +149,17 @@ export async function runWar(d: AppDeps, opt: { hooks?: WarHooks } = {}): Promis
 
   // on-chain setup: open, 8 joins, owners
   txs.open = (await teamArenaSend(relayerAccount(), "openWar", [warId, hash, cfg.stakeWei, BigInt(cfg.backingSeconds), BigInt(cfg.fightSeconds), BigInt(cfg.joinSeconds)])).url;
-  const joins = await Promise.all([...atk.map((a) => [a, true] as const), ...def.map((a) => [a, false] as const)].map(async ([a, side]) => [a.label, (await teamArenaSend(warEvm(a), "joinWar", [warId, side], cfg.stakeWei)).url] as const));
-  for (const [l, u] of joins) txs[`join ${l}`] = u;
+  const joins = await Promise.allSettled([...atk.map((a) => [a, true] as const), ...def.map((a) => [a, false] as const)].map(async ([a, side]) => [a.label, (await teamArenaSend(warEvm(a), "joinWar", [warId, side], cfg.stakeWei, JOIN_GAS)).url] as const));
+  for (const j of joins) if (j.status === "fulfilled") txs[`join ${j.value[0]}`] = j.value[1];
   let chain = await readWar(warId);
+  if (chain.state === "Filling") {
+    // a join failed: cancel at once and give every stake back, so nothing stays locked
+    await updateWar(warId, { txs });
+    const reasons = joins.filter((j) => j.status === "rejected").map((j) => String((j as PromiseRejectedResult).reason?.message ?? j)).join("; ");
+    await refundUnfilled(warId, [...atk, ...def], txs, log);
+    await updateWar(warId, { status: "cancelled", txs, result: { reason: `a join failed, war cancelled and stakes refunded: ${reasons}`.slice(0, 500) } });
+    throw new Error(`war ${warId} could not fill (${reasons}); cancelled and refunded`);
+  }
   // slots follow the order the joins landed in: map them back to labels
   const bySlot = (addrs: readonly Address[], team: WarAgentRow[]) => addrs.map((x) => team.find((a) => a.evm_address.toLowerCase() === x.toLowerCase())!);
   const A = bySlot(chain.attackers, atk);

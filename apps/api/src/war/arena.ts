@@ -47,11 +47,18 @@ export async function readWar(warId: Hex): Promise<OnChainWar> {
   return { ...w, state: WAR_STATE[w.state] };
 }
 
-/** Sends a team-arena call signed by `account` and waits for it. Reverts throw with the Basescan link. */
-export async function teamArenaSend(account: Account, functionName: string, args: unknown[], value = 0n): Promise<{ hash: Hex; url: string }> {
+/**
+ * Sends a team-arena call signed by `account` and waits for it. Reverts throw with the Basescan link.
+ * `gas` overrides the estimate: joins run in parallel, and whichever join lands 8th also starts the clock (more gas than
+ * the estimate made before the others landed), so joins pass a fixed limit.
+ */
+export async function teamArenaSend(account: Account, functionName: string, args: unknown[], value = 0n, gas?: bigint): Promise<{ hash: Hex; url: string }> {
   const wallet = createWalletClient({ account, chain: baseChain, transport: http(env("BASE_SEPOLIA_RPC_URL")) });
-  const hash = await wallet.writeContract({ address: teamArenaAddress(), abi: teamArenaAbi, functionName, args, account, chain: baseChain, value } as never);
+  const hash = await wallet.writeContract({ address: teamArenaAddress(), abi: teamArenaAbi, functionName, args, account, chain: baseChain, value, ...(gas ? { gas } : {}) } as never);
   const receipt = await basePublic().waitForTransactionReceipt({ hash });
   if (receipt.status !== "success") throw new Error(`team arena ${functionName} reverted: ${basescanTx(hash)}`);
   return { hash, url: basescanTx(hash) };
 }
+
+/** Gas limit for a join: the 8th join also writes the clock and emits WarFull (about 120k); this leaves room. */
+export const JOIN_GAS = 220_000n;
