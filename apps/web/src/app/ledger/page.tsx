@@ -1,5 +1,5 @@
 import { Chip, ErrorBox, ExtLink, Stat } from "@/components/ui";
-import { getJson, type Fighter, type Guard, type Ledger } from "@/lib/api";
+import { getJson, type Guard, type Ledger } from "@/lib/api";
 import { hbar, hashscanAccount } from "@/lib/format";
 
 export const revalidate = 15;
@@ -11,8 +11,8 @@ const KIND: Record<string, string> = {
 export default async function LedgerPage({ searchParams }: { searchParams: Promise<{ agent?: string }> }) {
   const { agent } = await searchParams;
   try {
-    const [{ guards }, { fighters }] = await Promise.all([getJson<{ guards: Guard[] }>("/guards"), getJson<{ fighters: Fighter[] }>("/fighters")]);
-    const all = [...new Set([...guards.map((g) => g.agent), ...fighters.map((f) => f.hederaAgent)])];
+    const { guards } = await getJson<{ guards: Guard[] }>("/guards");
+    const all = [...new Set(guards.map((g) => g.agent))];
     const accounts = agent ? all.filter((a) => a === agent) : all;
     const ledgers = await Promise.all(accounts.map((a) => getJson<Ledger>(`/ledger/${a}`)));
     return (

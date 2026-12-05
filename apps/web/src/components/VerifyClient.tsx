@@ -5,7 +5,7 @@ import { LabRoom } from "./RoomViews";
 import { play as sfx } from "@/lib/prefs";
 import { getJson, type Rules } from "@/lib/api";
 import { realIO } from "@/lib/io";
-import { idKind, verifyFight, verifyGuard, type Check } from "@/lib/verify";
+import { idKind, verifyGuard, type Check } from "@/lib/verify";
 
 export function VerifyClient({ initialId }: { initialId: string }) {
   const [id, setId] = useState(initialId);
@@ -18,14 +18,14 @@ export function VerifyClient({ initialId }: { initialId: string }) {
     setChecks(null);
     setError(null);
     if (!kind) {
-      setError("Enter a guard id (g- and 12 hex digits) or a fight id (0x and 64 hex digits).");
+      setError("Enter a guard id: g- and 12 hex digits.");
       return;
     }
     setBusy(true);
     try {
       const rules = await getJson<Rules>("/rules", 0);
       const io = realIO(rules.contracts);
-      const result = kind === "guard" ? await verifyGuard(id.trim(), io) : await verifyFight(id.trim(), io);
+      const result = await verifyGuard(id.trim(), io);
       setChecks(result);
       sfx(result.some((c) => c.status === "fail") ? "block" : "verify");
     } catch (e) {
@@ -41,7 +41,7 @@ export function VerifyClient({ initialId }: { initialId: string }) {
     <>
       <LabRoom status={labStatus} />
       <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
-        <input className="txt" aria-label="guard or fight id" placeholder="guard id (g-…) or fight id (0x…)" value={id} onChange={(e) => setId(e.target.value)} onKeyDown={(e) => e.key === "Enter" && run()} />
+        <input className="txt" aria-label="guard id" placeholder="guard id (g-…) or fight id (0x…)" value={id} onChange={(e) => setId(e.target.value)} onKeyDown={(e) => e.key === "Enter" && run()} />
         <button className="btn" onClick={run} disabled={busy}>{busy ? "Checking…" : "Verify"}</button>
       </div>
       {error && <div className="err" role="alert" style={{ marginTop: 14 }}>{error}</div>}

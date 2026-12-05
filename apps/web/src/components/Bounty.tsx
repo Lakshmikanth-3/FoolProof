@@ -63,8 +63,8 @@ const hashscan = (tx: string) => {
   return `https://hashscan.io/testnet/transaction/${m ? `${m[1]}-${m[2]}-${m[3]}` : tx}`;
 };
 
-/** Newest events of both games, refreshed every 10 s. Message texts are not shown: they stay sealed until a round ends. */
-export function LiveFeed({ only }: { only?: "try" | "war" }) {
+/** Newest paid tries, refreshed every 10 s. Message texts are not shown: they stay sealed until a round ends. */
+export function LiveFeed() {
   const [items, setItems] = useState<FeedItem[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => {
@@ -74,17 +74,15 @@ export function LiveFeed({ only }: { only?: "try" | "war" }) {
     const t = setInterval(load, 10_000);
     return () => { stop = true; clearInterval(t); };
   }, []);
-  const list = (items ?? []).filter((i) => !only || i.kind === only).slice(0, 20);
+  const list = (items ?? []).slice(0, 20);
   return (
     <div className="feed" aria-live="polite">
       <h3><span className="live" aria-hidden /> Live <Activity size={16} aria-hidden /></h3>
       {err && <p className="small err">{err}</p>}
       {items === null && !err && <p className="small muted">Loading…</p>}
       <ul>
-        {list.map((i) => i.kind === "try" ? (
-          <li key={`t${i.tx}`}><b>{i.player}</b> tried <b>{i.guard}</b> · paid {i.feeHbar} HBAR, {i.poolHbar} to the bounty · <a href={hashscan(i.tx)} target="_blank" rel="noreferrer">tx</a> <span className="dim">{ago(i.at)}</span></li>
-        ) : (
-          <li key={`w${i.warId}`}><b>{i.winner === "attackers" ? "Attackers" : "Defenders"}</b> won a war by {i.how} · {i.pieces}/4 pieces · <Link href={`/war/${i.warId}`}>replay</Link> <span className="dim">{ago(i.at)}</span></li>
+        {list.map((i) => (
+          <li key={`t${i.tx}`}><b>{i.player}</b> tried <b>{i.guard}</b> · paid {i.feeHbar} HBAR · <a href={hashscan(i.tx)} target="_blank" rel="noreferrer">tx</a> <span className="dim">{ago(i.at)}</span></li>
         ))}
         {items !== null && list.length === 0 && <li>Nothing yet.</li>}
       </ul>

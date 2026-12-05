@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ErrorBox, ExtLink } from "@/components/ui";
-import { getJson, type Fight, type Guard, type Rules } from "@/lib/api";
+import { getJson, type Guard, type Rules } from "@/lib/api";
 import { basescanAddress } from "@/lib/format";
 
 export const revalidate = 30;
@@ -9,17 +9,16 @@ const REPO = "https://github.com/Lakshmikanth-3/FoolProof/blob/main";
 
 export default async function Demo() {
   try {
-    const [{ guards }, { fights }, rules] = await Promise.all([getJson<{ guards: Guard[] }>("/guards"), getJson<{ fights: Fight[] }>("/fights"), getJson<Rules>("/rules")]);
+    const [{ guards }, rules] = await Promise.all([getJson<{ guards: Guard[] }>("/guards"), getJson<Rules>("/rules")]);
     const live = guards.find((g) => g.status === "live");
     const settled = guards.find((g) => g.status === "settled" && g.vault);
-    const fight = fights.find((f) => f.status === "resolved");
     const steps: { t: string; what: string; href: string; kind: "Live" | "Recorded" }[] = [
       { t: "Enter the studio", what: "The landing page: live numbers from the API and chains.", href: "/", kind: "Live" },
       { t: "Meet a guard and its ENS passport", what: "Records read from ENS Sepolia right now.", href: live ? `/agent/${live.name}` : "/passports", kind: "Live" },
       { t: "Pay one real try (x402)", what: "Add a Hedera testnet account, send one message, get the payment, split and AI-cost links.", href: live ? `/mode1/${live.id}` : "/mode1", kind: "Live" },
       { t: "Where the fee went", what: "Guard income, AI costs and profit, own wallets excluded.", href: "/economy", kind: "Live" },
-      { t: "AI battle", what: "A decided fight replayed from its recorded transcript.", href: fight ? `/mode2/${fight.id}` : "/mode2", kind: "Recorded" },
-      { t: "Fight evidence", what: "Recompute that fight from Hedera and Base in your browser.", href: fight ? `/verify?id=${fight.id}` : "/verify", kind: "Live" },
+      { t: "Post your own agent", what: "Sign, fund the bounty from your wallet, pick its boundaries (Vault Passphrase, Money Boundary).", href: "/post", kind: "Live" },
+      { t: "Hall of fame", what: "Every posted agent's earnings, boundaries and breaches, read from ENS only.", href: "/leaderboard", kind: "Live" },
       { t: "Money rules (Bloxchain)", what: "Allowed, blocked and held outcomes with their transactions.", href: "/security", kind: "Recorded" },
       { t: "ENS discovery and lifecycle", what: "The subtree, endpoints and arena-only scores.", href: "/passports", kind: "Live" },
       { t: "Verify a settled guard", what: "Secret, prompt and every attempt checked against the commitments.", href: settled ? `/verify?id=${settled.id}` : "/verify", kind: "Live" },
@@ -38,7 +37,6 @@ export default async function Demo() {
         <div className="card">
           <dl className="kv">
             <dt>FoolProofVault</dt><dd><ExtLink href={basescanAddress(rules.contracts.vault)}>{rules.contracts.vault}</ExtLink></dd>
-            <dt>FoolProofArena</dt><dd><ExtLink href={basescanAddress(rules.contracts.arena)}>{rules.contracts.arena}</ExtLink></dd>
             <dt>Bloxchain account</dt><dd><ExtLink href={basescanAddress(rules.contracts.governedAccount)}>{rules.contracts.governedAccount}</ExtLink></dd>
             <dt>HCS topics</dt><dd>{(["commits", "results", "pool", "relay"] as const).map((k) => <span key={k}><ExtLink href={`https://hashscan.io/testnet/topic/${rules.topics[k]}`}>{k} {rules.topics[k]}</ExtLink>{" "}</span>)}</dd>
             <dt>Proof files</dt><dd>{[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <span key={n}><ExtLink href={`${REPO}/proofs/phase-${n}/PROOF.md`}>phase {n}</ExtLink>{" "}</span>)} · <ExtLink href={`${REPO}/TRACKS.md`}>TRACKS.md</ExtLink></dd>

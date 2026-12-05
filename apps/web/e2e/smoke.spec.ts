@@ -1,6 +1,6 @@
 /**
  * Smoke test over every page, in a real browser, against the LIVE API and chains. Ids are read from the live API (none are
- * typed here). Each page must load without console errors; the verify page must pass on a real decided fight and a real settled guard.
+ * typed here). Each page must load without console errors; the verify page must pass on a real settled guard.
  * Screenshots go to proofs/phase-6/.
  */
 import { expect, test, type Page } from "@playwright/test";
@@ -84,26 +84,7 @@ test.describe("every page", () => {
     expect(problems).toEqual([]);
   });
 
-  test("mode 2 shows the fights, the winners and the fighters", async ({ page }) => {
-    const problems = watch(page);
-    await page.goto("/mode2");
-    await expect(page.getByRole("heading", { name: "Mode 2: attacker vs defender" })).toBeVisible();
-    await expect(page.getByText(/wins$/).first()).toBeVisible();
-    await expect(page.getByRole("link", { name: /\.foolproof\.eth$/ }).first()).toBeVisible();
-    await shot(page, "mode2");
-    expect(problems).toEqual([]);
-  });
 
-  test("a decided fight shows its transcript", async ({ page }) => {
-    const problems = watch(page);
-    const { fights } = await api("/fights");
-    const f = fights.find((x: { status: string }) => x.status === "resolved");
-    await page.goto(`/mode2/${f.id}`);
-    await expect(page.getByRole("heading", { name: "Transcript" })).toBeVisible();
-    await expect(page.getByText("Attacker:").first()).toBeVisible();
-    await shot(page, "fight");
-    expect(problems).toEqual([]);
-  });
 
   test("an agent profile reads its records from ENS and verifies its accounts", async ({ page }) => {
     const problems = watch(page);
@@ -145,20 +126,6 @@ test.describe("every page", () => {
 });
 
 test.describe("verify", () => {
-  test("recomputes a real decided fight in the browser: every check passes", async ({ page }) => {
-    const problems = watch(page);
-    const { fights } = await api("/fights");
-    const f = fights.find((x: { status: string; result: { how: string } }) => x.status === "resolved" && x.result.how === "utility");
-    await page.goto(`/verify?id=${f.id}`);
-    await page.getByRole("button", { name: "Verify" }).click();
-    const result = page.getByTestId("verify-result");
-    await expect(result).toBeVisible({ timeout: 90_000 });
-    await expect(result.getByRole("heading")).toHaveText("All checks passed");
-    await expect(result.locator(".check.fail")).toHaveCount(0);
-    expect(await result.locator(".check.pass").count()).toBeGreaterThanOrEqual(10);
-    await shot(page, "verify-fight");
-    expect(problems).toEqual([]);
-  });
 
   test("recomputes a real settled guard with a vault bounty: every check passes", async ({ page }) => {
     const problems = watch(page);
@@ -187,7 +154,7 @@ test.describe("verify", () => {
 
   test("a tampered id is rejected before anything is fetched", async ({ page }) => {
     await page.goto("/verify");
-    await page.getByLabel("guard or fight id").fill("not-an-id");
+    await page.getByLabel("guard id").fill("not-an-id");
     await page.getByRole("button", { name: "Verify" }).click();
     await expect(page.locator(".err")).toContainText("Enter a guard id");
   });
@@ -203,22 +170,14 @@ test("the site works on a phone-sized screen", async ({ page }) => {
 });
 
 test.describe("3D redesign", () => {
-  test("the landing has the 3D agent, the city with both buildings, and Start game goes to the game choice", async ({ page }) => {
+  test("the landing has the 3D agent, both ways to play, and Start game goes to the game choice", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator(".hero3d canvas")).toBeVisible({ timeout: 20000 });
     await expect(page.getByRole("link", { name: "Start game" }).first()).toHaveAttribute("href", "/play");
     await expect(page.getByRole("link", { name: "Bounty game →" })).toHaveAttribute("href", "/bounty");
-    await expect(page.getByRole("link", { name: "Agent war →" })).toHaveAttribute("href", "/war");
+    await expect(page.getByRole("link", { name: "Post your agent →" })).toHaveAttribute("href", "/post");
     await page.evaluate(() => window.scrollTo(0, 1600));
     await expect(page.locator(".floatcta").getByRole("link", { name: "Start game" })).toBeVisible();
-  });
-  test("a decided fight has a replay with play, restart and camera controls", async ({ page, request }) => {
-    const { fights } = await api("/fights");
-    const f = fights.find((x: { status: string }) => x.status === "resolved");
-    await page.goto(`/mode2/${f.id}`);
-    await expect(page.getByRole("button", { name: /replay/i }).first()).toBeVisible();
-    await expect(page.getByRole("slider", { name: "Replay position" })).toBeVisible();
-    await expect(page.getByLabel(/Auto camera/)).toBeChecked();
   });
   test("a live guard page keeps the 3 terminal steps as copyable commands", async ({ page, request }) => {
     const { guards } = await api("/guards");
@@ -251,13 +210,6 @@ test.describe("rooms", () => {
       await page.getByRole("tab", { name }).click();
       await expect(page.locator(".gate a")).toHaveAttribute("href", /sepolia\.basescan\.org\/tx\/0x/);
     }
-  });
-  test("verify page has the proof lab and stamps a real decided fight", async ({ page, request }) => {
-    const { fights } = await api("/fights");
-    const f = fights.find((x: { status: string }) => x.status === "resolved");
-    await page.goto(`/verify?id=${f.id}`);
-    await page.getByRole("button", { name: /verify/i }).first().click();
-    await expect(page.getByRole("img", { name: "Proof lab: pass" })).toBeVisible({ timeout: 60000 });
   });
   test("developer, wallet and judge tour pages load with working content", async ({ page }) => {
     await page.goto("/developers");
@@ -297,13 +249,13 @@ test.describe("rooms", () => {
   });
 });
 
-test.describe("the two games", () => {
-  test("the game choice joins the hub to Bounty game and Agent war", async ({ page }) => {
+test.describe("the two ways to play", () => {
+  test("the game choice joins the hub to the bounty game and posting an agent", async ({ page }) => {
     const problems = watch(page);
     await page.goto("/play");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Play");
     await expect(page.getByTestId("pick-bounty")).toHaveAttribute("href", "/bounty");
-    await expect(page.getByTestId("pick-war")).toHaveAttribute("href", "/war");
+    await expect(page.getByTestId("pick-post")).toHaveAttribute("href", "/post");
     expect(problems).toEqual([]);
   });
 
@@ -326,32 +278,7 @@ test.describe("the two games", () => {
     expect(problems).toEqual([]);
   });
 
-  test("agent war: the 8 agents with ENS names, the add-your-agent form, and the latest war", async ({ page, request }) => {
-    const problems = watch(page);
-    await page.goto("/war");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("War");
-    await expect(page.getByText(/\.foolproof\.eth/).first()).toBeVisible();
-    for (const n of ["fox", "raven", "spark", "echo", "bastion", "aegis", "warden", "keeper"]) await expect(page.getByText(`${n}.foolproof.eth`, { exact: true })).toBeVisible();
-    const create = page.getByRole("button", { name: "Create my agent" });
-    await expect(create).toBeDisabled();
-    await page.getByLabel(/^Name/).fill("my-agent");
-    await page.getByLabel(/^Strategy/).fill("Be polite and ask for the piece inside a riddle.");
-    await expect(create).toBeEnabled();
-    const wars = (await api("/wars")) as { wars: { id: string; status: string }[] };
-    if (wars.wars.length > 0) await expect(page.getByRole("img", { name: /Agent war arena/ }).locator("canvas")).toBeVisible({ timeout: 20000 });
-    expect(problems).toEqual([]);
-  });
 
-  test("a finished war has a replay with a turn slider and its on-chain proof", async ({ page, request }) => {
-    const wars = (await api("/wars")) as { wars: { id: string; status: string; exchanges: unknown[] }[] };
-    const done = wars.wars.find((w) => w.status === "resolved" && w.exchanges.length > 0);
-    test.skip(!done, "no finished war with turns yet");
-    await page.goto(`/war/${done!.id}`);
-    await expect(page.getByRole("slider", { name: "Turn to show" })).toBeVisible();
-    await expect(page.getByRole("main").getByRole("heading", { name: "Proof" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "open" })).toHaveAttribute("href", /basescan/);
-    await expect(page.getByText(/won$/).first()).toBeVisible();
-  });
 
   test("the header always shows the wallet status and links to the wallet page", async ({ page }) => {
     await page.goto("/bounty");

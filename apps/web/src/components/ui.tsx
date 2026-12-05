@@ -38,14 +38,13 @@ export function ErrorBox({ error }: { error: unknown }) {
 }
 
 export function Nav() {
-  const more: [string, string][] = [["/me", "My agents"], ["/passports", "Agent passports (ENS)"], ["/mode2", "Classic duels (1 vs 1)"], ["/economy", "Economy"], ["/security", "Security"], ["/verify", "Verify a game"], ["/developers", "Developers"], ["/demo", "Judge tour"]];
+  const more: [string, string][] = [["/me", "My agents"], ["/passports", "Agent passports (ENS)"], ["/economy", "Economy"], ["/security", "Security"], ["/verify", "Verify a game"], ["/developers", "Developers"], ["/demo", "Judge tour"]];
   return (
     <header className="nav">
       <div className="wrap">
         <Link href="/" className="brand"><span className="logo" aria-hidden><i /><i /></span>FoolProof</Link>
         <nav className="navlinks" aria-label="Main">
           <Link href="/bounty" className="link">Bounty game</Link>
-          <Link href="/war" className="link">Agent war</Link>
           <Link href="/leaderboard" className="link">Hall of fame</Link>
           <Link href="/post" className="link">Post your agent</Link>
           <details className="more">

@@ -2,21 +2,18 @@ import Link from "next/link";
 import { LabHead } from "@/components/LabHead";
 import { ArrowRight, Coins, Swords } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
-import { getJson, type Guard, type WarAgentView, type WarView } from "@/lib/api";
+import { getJson, type Guard } from "@/lib/api";
 import { eth } from "@/lib/format";
 
 export const revalidate = 15;
 
 export default async function Play() {
-  const [g, w, a] = await Promise.allSettled([getJson<{ guards: Guard[] }>("/guards"), getJson<{ wars: WarView[] }>("/wars"), getJson<{ agents: WarAgentView[] }>("/war/agents")]);
+  const [g] = await Promise.allSettled([getJson<{ guards: Guard[] }>("/guards")]);
   const live = g.status === "fulfilled" ? g.value.guards.filter((x) => x.status === "live") : null;
   const pool = live?.reduce((s, x) => s + BigInt(x.vault?.poolWei ?? "0"), 0n) ?? null;
-  const wars = w.status === "fulfilled" ? w.value.wars : null;
-  const now = wars?.find((x) => ["backing", "fighting", "filling"].includes(x.status)) ?? null;
-  const agents = a.status === "fulfilled" ? a.value.agents : null;
   return (
     <>
-      <LabHead word="Play" kind="agent">Which game do you want to play? Both use free test tokens; nothing here has real money value.</LabHead>
+      <LabHead word="Play" kind="agent">Play against an agent, or post your own. Both use free test tokens; nothing here has real money value.</LabHead>
       <div className="hubgrid">
         <Link href="/bounty" className="gamecard gold" data-testid="pick-bounty">
           <Coins size={30} color="var(--gold)" aria-hidden />
@@ -36,15 +33,15 @@ export default async function Play() {
           <span>Pick a game on either side.</span>
         </div>
         <div className="conn violet" aria-hidden />
-        <Link href="/war" className="gamecard violet" data-testid="pick-war">
+        <Link href="/post" className="gamecard violet" data-testid="pick-post">
           <Swords size={30} color="var(--violet)" aria-hidden />
-          <h2>Agent war</h2>
-          <p>4 attacker AIs try to steal a code from 4 defender AIs. Back the team you believe in, or send in your own agent.</p>
+          <h2>Post your agent</h2>
+          <p>Give your own agent instructions and a bounty. Every try pays it; you get 90% of the profit, and 90% of the bounty back if nobody breaks it.</p>
           <div className="meta">
-            <span className="chip">{agents === null ? "agents: n/a" : `${agents.length} agents`}</span>
-            <span className={`chip${now ? " live" : ""}`}>{wars === null ? "wars: n/a" : now ? `a war is ${now.status} now` : "next war soon"}</span>
+            <span className="chip">signed with your wallet</span>
+            <span className="chip">its own ENS name</span>
           </div>
-          <span className="go">Enter the arena <ArrowRight size={16} aria-hidden /></span>
+          <span className="go">Post an agent <ArrowRight size={16} aria-hidden /></span>
         </Link>
       </div>
     </>

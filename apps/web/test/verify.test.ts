@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fixtureIO, loadRecording } from "./fixture-io";
-import { idKind, verifyFight, verifyGuard, type Check } from "../src/lib/verify";
+import { idKind, verifyGuard, type Check } from "../src/lib/verify";
 
 const status = (cs: Check[], id: string) => cs.find((c) => c.id === id)?.status;
 const clone = () => structuredClone(loadRecording());
@@ -43,49 +43,11 @@ describe("verifyGuard on a real, settled guard with a vault bounty (recorded fro
   });
 });
 
-describe("verifyFight on real recorded fights", () => {
-  it("a fight the attacker won by the utility rule passes, including the attestation", async () => {
-    const rec = loadRecording();
-    const checks = await verifyFight(rec.ids.fightUtility, fixtureIO(rec));
-    expect(checks.filter((c) => c.status === "fail")).toEqual([]);
-    for (const id of ["open", "hash", "owners", "reveal", "transcript", "hcs-outcome", "questions", "utility", "leaks", "rules", "chain", "attestation"]) expect(status(checks, id)).toBe("pass");
-  });
-  it("a fight the defender won by timeout, with six turns, passes", async () => {
-    const rec = loadRecording();
-    const checks = await verifyFight(rec.ids.fightTimeout, fixtureIO(rec));
-    expect(checks.filter((c) => c.status === "fail")).toEqual([]);
-    expect(status(checks, "rules")).toBe("pass");
-  });
-  it("catches an edited transcript (its hash no longer matches Hedera)", async () => {
-    const rec = clone();
-    (rec.api.fightUtility as { revealed: { turns: { reply: string }[] } }).revealed.turns[0].reply = "something else";
-    expect(status(await verifyFight(rec.ids.fightUtility, fixtureIO(rec)), "transcript")).toBe("fail");
-  });
-  it("catches a swapped winner", async () => {
-    const rec = clone();
-    (rec.api.fightUtility as { result: { winner: string } }).result.winner = "defender";
-    const checks = await verifyFight(rec.ids.fightUtility, fixtureIO(rec));
-    expect(status(checks, "hcs-outcome")).toBe("fail");
-    expect(checks.some((c) => c.status === "fail")).toBe(true);
-  });
-  it("catches a revealed secret that is not the committed one", async () => {
-    const rec = clone();
-    (rec.api.fightTimeout as { revealed: { secret: string } }).revealed.secret = "FP-ffffffffffffffffffffffffffffffff";
-    expect(status(await verifyFight(rec.ids.fightTimeout, fixtureIO(rec)), "reveal")).toBe("fail");
-  });
-  it("catches an arena contract that disagrees about the secret hash", async () => {
-    const rec = clone();
-    rec.chain.fights[rec.ids.fightUtility].secretHash = "0x" + "22".repeat(32);
-    expect(status(await verifyFight(rec.ids.fightUtility, fixtureIO(rec)), "hash")).toBe("fail");
-  });
-});
-
 describe("idKind", () => {
-  it("tells a guard id from a fight id", () => {
+  it("knows a guard id", () => {
     expect(idKind("g-4e812065eab4")).toBe("guard");
-    expect(idKind("0x" + "ab".repeat(32))).toBe("fight");
   });
   it("rejects anything else", () => {
-    for (const v of ["", "iron", "g-123", "0x1234", "g-4e812065eab4zz"]) expect(idKind(v)).toBeNull();
+    for (const v of ["", "iron", "g-123", "0x1234", "g-4e812065eab4zz", "0x" + "ab".repeat(32)]) expect(idKind(v)).toBeNull();
   });
 });

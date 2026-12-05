@@ -3,16 +3,15 @@ import { LabHead } from "@/components/LabHead";
 import { Trophy } from "lucide-react";
 import { BountyBoard, LiveFeed, type GuardCard } from "@/components/Bounty";
 import { ErrorBox } from "@/components/ui";
-import { getJson, type EnsAgent, type Guard, type Price, type WarView } from "@/lib/api";
+import { getJson, type EnsAgent, type Guard, type Price } from "@/lib/api";
 import { eth, hbar } from "@/lib/format";
 
 export const revalidate = 15;
 
 async function load() {
-  const [{ guards }, ens, wars] = await Promise.all([
+  const [{ guards }, ens] = await Promise.all([
     getJson<{ guards: Guard[] }>("/guards"),
     getJson<{ agents: EnsAgent[] }>("/ens/agents").then((x) => x.agents, () => [] as EnsAgent[]),
-    getJson<{ wars: WarView[] }>("/wars").then((x) => x.wars, () => [] as WarView[]),
   ]);
   // only guards with a real game name (test rounds made by our end-to-end scripts are listed separately)
   const real = guards.filter((g) => !/^(e2e|pool)-/.test(g.name));
@@ -31,7 +30,6 @@ async function load() {
   const testRounds = guards.length - real.length;
   const winners = [
     ...guards.filter((g) => g.revealed && g.settle && (g.settle as { winner?: string }).winner).map((g) => ({ who: (g.settle as { winner: string }).winner, what: `fooled ${g.name}`, at: g.roundEnds })),
-    ...wars.filter((w) => w.status === "resolved" && w.result?.winner).map((w) => ({ who: w.result!.winner === "attackers" ? w.attackers.join(", ") : w.defenders.join(", "), what: `won a war as ${w.result!.winner}`, at: w.created })),
   ].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 8);
   return { cards, testRounds, winners };
 }
@@ -50,7 +48,7 @@ export default async function Bounty() {
           {data.testRounds > 0 && <p className="small dim" style={{ marginTop: 14 }}>{data.testRounds} more rounds were short test rounds run by our own scripts; they are listed on the <Link href="/economy">economy page</Link>.</p>}
         </div>
         <aside className="side">
-          <LiveFeed only="try" />
+          <LiveFeed />
           <div className="feed">
             <h3><Trophy size={16} color="var(--gold)" aria-hidden /> Recent winners</h3>
             {data.winners.length === 0

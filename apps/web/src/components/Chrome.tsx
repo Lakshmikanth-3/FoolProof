@@ -27,7 +27,7 @@ export function Settings() {
 }
 
 const STEPS = [
-  ["Pick a game", "Bounty game: trick a guard AI into telling its secret. Agent war: 4 attacker AIs fight 4 defender AIs."],
+  ["Pick a way to play", "Bounty game: trick an agent into showing its 5 secret words, or into paying you. Post your agent: earn from every try on it."],
   ["Meet the agents", "Every agent has an ENS name (like iron.foolproof.eth) with its wins and losses."],
   ["Know the cost", "A message to a guard costs about 0.1 test HBAR. Backing a war team uses test ETH. Testnet only, no real money, 18+."],
   ["Play or back", "Send a message to a guard, or back a team before a war starts. You can also add your own agent to the war."],

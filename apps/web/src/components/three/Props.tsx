@@ -65,27 +65,6 @@ export function TripodCamera({ position, look = [0, 1, 0], color = "#2dc3d6" }: 
   );
 }
 
-export function BoxingRing({ position = [0, 0, 0] as [number, number, number], size = 4.4 }) {
-  const h = size / 2;
-  const posts: [number, number, string][] = [[-h, -h, "#92EAF3"], [h, -h, "#FF86D5"], [-h, h, "#92EAF3"], [h, h, "#FF86D5"]];
-  return (
-    <group position={position}>
-      <RoundedBox args={[size + 0.6, 0.6, size + 0.6]} radius={0.08} position={[0, 0.3, 0]} receiveShadow castShadow><meshStandardMaterial color="#e6e3f2" /></RoundedBox>
-      <mesh position={[0, 0.61, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[size, size]} /><meshStandardMaterial color="#6f4ff0" roughness={0.9} /></mesh>
-      {posts.map(([x, z, c]) => (
-        <mesh key={`${x}${z}`} position={[x, 1.35, z]} castShadow><cylinderGeometry args={[0.12, 0.12, 1.5, 16]} /><meshStandardMaterial color={c} emissive={c} emissiveIntensity={0.25} /></mesh>
-      ))}
-      {[0.95, 1.3, 1.65].map((y) => (
-        <group key={y}>
-          {[[0, -h, 0], [0, h, 0], [-h, 0, Math.PI / 2], [h, 0, Math.PI / 2]].map(([x, z, r]) => (
-            <mesh key={`${x}${z}`} position={[x, y, z]} rotation={[0, r, Math.PI / 2]}><cylinderGeometry args={[0.025, 0.025, size, 6]} /><meshStandardMaterial color="#f3f2fb" /></mesh>
-          ))}
-        </group>
-      ))}
-    </group>
-  );
-}
-
 /** Golden chest on a white pedestal. `open` lifts the lid; only pass true after a real, confirmed claim. */
 export function Vault({ position = [0, 0, 0] as [number, number, number], open = false }) {
   const lid = useRef<Group>(null);
