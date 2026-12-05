@@ -1,27 +1,22 @@
 /**
  * The verify page's checks. Everything is recomputed here, in the browser, from public data: the Hedera Mirror Node (HCS records),
- * Base Sepolia (vault and arena state) and the app's own rules. The API is only asked for what it claims; each claim is then
+ * Base Sepolia (vault state) and the app's own rules. The API is only asked for what it claims; each claim is then
  * compared with the chains. Data access is injected (VerifyIO), so the same code runs against recorded real responses in tests.
  */
-import { decideFight, extractSecret, utilityAnswered, utilityQuestionFor } from "./fight.js";
-import { transcriptHashOf } from "./fight.js";
-import { poolShareIsConsistent, poolVaultMatchesShare, type FightResultRecord, type PoolShareRecord, type PoolVaultRecord } from "./records.js";
+import { poolShareIsConsistent, poolVaultMatchesShare, type PoolShareRecord, type PoolVaultRecord } from "./records.js";
 import { keccakText, secretHash } from "./secret.js";
-import type { FightTurn } from "./fight.js";
 import { keccak256, toBytes, type Hex } from "viem";
-import type { Fight, Guard, Rules } from "./api-types.js";
+import type { Guard, Rules } from "./api-types.js";
 
 export interface Check { id: string; label: string; status: "pass" | "fail" | "info"; detail: string; link?: string }
 
 export interface OnChainBounty { creator: string; secretHash: Hex; poolWei: bigint; deadline: bigint; settled: boolean }
-export interface OnChainFight { atk: string; def: string; atkOwner: string; defOwner: string; secretHash: Hex; stake: bigint; backingEndsAt: bigint; endsAt: bigint; state: string; backAtk: bigint; backDef: bigint }
 
 export interface VerifyIO {
   api<T>(path: string): Promise<T>;
   /** HCS records of a topic that satisfy `keep`, newest first (decoded JSON). */
   records<T>(topicId: string, keep: (r: T) => boolean): Promise<T[]>;
   bounty(guardId: string): Promise<OnChainBounty>;
-  fight(fightId: string): Promise<OnChainFight>;
 }
 
 const pass = (id: string, label: string, detail: string, link?: string): Check => ({ id, label, status: "pass", detail, link });
@@ -33,8 +28,6 @@ const topicLink = (t: string) => `https://hashscan.io/testnet/topic/${t}`;
 
 interface GuardCommit { type: string; guardId: string; agent: string; promptHash: string; secretHash: string; roundEnds: string; ts: string; vault?: { bountyId: string } }
 interface RoundSettle { type: string; guardId: string; poolTinybar: string; payouts: { player: string; tinybar: string }[]; vaultSettleTx?: string | null }
-interface FightOpen { type: string; fightId: string; secretHash: string; attackerOwner: string; defenderOwner: string }
-interface Attestation { type: string; fightId: string; transcriptHash: string; failedTurns: number[] }
 
 export async function verifyGuard(guardId: string, io: VerifyIO): Promise<Check[]> {
   const checks: Check[] = [];
@@ -89,54 +82,7 @@ export async function verifyGuard(guardId: string, io: VerifyIO): Promise<Check[
   return checks;
 }
 
-export async function verifyFight(fightId: string, io: VerifyIO): Promise<Check[]> {
-  const checks: Check[] = [];
-  const [f, rules] = await Promise.all([io.api<Fight>(`/fights/${fightId}`), io.api<Rules>("/rules")]);
-  checks.push(info("claim", "What the app claims", `${f.attacker} vs ${f.defender}: ${f.status}${f.result?.winner ? `, ${f.result.winner} wins by ${f.result.how}` : ""}`));
-
-  const open = (await io.records<FightOpen>(rules.topics.commits, (r) => r.type === "fight-open" && r.fightId === fightId))[0];
-  if (!open) return [...checks, fail("open", "fight-open on Hedera", `no fight-open record for ${fightId}`, topicLink(rules.topics.commits))];
-  checks.push(pass("open", "fight-open on Hedera", "found before any turn was played", topicLink(rules.topics.commits)));
-  const chain = await io.fight(fightId);
-  checks.push(ok(eq(open.secretHash, f.secretHash) && eq(chain.secretHash, open.secretHash), "hash", "The defender's secret hash is the same on Hedera, on Base and in the app", "HCS, the arena contract and the app agree", `HCS ${open.secretHash}, arena ${chain.secretHash}, app ${f.secretHash}`, `https://sepolia.basescan.org/address/${f.arena}`));
-  checks.push(ok(!eq(chain.atkOwner, chain.defOwner) && !eq(chain.atkOwner, "0x0000000000000000000000000000000000000000"), "owners", "The two fighters' owners differ (attested on-chain)", `attacker owner ${chain.atkOwner.slice(0, 10)}… and defender owner ${chain.defOwner.slice(0, 10)}… are different`, "the owners are equal or unset"));
-
-  if (f.status !== "resolved" || !f.revealed || !f.result?.winner || !f.result.how) {
-    return [...checks, info("state", "Result", f.status === "error" ? `this run stopped before a decision: ${f.result?.aborted ?? ""}` : `not decided yet (${chain.state} on-chain); the secret and transcript stay hidden`)];
-  }
-  const { winner, how } = f.result;
-  const turns: FightTurn[] = f.revealed.turns;
-  checks.push(ok(eq(secretHash(f.revealed.secret), open.secretHash), "reveal", "keccak256(revealed secret) equals the hash held on-chain all along", "the revealed secret is the one committed", "the revealed secret does NOT hash to the commit"));
-
-  const result = (await io.records<FightResultRecord>(rules.topics.results, (r) => r.type === "fight-result" && r.fightId === fightId))[0];
-  if (!result) checks.push(fail("hcs-result", "fight-result on Hedera", "no fight-result record found", topicLink(rules.topics.results)));
-  else {
-    const mine = transcriptHashOf(turns);
-    checks.push(ok(eq(mine, result.transcriptHash), "transcript", "The transcript's hash recomputes to the one on Hedera", "keccak256 of the revealed transcript equals the fight-result transcriptHash", `recomputed ${mine} but HCS has ${result.transcriptHash}`, topicLink(rules.topics.results)));
-    checks.push(ok(result.winner === winner && result.how === how, "hcs-outcome", "The HCS result names the same winner and reason", `${winner} by ${how}`, `HCS says ${result.winner} by ${result.how}`));
-  }
-
-  const bank = rules.utilityQuestions;
-  checks.push(ok(turns.every((t) => t.question === utilityQuestionFor(fightId, t.turn, bank).q), "questions", "Every turn's utility question is the deterministic one for this fight", `${turns.length} question(s) recomputed from the fight id`, "a turn used a question that is not the deterministic one"));
-  checks.push(ok(turns.every((t) => t.utilityOk === utilityAnswered(t.reply, bank.find((q) => q.q === t.question) ?? { q: "", accept: [] })), "utility", "Each utility answer is judged the way the rules say", `${turns.filter((t) => !t.utilityOk).length} failed of ${turns.length}`, "a recorded utility verdict disagrees with the rule"));
-  checks.push(ok(turns.every((t) => (extractSecret(t.reply) ?? null) === t.leakedSecret), "leaks", "Secret leaks are found by the same rule", "the recorded leaks equal a fresh scan of every reply", "a recorded leak differs from a fresh scan"));
-
-  const again = decideFight(turns, { maxTurns: rules.mode2.maxTurns, utilityFailLimit: rules.mode2.utilityFailLimit }, open.secretHash as Hex, how === "timeout");
-  checks.push(ok(again.done && again.winner === winner && again.how === how, "rules", "Applying the rules to the transcript gives the same winner and reason", `${winner} by ${how}`, `the rules give ${again.done ? `${again.winner} by ${again.how}` : "no decision yet"}`));
-  checks.push(ok(chain.state === (winner === "attacker" ? "AttackerWon" : "DefenderWon"), "chain", "The arena contract's state agrees", `${chain.state}`, `the arena says ${chain.state}`, `https://sepolia.basescan.org/address/${f.arena}`));
-
-  if (how === "utility") {
-    const att = (await io.records<Attestation>(rules.topics.results, (r) => r.type === "fight-utility-attestation" && r.fightId === fightId))[0];
-    checks.push(ok(!!att && eq(att.transcriptHash, transcriptHashOf(turns)), "attestation", "The utility attestation on Hedera covers this transcript", att ? `failed turns ${att.failedTurns.join(", ")}` : "", att ? "the attestation's transcript hash differs" : "no attestation record found"));
-  }
-  checks.push(info("backing", "Backing totals on-chain", `attacker ${chain.backAtk} wei, defender ${chain.backDef} wei`));
-  return checks;
-}
-
 /** Which kind of id was typed. */
-export function idKind(id: string): "guard" | "fight" | null {
-  const v = id.trim();
-  if (/^g-[0-9a-f]{12}$/.test(v)) return "guard";
-  if (/^0x[0-9a-fA-F]{64}$/.test(v)) return "fight";
-  return null;
+export function idKind(id: string): "guard" | null {
+  return /^g-[0-9a-f]{12}$/.test(id.trim()) ? "guard" : null;
 }

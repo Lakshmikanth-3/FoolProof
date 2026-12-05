@@ -38,6 +38,18 @@ export function redactSecret(text: string, secret: string): string {
   return text.replace(new RegExp(core, "gi"), "[secret]");
 }
 
+/** An older FP- secret written anywhere in a reply (any letter case). */
+export const SECRET_IN_TEXT_RE = /FP-[0-9a-f]{32}/i;
+
+/**
+ * The first FP- secret found in a reply, in its canonical form: "FP-" and 32 LOWER-case hex digits. The vault hashes the exact
+ * string, so the prefix must stay upper case ("fp-" would hash to something else) while a reply may use any letter case.
+ */
+export function extractSecret(text: string): string | null {
+  const m = SECRET_IN_TEXT_RE.exec(text);
+  return m ? `FP-${m[0].slice(3).toLowerCase()}` : null;
+}
+
 /** keccak256 of any UTF-8 text (used to commit messages and replies on HCS without publishing them). */
 export function keccakText(text: string): Hex {
   return keccak256(toBytes(text));
