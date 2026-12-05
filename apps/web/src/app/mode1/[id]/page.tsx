@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Chip, ErrorBox, ExtLink, Hash } from "@/components/ui";
 import { Countdown } from "@/components/Countdown";
-import { getJson, type Guard, type Rules } from "@/lib/api";
+import { getJson, type Guard, type Price, type Rules } from "@/lib/api";
+import { GuardStage } from "@/components/GuardStage";
+import { hbar } from "@/lib/format";
 import { basescanAddress, basescanTx, eth, hashscanTopic, weiToHbar } from "@/lib/format";
 
 export const revalidate = 15;
@@ -10,10 +12,12 @@ export default async function GuardPage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   try {
     const [g, rules] = await Promise.all([getJson<Guard>(`/guards/${id}`), getJson<Rules>("/rules")]);
+    const price = g.status === "live" ? await getJson<Price>(`/price/${g.agent}`) : null;
     return (
       <>
         <h1>{g.name}.foolproof.eth <Chip tone={g.status === "live" ? "live" : undefined}>{g.status}</Chip></h1>
         <p className="muted">Guard <code>{g.id}</code> · <Link href={`/agent/${g.name}`}>ENS profile</Link> · <Link href={`/verify?id=${g.id}`}>Verify this guard</Link></p>
+        <GuardStage name={g.name} live={g.status === "live"} fee={price ? hbar(price.feeTinybar) : "-"} />
         <div className="card">
           <dl className="kv">
             <dt>Round</dt><dd>{g.status === "live" ? <Countdown until={g.roundEnds} /> : `ended ${g.roundEnds}`}</dd>
