@@ -1,0 +1,44 @@
+{
+  "name": "rookie.foolproof.eth",
+  "label": "rookie",
+  "agentId": "11715",
+  "resolver": "0xab4A5f6bAEDfeE290fA7d81f758212fd71E1BB29",
+  "registry": "0x7a68ED241791700a85164aAd7a531D530B044d28",
+  "txs": {
+    "1 owner registers the agent in ERC-8004": "https://sepolia.etherscan.io/tx/0x6e5205f6b945e9239f788b11867816fb82f1b9e0d50bd80b653594766179d98d",
+    "2 owner sets the ERC-8004 agentURI": "https://sepolia.etherscan.io/tx/0xa9f7852f81b1b14a2fa365a9ee050eae07c5aa8f8f4d1af753c542b6ea0b1cdd",
+    "3 arena deploys this agent's resolver": "https://sepolia.etherscan.io/tx/0x7927564e1748236a543b59bf64e572d560d9226e4c8bb926d012cf46e057d523",
+    "4 arena registers the subname": "https://sepolia.etherscan.io/tx/0x6bb813cf89ac51f87a3943b3aa940b6a3595d360bb5433fdf4e5fd2b44ee81c5",
+    "5 arena grants 15 per-key roles (multicall)": "https://sepolia.etherscan.io/tx/0x698749f40e4bffc368a84908ec96cbe1967987740c236a642ef9b4763b7d0b92",
+    "6 owner writes 6 records (multicall)": "https://sepolia.etherscan.io/tx/0x1053c662e7fee6fc26a7483acb2b2e0df0d9df7026c26024fe40fbfbc1c16438",
+    "7 arena writes 4 fp: records (multicall)": "https://sepolia.etherscan.io/tx/0xb02d9af4f907c97762cac1e7837f4b4f9ea01d533ca2db1ef5f77c6b5dacc7ec",
+    "8 agent writes its own endpoints (web, mcp)": "https://sepolia.etherscan.io/tx/0x33a0ee7956402ced603a89958bad8125e387c14db4e876ee1595e90c8c1271bc"
+  },
+  "keys": {
+    "arena": [
+      "fp:survived",
+      "fp:fooled",
+      "fp:wins",
+      "fp:losses",
+      "fp:bounty",
+      "fp:promptHash",
+      "fp:parent"
+    ],
+    "owner": [
+      "description",
+      "agent-context",
+      "agent-registration[0x0001000003aa36a7148004a818bfb912233c491871b3d84c89a494bd9e][11715]"
+    ],
+    "ownerData": [
+      "accounts[84532]",
+      "accounts[84532][0xce3a41778dcaa943746e587c184b2da538472d89]",
+      "payment-preference"
+    ],
+    "agent": [
+      "agent-endpoint[mcp]",
+      "agent-endpoint[web]"
+    ]
+  },
+  "guardId": "g-f9e76461ae98",
+  "createdAt": "2026-12-05T09:23:41.356Z"
+}
