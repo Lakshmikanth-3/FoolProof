@@ -5,11 +5,11 @@
  */
 import { Hbar, HbarUnit, TransferTransaction } from "@hiero-ledger/sdk";
 import { proRataSplit, type RoundSettleRecord } from "@foolproof/shared";
-import { attemptsFor, getGuard, markSettled, setSettle } from "./db.js";
+import { attemptsFor, getGuard, getPosted, markSettled, movePosted, setSettle } from "./db.js";
 import { submitJson } from "./hcs.js";
 import { hashscanTx } from "./hedera.js";
 import type { AppDeps } from "./app.js";
-import { baseNowSeconds, bountyIdOf, readBounty, settleExpiredToTreasury } from "./base/vault.js";
+import { baseNowSeconds, bountyIdOf, readBounty, settleExpiredToOwner, settleExpiredToTreasury } from "./base/vault.js";
 import { basescanTx } from "./base/chain.js";
 
 export class SettleRefused extends Error {}
@@ -17,7 +17,8 @@ export class SettleRefused extends Error {}
 export async function settleRound(d: AppDeps, guardId: string) {
   const g = await getGuard(guardId);
   if (!g) throw new SettleRefused(`unknown guard ${guardId}`);
-  if (g.status !== "live") throw new SettleRefused(`guard ${guardId} is ${g.status}`);
+  const posted = await getPosted(guardId);
+  if (g.status !== "live" && !(posted && (g.status === "broken" || g.status === "revoked"))) throw new SettleRefused(`guard ${guardId} is ${g.status}`);
   if (Date.now() < new Date(g.round_ends).getTime()) throw new SettleRefused(`round ends at ${new Date(g.round_ends).toISOString()}`);
 
   // the vault compares Base Sepolia's own block time with the deadline: check it first, before anything is paid
@@ -28,7 +29,9 @@ export async function settleRound(d: AppDeps, guardId: string) {
   }
   const attempts = await attemptsFor(guardId);
   const pool = attempts.reduce((s, a) => s + BigInt(a.pool_tinybar), 0n);
-  const payouts = proRataSplit(pool, attempts.map((a) => ({ player: a.player, poolTinybar: BigInt(a.pool_tinybar) })));
+  // a posted agent's pool share was converted into the owner's vault bounty (addToPool), so it is not paid back in HBAR;
+  // the vault pays 90% of the whole pool to the owner and 10% to FoolProof
+  const payouts = posted ? [] : proRataSplit(pool, attempts.map((a) => ({ player: a.player, poolTinybar: BigInt(a.pool_tinybar) })));
   if (!(await markSettled(guardId, { state: "paying", pool: pool.toString() }))) throw new SettleRefused(`guard ${guardId} was settled by another request`);
 
   let settleTx: string | null = null;
@@ -41,7 +44,8 @@ export async function settleRound(d: AppDeps, guardId: string) {
     settleTx = resp.transactionId.toString();
   }
   // the labelled-rate ETH pool goes back to the treasury; players were paid in HBAR above
-  const vaultSettle = g.vault ? await settleExpiredToTreasury(guardId) : null;
+  const vaultSettle = !g.vault ? null : posted ? await settleExpiredToOwner(guardId, posted.owner_address as `0x${string}`) : await settleExpiredToTreasury(guardId);
+  if (posted) await movePosted(guardId, ["live", "broken", "revoked"], "settled", { txs: vaultSettle ? { settle: basescanTx(vaultSettle.tx) } : {} });
   const rec: RoundSettleRecord = {
     v: 1, type: "round-settle", guardId, agent: g.agent, poolTinybar: pool.toString(), settleTx,
     vaultSettleTx: vaultSettle?.tx ?? null,

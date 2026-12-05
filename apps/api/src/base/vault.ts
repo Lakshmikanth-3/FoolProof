@@ -83,6 +83,16 @@ export async function baseNowSeconds(): Promise<bigint> {
 }
 
 /** After the round: the labelled-rate ETH pool goes back to the treasury (the Hedera pool was paid to players in HBAR). */
+/**
+ * A posted agent's round ended unbroken (approved 90/10 rule): the vault keeps its fixed 5% fee, and the rest is split so the
+ * owner gets 90% of the pool and FoolProof 10% in total (weights 18:1 of the 95% that is paid out).
+ */
+export async function settleExpiredToOwner(guardId: string, owner: Address): Promise<{ tx: Hex; treasury: Address }> {
+  const treasury = loadBaseDeployment().roles.owner as Address;
+  const tx = await send("settleExpired", [bountyIdOf(guardId), [owner, treasury], [18n, 1n]]);
+  return { tx, treasury };
+}
+
 export async function settleExpiredToTreasury(guardId: string): Promise<{ tx: Hex; treasury: Address }> {
   const treasury = loadBaseDeployment().roles.owner as Address;
   const tx = await send("settleExpired", [bountyIdOf(guardId), [treasury], [1n]]);
