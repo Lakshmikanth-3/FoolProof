@@ -59,7 +59,18 @@ export async function addPoolShare(guardId: string, poolTinybar: bigint): Promis
 
 export interface OnChainBounty { creator: Address; secretHash: Hex; poolWei: bigint; deadline: bigint; settled: boolean }
 
-export async function readBounty(guardId: string): Promise<OnChainBounty> {
+// a 15 s read cache: list pages ask for every guard at once and the node provider rate-limits bursts
+const bountyCache = new Map<string, { at: number; v: Promise<OnChainBounty> }>();
+export function readBounty(guardId: string): Promise<OnChainBounty> {
+  const hit = bountyCache.get(guardId);
+  if (hit && Date.now() - hit.at < 15_000) return hit.v;
+  const v = readBountyNow(guardId);
+  bountyCache.set(guardId, { at: Date.now(), v });
+  v.catch(() => bountyCache.delete(guardId));
+  return v;
+}
+
+async function readBountyNow(guardId: string): Promise<OnChainBounty> {
   // cast: viem's readContract typing differs between local and Vercel's type check (same issue as the ENS health check)
   const row = (await basePublic().readContract({ address: vaultAddress(), abi: vaultAbi, functionName: "bounties", args: [bountyIdOf(guardId)] } as never)) as readonly [Address, Hex, bigint, bigint, boolean];
   const [creator, secretHash, poolWei, deadline, settled] = row;
