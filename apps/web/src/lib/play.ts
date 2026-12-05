@@ -67,7 +67,7 @@ export async function payAndSend(w: HederaWallet, agent: string, message: string
 
 // ---- Base Sepolia through the player's own browser wallet ----
 type Eip1193 = { request: (a: { method: string; params?: unknown[] }) => Promise<unknown> };
-const vaultAbi = parseAbi(["function commitClaim(bytes32 agentId, bytes32 commitment)", "function claimBounty(bytes32 agentId, string secret)"]);
+const vaultAbi = parseAbi(["function commitClaim(bytes32 agentId, bytes32 commitment)", "function claimBounty(bytes32 agentId, string secret)", "function createBounty(bytes32 agentId, bytes32 secretHash, uint64 deadline) payable"]);
 const arenaAbi = parseAbi(["function back(bytes32 fightId, bool attacker) payable"]);
 export const basescan = (h: string) => `https://sepolia.basescan.org/tx/${h}`;
 
@@ -146,4 +146,12 @@ export async function sendHbar(w: HederaWallet, to: string, hbarAmount: number):
   } finally {
     client.close();
   }
+}
+
+/** The owner funds their posted agent's bounty from their own wallet: createBounty on the vault (we never hold the key). */
+export async function fundBounty(vault: Hex, bountyId: Hex, secretHash: Hex, deadline: number, ethAmount: string): Promise<Hex> {
+  const { address, wallet, pub } = await connectEvm();
+  const h = await wallet.writeContract({ address: vault, abi: vaultAbi, functionName: "createBounty", args: [bountyId, secretHash, BigInt(deadline)], value: parseEther(ethAmount), account: address, chain: baseSepolia });
+  if ((await pub.waitForTransactionReceipt({ hash: h })).status !== "success") throw new Error(`the vault refused the deposit: ${basescan(h)}`);
+  return h;
 }
