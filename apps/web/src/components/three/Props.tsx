@@ -99,9 +99,9 @@ export function Vault({ position = [0, 0, 0] as [number, number, number], open =
     <group position={position}>
       <mesh position={[0, 0.5, 0]} castShadow receiveShadow><cylinderGeometry args={[0.85, 1, 1, 40]} /><meshStandardMaterial color="#e8e6f2" roughness={0.4} /></mesh>
       <mesh position={[0, 1.0, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.86, 0.92, 48]} /><meshBasicMaterial color="#FFE28C" toneMapped={false} /></mesh>
-      <RoundedBox args={[1.1, 0.55, 0.75]} radius={0.06} position={[0, 1.3, 0]} castShadow><meshStandardMaterial color="#c88a2c" metalness={0.6} roughness={0.35} /></RoundedBox>
+      <RoundedBox args={[1.1, 0.55, 0.75]} radius={0.06} position={[0, 1.3, 0]} castShadow><meshStandardMaterial color="#e7a93a" metalness={0.2} roughness={0.4} emissive="#8a5a10" emissiveIntensity={0.2} /></RoundedBox>
       <group ref={lid} position={[0, 1.62, -0.37]}>
-        <RoundedBox args={[1.12, 0.22, 0.77]} radius={0.06} position={[0, 0, 0.37]} castShadow><meshStandardMaterial color="#e0a63e" metalness={0.65} roughness={0.3} /></RoundedBox>
+        <RoundedBox args={[1.12, 0.22, 0.77]} radius={0.06} position={[0, 0, 0.37]} castShadow><meshStandardMaterial color="#f3bd4f" metalness={0.2} roughness={0.35} emissive="#8a5a10" emissiveIntensity={0.2} /></RoundedBox>
       </group>
       <mesh position={[0, 1.36, 0.39]}><boxGeometry args={[0.16, 0.2, 0.04]} /><meshStandardMaterial color="#FFE28C" metalness={0.9} roughness={0.2} /></mesh>
     </group>

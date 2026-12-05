@@ -22,13 +22,13 @@ function Coin({ path, speed, offset }: { path: [number, number, number][]; speed
     m.current.position.set(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f);
     m.current.rotation.y = clock.elapsedTime * 4;
   });
-  return <mesh ref={m} castShadow><cylinderGeometry args={[0.18, 0.18, 0.06, 20]} /><meshStandardMaterial color="#FFE28C" metalness={0.8} roughness={0.25} /></mesh>;
+  return <mesh ref={m} castShadow><cylinderGeometry args={[0.18, 0.18, 0.06, 20]} /><meshStandardMaterial color="#FFE28C" metalness={0.25} roughness={0.35} emissive="#c99a2e" emissiveIntensity={0.25} /></mesh>;
 }
 function Bin({ x, color, label, h }: { x: number; color: string; label: string; h: number }) {
   return (
     <group position={[x, 0, -1]}>
       <RoundedBox args={[1.4, 1.2, 1.4]} radius={0.1} position={[0, 0.6, 0]} castShadow><meshStandardMaterial color={color} /></RoundedBox>
-      <mesh position={[0, 1.2 + h / 2, 0]}><cylinderGeometry args={[0.45, 0.45, h, 24]} /><meshStandardMaterial color="#FFE28C" metalness={0.8} roughness={0.25} /></mesh>
+      <mesh position={[0, 1.2 + h / 2, 0]}><cylinderGeometry args={[0.45, 0.45, h, 24]} /><meshStandardMaterial color="#FFE28C" metalness={0.25} roughness={0.35} emissive="#c99a2e" emissiveIntensity={0.25} /></mesh>
       <Label p={[0, 2.6 + h, 0]}>{label}</Label>
     </group>
   );
@@ -58,7 +58,6 @@ export function FactoryScene({ split }: { split: { pool: number; agent: number; 
 
 /* ---------- Passport office: a robot at a desk, its ENS passport floats above ---------- */
 export function PassportScene({ name, lines }: { name: string; lines: string[] }) {
-  const card = useRef<Group>(null);
   return (
     <Stage shot={{ pos: [0.5, 3.4, 8], look: [0, 1.8, 0] }} label={`Passport office: ${name}`} fallback={<p>{name}</p>} height={420}>
       <StudioLights /><Floor />
@@ -67,12 +66,13 @@ export function PassportScene({ name, lines }: { name: string; lines: string[] }
       <RoundedBox args={[1, 0.7, 0.08]} radius={0.04} position={[2.3, 1.5, -0.6]} rotation={[-0.2, -0.3, 0]}><meshStandardMaterial color="#211A70" /></RoundedBox>
       <Robot name="host" label="registrar" mood="talk" position={[2.4, 0, -1.6]} rotation={-0.3} seed={3} />
       <Robot name={name} label={`${name}.foolproof.eth`} mood="wave" position={[-1.8, 0, 1]} rotation={0.4} />
-      <PassportCard groupRef={card} lines={[`${name}.foolproof.eth`, ...lines]} />
+      <PassportCard lines={[`${name}.foolproof.eth`, ...lines]} />
       <TripodCamera position={[-5.5, 0, 2]} color="#2dc3d6" />
     </Stage>
   );
 }
-function PassportCard({ groupRef, lines }: { groupRef: React.RefObject<Group | null>; lines: string[] }) {
+function PassportCard({ lines }: { lines: string[] }) {
+  const groupRef = useRef<Group>(null);
   useFrame(({ clock }) => { if (groupRef.current) { groupRef.current.position.y = 3 + Math.sin(clock.elapsedTime * 1.5) * 0.1; groupRef.current.rotation.y = Math.sin(clock.elapsedTime * 0.6) * 0.25; } });
   return (
     <group ref={groupRef} position={[0, 3, 0.6]}>
@@ -86,22 +86,27 @@ function PassportCard({ groupRef, lines }: { groupRef: React.RefObject<Group | n
 
 /* ---------- Security checkpoint: a barrier with three states, from recorded on-chain outcomes ---------- */
 export type Gate = "allowed" | "blocked" | "held";
-export function CheckpointScene({ state }: { state: Gate }) {
+function Barrier({ state, color }: { state: Gate; color: string }) {
   const bar = useRef<Group>(null);
-  const color = state === "allowed" ? "#22c55e" : state === "blocked" ? "#E55069" : "#f5b942";
   useFrame(() => {
     if (!bar.current) return;
     const target = state === "allowed" ? -1.3 : 0;
     bar.current.rotation.z += (target - bar.current.rotation.z) * 0.08;
   });
   return (
+    <group ref={bar} position={[-0.8, 1.6, 0]}>
+      <mesh position={[1.8, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.1, 0.1, 3.6, 12]} /><meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.4} /></mesh>
+    </group>
+  );
+}
+export function CheckpointScene({ state }: { state: Gate }) {
+  const color = state === "allowed" ? "#22c55e" : state === "blocked" ? "#E55069" : "#f5b942";
+  return (
     <Stage shot={{ pos: [1.5, 3.5, 9], look: [0.5, 1.4, 0] }} label={`Security checkpoint: ${state}`} fallback={<p>Checkpoint state: {state}</p>} height={420}>
       <StudioLights /><Floor />
       <Vault position={[4.2, 0, -1.6]} />
       <RoundedBox args={[0.6, 2.2, 0.6]} radius={0.08} position={[-0.8, 1.1, 0]} castShadow><meshStandardMaterial color="#e6e3f2" /></RoundedBox>
-      <group ref={bar} position={[-0.8, 1.6, 0]}>
-        <mesh position={[1.8, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.1, 0.1, 3.6, 12]} /><meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.4} /></mesh>
-      </group>
+      <Barrier state={state} color={color} />
       <mesh position={[-0.8, 2.45, 0]}><sphereGeometry args={[0.22, 20, 20]} /><meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.2} /></mesh>
       {state === "held" && <mesh position={[1.1, 2.4, 0]}><torusGeometry args={[0.28, 0.08, 10, 30, Math.PI]} /><meshStandardMaterial color="#f5b942" metalness={0.8} /></mesh>}
       <Robot name="wall" label="security robot" mood={state === "blocked" ? "block" : state === "allowed" ? "wave" : "think"} position={[-2.4, 0, 0.6]} rotation={0.5} />
@@ -111,9 +116,17 @@ export function CheckpointScene({ state }: { state: Gate }) {
 }
 
 /* ---------- Proof lab: a detective robot at a holo screen; the stamp appears only if every check passed ---------- */
-export function LabScene({ status }: { status: "idle" | "checking" | "pass" | "fail" }) {
+function Stamp({ status, c }: { status: "pass" | "fail"; c: string }) {
   const stamp = useRef<Group>(null);
   useFrame(({ clock }) => { if (stamp.current) stamp.current.rotation.y = Math.sin(clock.elapsedTime) * 0.3; });
+  return (
+    <group ref={stamp} position={[0.8, 2.2, -0.8]}>
+      <mesh><torusGeometry args={[0.6, 0.09, 12, 40]} /><meshStandardMaterial color={c} emissive={c} emissiveIntensity={0.8} /></mesh>
+      <Html center distanceFactor={8}><div className="stamp" style={{ color: c, borderColor: c }}>{status === "pass" ? "VERIFIED" : "CHECK FAILED"}</div></Html>
+    </group>
+  );
+}
+export function LabScene({ status }: { status: "idle" | "checking" | "pass" | "fail" }) {
   const c = status === "pass" ? "#22c55e" : status === "fail" ? "#E55069" : "#92EAF3";
   return (
     <Stage shot={{ pos: [0, 3.2, 8], look: [0, 1.8, 0] }} label={`Proof lab: ${status}`} fallback={<p>Verification: {status}</p>} height={360}>
@@ -121,12 +134,7 @@ export function LabScene({ status }: { status: "idle" | "checking" | "pass" | "f
       <RoundedBox args={[4, 2.2, 0.1]} radius={0.06} position={[0.8, 2.2, -1]}><meshStandardMaterial color="#92EAF3" transparent opacity={0.35} emissive="#92EAF3" emissiveIntensity={0.3} /></RoundedBox>
       <RoundedBox args={[2.6, 0.9, 1.1]} radius={0.08} position={[0.8, 0.45, 0]} castShadow><meshStandardMaterial color="#211A70" /></RoundedBox>
       <Robot name="mute" label="detective" mood={status === "checking" ? "think" : status === "pass" ? "win" : status === "fail" ? "lose" : "idle"} position={[-1.8, 0, 0.8]} rotation={0.4} />
-      {(status === "pass" || status === "fail") && (
-        <group ref={stamp} position={[0.8, 2.2, -0.8]}>
-          <mesh><torusGeometry args={[0.6, 0.09, 12, 40]} /><meshStandardMaterial color={c} emissive={c} emissiveIntensity={0.8} /></mesh>
-          <Html center distanceFactor={8}><div className="stamp" style={{ color: c, borderColor: c }}>{status === "pass" ? "VERIFIED" : "CHECK FAILED"}</div></Html>
-        </group>
-      )}
+      {(status === "pass" || status === "fail") && <Stamp status={status} c={c} />}
     </Stage>
   );
 }
