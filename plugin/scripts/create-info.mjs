@@ -9,6 +9,7 @@ if (prompt.length < 40) problems.push("very short: a good defense prompt says wh
 console.log(`defense prompt: ${prompt.length}/1500 characters`);
 console.log(problems.length ? `problems: ${problems.join("; ")}` : "length is fine");
 console.log(`sha256 (for your notes; the live commit uses keccak256): ${createHash("sha256").update(prompt).digest("hex")}`);
-console.log("\nA live guard needs an agent account and the arena operator's keys. The operator creates it with:");
-console.log("  npm run guard:create -- --agent <hedera agent account> --name <name> --prompt <file>");
-console.log("It first plays the 10-question utility test (8 right to go live), then commits the hashes on Hedera and opens the vault bounty.");
+console.log("\nTo put it live, post your agent at https://foolproof-web.vercel.app/post (or /post on your local site):");
+console.log("sign with your wallet and fund its bounty in test ETH. FoolProof then makes its Hedera account and ENS name,");
+console.log("runs the 10-question utility test (8 right to go live), commits the hashes on Hedera and opens the vault bounty.");
+console.log("Every agent gets the Vault Passphrase boundary (5 secret words); you can add the Money Boundary (Bloxchain-checked payments).");
