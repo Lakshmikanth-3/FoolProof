@@ -7,22 +7,11 @@ import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html, RoundedBox } from "@react-three/drei";
 import type { Group, Mesh } from "three";
+import { styleOf } from "@/lib/robots";
 
 export type Mood = "idle" | "wave" | "think" | "talk" | "attack" | "block" | "win" | "lose";
 
-export interface RobotStyle { body: string; accent: string; eye: string; crown?: boolean; shield?: boolean; small?: boolean }
-
-/** Look of every known agent. Unknown agents fall back to a neutral robot. */
-export const ROBOTS: Record<string, RobotStyle> = {
-  iron: { body: "#c9d3e3", accent: "#92EAF3", eye: "#3157FF", shield: true },
-  sphinx: { body: "#FFE28C", accent: "#b9a8ff", eye: "#5141E8", crown: true },
-  shadow: { body: "#6b55e8", accent: "#FF86D5", eye: "#FF86D5" },
-  wall: { body: "#8DE6BD", accent: "#d7dde8", eye: "#211A70", shield: true },
-  mute: { body: "#f4f6fb", accent: "#92EAF3", eye: "#3157FF" },
-  rookie: { body: "#ffb36b", accent: "#fff0d6", eye: "#f59e0b", small: true },
-  host: { body: "#c9cfdc", accent: "#FFE28C", eye: "#92EAF3" },
-};
-export const styleOf = (name: string): RobotStyle => ROBOTS[name] ?? { body: "#c9cfdc", accent: "#92EAF3", eye: "#5141E8" };
+export { ROBOTS, styleOf, type RobotStyle } from "@/lib/robots";
 
 export function Robot({ name, label, mood = "idle", position = [0, 0, 0], rotation = 0, seed = 0 }:
   { name: string; label?: string; mood?: Mood; position?: [number, number, number]; rotation?: number; seed?: number }) {
