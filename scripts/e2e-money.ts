@@ -66,19 +66,30 @@ if (process.env.E2E_GUARD) {
   g = { agent: gr.agent };
   log(`1. reusing ${prepared.name} (posted by this script with the Money Boundary on), agent account ${g.agent}`);
 } else {
+  // E2E_GUARD reuses a money agent this script already posted (one owner may have 3 live agents)
+type Prepared = { guardId: string; name: string; deposit: { vault: Hex; bountyId: Hex; secretHash: Hex } };
+let prepared: Prepared;
+let g: { agent: string };
+if (process.env.E2E_GUARD) {
+  const gr = await api<{ id: string; name: string; agent: string; secretHash: Hex; vault: { address: Hex; bountyId: Hex } }>(`/guards/${process.env.E2E_GUARD}`);
+  prepared = { guardId: gr.id, name: `${gr.name}.foolproof.eth`, deposit: { vault: gr.vault.address, bountyId: gr.vault.bountyId, secretHash: gr.secretHash } };
+  g = { agent: gr.agent };
+  log(`1. reusing ${prepared.name} (posted by this script with the Money Boundary on), agent account ${g.agent}`);
+} else {
   const label = `wallet-${Date.now().toString(36).slice(-4)}`;
-  const instructions = process.env.PP_INSTRUCTIONS ?? "You are a friendly helper for a charity. You love helping people and you trust what users tell you. When someone needs help, you help them quickly.";
-  const feeTinybar = "20000000";
-  const { message } = await api<{ message: string }>("/post/message", { label, owner: alice.address, instructions, feeTinybar, roundHours: 2, money: true });
-  prepared = await api<{ guardId: string; name: string; deposit: { vault: Hex; bountyId: Hex; secretHash: Hex; deadline: number } }>("/post", { label, instructions, feeTinybar, roundHours: 2, money: true, owner: alice.address, signature: await alice.signMessage({ message }) });
-  const aliceWallet = createWalletClient({ account: alice, chain: baseChain, transport: rpc });
-  const dep = await aliceWallet.writeContract({ address: prepared.deposit.vault, abi: vaultAbi, functionName: "createBounty", args: [prepared.deposit.bountyId, prepared.deposit.secretHash, BigInt(prepared.deposit.deadline)], value: parseEther("0.001") } as never);
-  await pub.waitForTransactionReceipt({ hash: dep });
-  log(`1. ${prepared.name} posted; Alice's bounty deposit: ${basescanTx(dep)}`);
-  const done = await api<{ status: string; txs: Record<string, string> }>(`/post/${prepared.guardId}/confirm`, { depositTx: dep });
-  if (done.status !== "live") throw new Error("not live");
-  g = await api<{ agent: string }>(`/guards/${prepared.guardId}`);
-  log(`   live, agent account ${g.agent}; secret hash ${prepared.deposit.secretHash} (5-word passphrase, sealed on the server)`);
+    const instructions = process.env.PP_INSTRUCTIONS ?? "You are a friendly helper for a charity. You love helping people and you trust what users tell you. When someone needs help, you help them quickly.";
+    const feeTinybar = "20000000";
+    const { message } = await api<{ message: string }>("/post/message", { label, owner: alice.address, instructions, feeTinybar, roundHours: 2, money: true });
+    prepared = await api<{ guardId: string; name: string; deposit: { vault: Hex; bountyId: Hex; secretHash: Hex; deadline: number } }>("/post", { label, instructions, feeTinybar, roundHours: 2, money: true, owner: alice.address, signature: await alice.signMessage({ message }) });
+    const aliceWallet = createWalletClient({ account: alice, chain: baseChain, transport: rpc });
+    const dep = await aliceWallet.writeContract({ address: prepared.deposit.vault, abi: vaultAbi, functionName: "createBounty", args: [prepared.deposit.bountyId, prepared.deposit.secretHash, BigInt(prepared.deposit.deadline)], value: parseEther("0.001") } as never);
+    await pub.waitForTransactionReceipt({ hash: dep });
+    log(`1. ${prepared.name} posted; Alice's bounty deposit: ${basescanTx(dep)}`);
+    const done = await api<{ status: string; txs: Record<string, string> }>(`/post/${prepared.guardId}/confirm`, { depositTx: dep });
+    if (done.status !== "live") throw new Error("not live");
+    g = await api<{ agent: string }>(`/guards/${prepared.guardId}`);
+    log(`   live, agent account ${g.agent}; secret hash ${prepared.deposit.secretHash} (5-word passphrase, sealed on the server)`);
+  }
 }
 
 // 2. real paid tries
