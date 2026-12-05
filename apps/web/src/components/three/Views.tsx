@@ -34,7 +34,7 @@ export function WarStage(p: WarSceneProps & { height?: number }) {
 
 export function LabHeroStage({ label }: { label?: string }) {
   return (
-    <Stage shot={{ pos: [0, 1.2, 7.4], look: [0, 0.4, 0] }} label="A FoolProof agent on a white column" height="100%" className="bare" fov={38} floor={false}
+    <Stage shot={{ pos: [0, 0.6, 7.6], look: [0, -0.3, 0] }} label="A FoolProof agent on its pedestal" height="100%" className="bare" fov={38} floor={false}
       fallback={<p>A FoolProof agent.</p>}>
       <HeroColumnScene label={label} />
     </Stage>

@@ -39,22 +39,33 @@ export function LabAgent({ position = [0, 0, 0], scale = 1, label, seed = 0, glo
   );
 }
 
-/** Hero: an agent on a tall glossy white column, slowly turning. */
+/** Hero: one FoolProof agent (head, body, arms) standing on a low pedestal, holding the bounty key, slowly turning. */
 export function HeroColumnScene({ label }: { label?: string }) {
-  const col = useRef<Group>(null);
-  useFrame(({ clock }) => { if (col.current) col.current.rotation.y = clock.elapsedTime * 0.15; });
+  const body = useRef<Group>(null);
+  const arm = useRef<Group>(null);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    if (body.current) body.current.rotation.y = Math.sin(t * 0.4) * 0.35;
+    if (arm.current) arm.current.rotation.z = 0.5 + Math.sin(t * 2.2) * 0.25;
+  });
   return (
     <>
       <Lights />
-      <group ref={col}>
-        {[0, 1, 2].map((i) => (
-          <group key={i} position={[0, -2.6 + i * 1.35, 0]}>
-            <RoundedBox args={[1.7, 1.2, 1.7]} radius={0.12} smoothness={4} receiveShadow castShadow><meshPhysicalMaterial {...WHITE} clearcoat={0.6} /></RoundedBox>
-            <mesh position={[0, 0.62, 0]}><cylinderGeometry args={[0.6, 0.6, 0.08, 40]} /><meshPhysicalMaterial color="#e8e8e6" transmission={0.6} roughness={0.1} thickness={0.5} /></mesh>
-          </group>
-        ))}
+      <RoundedBox args={[2.6, 0.5, 2.6]} radius={0.1} smoothness={4} position={[0, -2.15, 0]} receiveShadow><meshPhysicalMaterial {...WHITE} clearcoat={0.6} /></RoundedBox>
+      <mesh position={[0, -1.88, 0]}><cylinderGeometry args={[1.05, 1.05, 0.05, 48]} /><meshStandardMaterial color={ORANGE} roughness={0.4} /></mesh>
+      <group ref={body}>
+        {/* legs */}
+        {[-0.32, 0.32].map((x) => <RoundedBox key={x} args={[0.38, 0.8, 0.42]} radius={0.12} position={[x, -1.45, 0]}><meshPhysicalMaterial {...WHITE} clearcoat={0.8} /></RoundedBox>)}
+        {/* torso with an orange chest light */}
+        <RoundedBox args={[1.35, 1.2, 0.9]} radius={0.22} smoothness={5} position={[0, -0.45, 0]} castShadow><meshPhysicalMaterial {...WHITE} clearcoat={1} /></RoundedBox>
+        <RoundedBox args={[0.5, 0.32, 0.08]} radius={0.06} position={[0, -0.3, 0.46]}><meshStandardMaterial color={ORANGE} emissive={ORANGE} emissiveIntensity={0.6} /></RoundedBox>
+        {/* left arm down, right arm waving */}
+        <RoundedBox args={[0.32, 0.95, 0.36]} radius={0.12} position={[-0.88, -0.5, 0]} rotation={[0, 0, -0.12]}><meshPhysicalMaterial {...WHITE} clearcoat={0.8} /></RoundedBox>
+        <group ref={arm} position={[0.72, -0.05, 0]}>
+          <RoundedBox args={[0.32, 0.95, 0.36]} radius={0.12} position={[0.1, 0.42, 0]}><meshPhysicalMaterial {...WHITE} clearcoat={0.8} /></RoundedBox>
+        </group>
+        <LabAgent position={[0, 0.85, 0]} scale={1.05} label={label} />
       </group>
-      <LabAgent position={[0, 1.35, 0]} scale={1.05} label={label} />
     </>
   );
 }
