@@ -31,7 +31,11 @@ export interface Rules {
   topics: { commits: string; results: string; pool: string; relay: string; ledger: Record<string, string> };
   contracts: { vault: string; arena: string; governedAccount: string }; weiPerHbar: string;
 }
-export interface EnsVerify { name: string; ensip28: { chainId: number; account: string; ok: boolean; why: string }[]; ensip31: { chainId: string; token: string | null }[] }
+export interface EnsVerify {
+  name: string; owner: string; ok: boolean; checks: { ensip25: boolean; ensip26: boolean; ensip28: boolean; ensip31: boolean };
+  ensip25: { ok: boolean; why: string; key?: string; agentId?: string; registryOwner?: string };
+  ensip26: { ok: boolean; endpoints: Record<string, string>; contextLength: number };
+  ensip28: { chainId: number; account: string; ok: boolean; why: string }[]; ensip31: { chainId: string; token: string | null }[] }
 
 // ---- Agent War (4 vs 4) ----
 export interface WarConfig { arena: string; chainId: number; stakeWei: string; backingSeconds: number; fightSeconds: number; feeBps: number; agentBps: number; needWei: string; needHbar: number; models: string[]; note: string }

@@ -267,3 +267,6 @@ details.cli { margin-top: 14px; }
 .gamecard .meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
 @media (max-width: 900px) { .hubgrid { grid-template-columns: 1fr; gap: 14px; } .conn { display: none; } }
 @media (prefers-reduced-motion: reduce) { .conn::after { animation: none; } }
+
+/* a row of status chips (agent ENS checks) */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
