@@ -39,7 +39,7 @@ import { account, clientFor, hashscanTx, type Account } from "./hedera.js";
 import { accountBalance, accountTransactions, topicMessages } from "./mirror.js";
 import { maybeSweep, postedCard, postedPrice } from "./books.js";
 import { rhizoConfig } from "./rhizo.js";
-import { attemptsFor, getGuard, getPosted, listGuards, type GuardRow } from "./db.js";
+import { attemptsFor, getGuard, getPosted, listGuards, recentAttemptsPublic, type GuardRow } from "./db.js";
 import { guardReply } from "./runtime.js";
 import { checkAttempt, processOutsideAiQueue, runAttempt } from "./attempt.js";
 import { handleMcp } from "./mcp.js";
@@ -284,6 +284,12 @@ export function buildApp(d: AppDeps): Hono<Vars> {
       if (e instanceof EnsRefused) return c.json({ error: e.message }, 409);
       throw e;
     }
+  });
+
+  // the newest paid tries on every agent (message texts stay sealed until a round ends)
+  app.get("/feed", async (c) => {
+    const tries = await recentAttemptsPublic(25);
+    return c.json({ items: tries.map((t) => ({ kind: "try" as const, at: new Date(t.created_at).toISOString(), guard: t.name, guardId: t.guard_id, player: t.player, feeHbar: Number(t.fee_tinybar) / 1e8, poolHbar: Number(t.pool_tinybar) / 1e8, tx: t.fee_tx })) });
   });
 
   // the MCP endpoint for other agents (free tools, plus one x402-paid attack tool per live guard)
