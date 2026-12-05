@@ -149,6 +149,17 @@ export function ensureSchema(): Promise<void> {
       txs jsonb NOT NULL DEFAULT '{}'::jsonb,
       created_at timestamptz NOT NULL DEFAULT now()
     )`;
+    // Game 1 final economics: the agent's own books (fees in, AI costs out, swept profit) and the outside-AI retry queue
+    await q`ALTER TABLE posted_agents ADD COLUMN IF NOT EXISTS books jsonb NOT NULL DEFAULT '{}'::jsonb`;
+    await q`CREATE TABLE IF NOT EXISTS outside_ai_queue (
+      game_id text PRIMARY KEY,
+      agent text NOT NULL,
+      message text NOT NULL,
+      tries int NOT NULL DEFAULT 0,
+      last_error text,
+      done jsonb,
+      created_at timestamptz NOT NULL DEFAULT now()
+    )`;
   })().catch((e) => {
     schemaReady = null;
     throw e;
@@ -385,7 +396,7 @@ export interface PostedRow {
   guard_id: string; label: string; owner_address: string; prompt: string; secret_sealed: string; secret_hash: string;
   round_ends: string; base_fee_tinybar: string; webhook: string | null; status: PostedStatus;
   hedera_account: string | null; hedera_key_sealed: string | null; ledger_topic: string | null;
-  deposit: { tx: string; wei: string } | null; breach: unknown; txs: Record<string, string>; created_at: string;
+  deposit: { tx: string; wei: string } | null; breach: unknown; txs: Record<string, string>; created_at: string; books?: Partial<Books> | null;
 }
 
 export async function insertPosted(r: Pick<PostedRow, "guard_id" | "label" | "owner_address" | "prompt" | "secret_sealed" | "secret_hash" | "round_ends" | "base_fee_tinybar" | "webhook">): Promise<void> {
@@ -397,6 +408,12 @@ export async function insertPosted(r: Pick<PostedRow, "guard_id" | "label" | "ow
 export async function getPosted(guardId: string): Promise<PostedRow | null> {
   await ensureSchema();
   const rows = (await sql()`SELECT * FROM posted_agents WHERE guard_id = ${guardId}`) as PostedRow[];
+  return rows[0] ?? null;
+}
+
+export async function getPostedByAccount(account: string): Promise<PostedRow | null> {
+  await ensureSchema();
+  const rows = (await sql()`SELECT * FROM posted_agents WHERE hedera_account = ${account}`) as PostedRow[];
   return rows[0] ?? null;
 }
 
@@ -432,4 +449,51 @@ export async function closeGuard(id: string, status: "broken" | "revoked"): Prom
   await ensureSchema();
   const rows = (await sql()`UPDATE guards SET status = ${status} WHERE id = ${id} AND status = 'live' RETURNING id`) as { id: string }[];
   return rows.length === 1;
+}
+
+// ---------------------------------------------------------------- Game 1 books and outside-AI queue
+
+export interface Books { feesTinybar: string; aiTinybar: string; sweptTinybar: string; triesSinceSweep: number; lastSweepAt: string | null; aiCosts: string[] }
+export const emptyBooks = (): Books => ({ feesTinybar: "0", aiTinybar: "0", sweptTinybar: "0", triesSinceSweep: 0, lastSweepAt: null, aiCosts: [] });
+export const booksOf = (r: { books?: Partial<Books> | null }): Books => ({ ...emptyBooks(), ...(r.books ?? {}) });
+
+/** Atomic add to the books: fee in (counts a try) and/or an AI cost. */
+export async function addToBooks(guardId: string, p: { fee?: bigint; ai?: bigint }): Promise<void> {
+  await ensureSchema();
+  const fee = (p.fee ?? 0n).toString(), ai = (p.ai ?? 0n).toString(), tri = p.fee ? 1 : 0;
+  await sql()`UPDATE posted_agents SET books = jsonb_build_object(
+      'feesTinybar', ((COALESCE(books->>'feesTinybar','0'))::numeric + ${fee}::numeric)::text,
+      'aiTinybar', ((COALESCE(books->>'aiTinybar','0'))::numeric + ${ai}::numeric)::text,
+      'sweptTinybar', COALESCE(books->>'sweptTinybar','0'),
+      'triesSinceSweep', COALESCE((books->>'triesSinceSweep')::int, 0) + ${tri},
+      'lastSweepAt', books->'lastSweepAt',
+      'aiCosts', CASE WHEN ${ai} = '0' THEN COALESCE(books->'aiCosts','[]'::jsonb)
+                      ELSE (COALESCE(books->'aiCosts','[]'::jsonb) || to_jsonb(${ai}::text)) END
+    ) WHERE guard_id = ${guardId}`;
+}
+
+/** Records a sweep; false if another sweep moved the books first (optimistic check on sweptTinybar). */
+export async function recordSweep(guardId: string, prevSwept: string, amount: bigint): Promise<boolean> {
+  await ensureSchema();
+  const rows = (await sql()`UPDATE posted_agents SET books = books || jsonb_build_object(
+      'sweptTinybar', ((${prevSwept})::numeric + ${amount.toString()}::numeric)::text, 'triesSinceSweep', 0, 'lastSweepAt', to_jsonb(now()::text))
+    WHERE guard_id = ${guardId} AND COALESCE(books->>'sweptTinybar','0') = ${prevSwept} RETURNING guard_id`) as unknown[];
+  return rows.length === 1;
+}
+
+export async function enqueueOutsideAi(gameId: string, agent: string, message: string, error: string): Promise<void> {
+  await ensureSchema();
+  await sql()`INSERT INTO outside_ai_queue (game_id, agent, message, last_error) VALUES (${gameId}, ${agent}, ${message}, ${error}) ON CONFLICT DO NOTHING`;
+}
+export async function pendingOutsideAi(): Promise<{ game_id: string; agent: string; message: string; tries: number }[]> {
+  await ensureSchema();
+  return (await sql()`SELECT game_id, agent, message, tries FROM outside_ai_queue WHERE done IS NULL AND tries < 20 AND created_at < now() - interval '45 seconds' ORDER BY created_at LIMIT 5`) as never;
+}
+export async function markOutsideAi(gameId: string, p: { done?: object; error?: string }): Promise<void> {
+  await ensureSchema();
+  await sql()`UPDATE outside_ai_queue SET tries = tries + 1, last_error = ${p.error ?? null}, done = ${p.done ? JSON.stringify(p.done) : null}::jsonb WHERE game_id = ${gameId}`;
+}
+export async function outsideAiFor(gameIds: string[]): Promise<{ game_id: string; done: unknown; last_error: string | null }[]> {
+  await ensureSchema();
+  return (await sql()`SELECT game_id, done, last_error FROM outside_ai_queue WHERE game_id = ANY(${gameIds})`) as never;
 }
