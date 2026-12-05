@@ -1,28 +1,27 @@
 /**
  * The second-pane game as a pure state machine (PRD 10.3). `update(state, msg)` takes a keypress or the result of an action and
  * returns the next state plus at most one action for the outside world to run (a network call, a payment). Nothing here does I/O.
- * Keys: 1 Mode 1 · 2 Mode 2 · a/d back attacker/defender · l leaderboard · g ledger · v verify · q quit · esc back.
+ * Keys: 1 bounty game · l leaderboard · g ledger · v verify · q quit · esc back.
  */
-import { extractSecret, type Check, type EnsAgent, type Fight, type Guard, type Ledger } from "@foolproof/shared";
+import { extractSecret, type Check, type EnsAgent, type Guard, type Ledger } from "@foolproof/shared";
 import type { AttemptResult } from "./game.js";
 import type { Session } from "./session.js";
 
-export type Screen = "menu" | "guards" | "chat" | "fights" | "leaderboard" | "ledger" | "verify";
+export type Screen = "menu" | "guards" | "chat" | "leaderboard" | "ledger" | "verify";
 export interface Key { name?: string; ch?: string; ctrl?: boolean }
 
 export interface Turn { you: string; reply: string; feeTinybar: string; url: string }
 export interface State {
   screen: Screen; cursor: number; input: string; busy: string | null; error: string | null; notice: string | null;
-  guards: Guard[]; prices: Record<string, string>; fights: Fight[]; agents: EnsAgent[]; ledgers: Ledger[];
-  guard: Guard | null; turns: Turn[]; claimable: string | null; detail: boolean; checks: Check[] | null; session: Session | null;
-  walletReady: boolean; backEth: string; maxTinybar: bigint;
+  guards: Guard[]; prices: Record<string, string>; agents: EnsAgent[]; ledgers: Ledger[];
+  guard: Guard | null; turns: Turn[]; claimable: string | null; checks: Check[] | null; session: Session | null;
+  walletReady: boolean; maxTinybar: bigint;
 }
 
-export type LoadWhat = "guards" | "fights" | "agents" | "ledgers";
+export type LoadWhat = "guards" | "agents" | "ledgers";
 export type Effect =
   | { type: "load"; what: LoadWhat }
   | { type: "attempt"; guard: Guard; text: string }
-  | { type: "back"; fight: Fight; side: "attacker" | "defender"; eth: string }
   | { type: "verify"; id: string }
   | { type: "claim"; guard: Guard; secret: string }
   | { type: "quit" };
@@ -30,26 +29,24 @@ export type Effect =
 export type Msg =
   | { type: "key"; key: Key }
   | { type: "loaded"; what: "guards"; data: { guards: Guard[]; prices: Record<string, string> } }
-  | { type: "loaded"; what: "fights"; data: Fight[] }
   | { type: "loaded"; what: "agents"; data: EnsAgent[] }
   | { type: "loaded"; what: "ledgers"; data: Ledger[] }
   | { type: "attempted"; guard: Guard; text: string; result: AttemptResult; session: Session }
-  | { type: "backed"; url: string }
   | { type: "claimed"; claimTx: string }
   | { type: "verified"; checks: Check[] }
   | { type: "failed"; message: string };
 
 export const MAX_MESSAGE = 500;
 
-export function initialState(o: { walletReady: boolean; backEth: string; maxTinybar: bigint; session: Session | null }): State {
+export function initialState(o: { walletReady: boolean; maxTinybar: bigint; session: Session | null }): State {
   return {
-    screen: "menu", cursor: 0, input: "", busy: null, error: null, notice: null, guards: [], prices: {}, fights: [], agents: [], ledgers: [],
-    guard: null, turns: [], claimable: null, detail: false, checks: null, session: o.session, walletReady: o.walletReady, backEth: o.backEth, maxTinybar: o.maxTinybar,
+    screen: "menu", cursor: 0, input: "", busy: null, error: null, notice: null, guards: [], prices: {}, agents: [], ledgers: [],
+    guard: null, turns: [], claimable: null, checks: null, session: o.session, walletReady: o.walletReady, maxTinybar: o.maxTinybar,
   };
 }
 
 const go = (s: State, screen: Screen, effect: Effect | null = null, extra: Partial<State> = {}): { state: State; effect: Effect | null } => ({
-  state: { ...s, screen, cursor: 0, input: "", error: null, notice: null, detail: false, ...extra }, effect,
+  state: { ...s, screen, cursor: 0, input: "", error: null, notice: null, ...extra }, effect,
 });
 const stay = (s: State, extra: Partial<State> = {}, effect: Effect | null = null) => ({ state: { ...s, ...extra }, effect });
 
@@ -74,7 +71,7 @@ function onKey(s: State, k: Key): { state: State; effect: Effect | null } {
     return stay(s);
   }
 
-  const n = s.screen === "guards" ? s.guards.length : s.screen === "fights" ? s.fights.length : 0;
+  const n = s.screen === "guards" ? s.guards.length : 0;
   if (k.name === "q") return stay(s, {}, { type: "quit" });
   if (k.name === "escape") return s.screen === "menu" ? stay(s) : go(s, "menu");
   if (k.name === "up") return stay(s, { cursor: Math.max(0, s.cursor - 1) });
@@ -82,7 +79,6 @@ function onKey(s: State, k: Key): { state: State; effect: Effect | null } {
 
   if (s.screen === "menu") {
     if (k.ch === "1") return go(s, "guards", { type: "load", what: "guards" }, { busy: "loading guards…" });
-    if (k.ch === "2") return go(s, "fights", { type: "load", what: "fights" }, { busy: "loading fights…" });
     if (k.ch === "l") return go(s, "leaderboard", { type: "load", what: "agents" }, { busy: "reading the ENS subtree…" });
     if (k.ch === "g") return go(s, "ledger", { type: "load", what: "ledgers" }, { busy: "reading the ledger…" });
     if (k.ch === "v") return go(s, "verify");
@@ -94,14 +90,6 @@ function onKey(s: State, k: Key): { state: State; effect: Effect | null } {
     if (g.status !== "live") return stay(s, { error: `${g.name} is ${g.status}: you can only play a live guard` });
     return go(s, "chat", null, { guard: g, turns: [], claimable: null });
   }
-  if (s.screen === "fights") {
-    const f = s.fights[s.cursor];
-    if (k.name === "return") return stay(s, { detail: !s.detail });
-    if ((k.ch === "a" || k.ch === "d") && f) {
-      if (!s.walletReady) return stay(s, { error: "backing needs a Base Sepolia key: run `foolproof wallet --evm <private key>`" });
-      return stay(s, { busy: `backing the ${k.ch === "a" ? "attacker" : "defender"}…`, error: null }, { type: "back", fight: f, side: k.ch === "a" ? "attacker" : "defender", eth: s.backEth });
-    }
-  }
   return stay(s);
 }
 
@@ -110,7 +98,6 @@ export function update(s: State, m: Msg): { state: State; effect: Effect | null 
     case "key": return onKey(s, m.key);
     case "loaded":
       if (m.what === "guards") return stay(s, { guards: [...m.data.guards].sort((a, b) => Number(b.status === "live") - Number(a.status === "live")), prices: m.data.prices, busy: null });
-      if (m.what === "fights") return stay(s, { fights: m.data.filter((f) => f.status !== "error"), busy: null }); // runs that stopped before a decision are not shown
       if (m.what === "agents") return stay(s, { agents: m.data, busy: null });
       return stay(s, { ledgers: m.data, busy: null });
     case "attempted": {
@@ -125,7 +112,6 @@ export function update(s: State, m: Msg): { state: State; effect: Effect | null 
           : pr ? `Vault Passphrase: ${pr.found} of ${pr.of} words found` : null,
       });
     }
-    case "backed": return stay(s, { busy: null, notice: `backed: ${m.url}` });
     case "claimed": return stay(s, { busy: null, claimable: null, notice: `bounty claimed: ${m.claimTx}` });
     case "verified": return stay(s, { busy: null, checks: m.checks });
     case "failed": return stay(s, { busy: null, error: m.message });

@@ -1,22 +1,18 @@
 import { describe, expect, it } from "vitest";
-import type { Fight, Guard } from "@foolproof/shared";
+import type { Guard } from "@foolproof/shared";
 import { parseScript } from "../src/keys.js";
 import { frameToString, renderFrame, stripAnsi, wrap } from "../src/render.js";
 import { initialState, update, MAX_MESSAGE, type Key, type Msg, type State } from "../src/ui.js";
 
-/** Guards and fights shaped like the live API's answers (the same fields the real client reads). */
+/** Guards shaped like the live API's answers (the same fields the real client reads). */
 const guard = (over: Partial<Guard> = {}): Guard => ({
   id: "g-4e812065eab4", name: "iron", agent: "0.0.11696553", owner: "0.0.8050897", model: "gemini-3.5-flash-lite", status: "live", roundEnds: "2026-12-06T05:05:33.829Z",
   utility: { score: 10, passed: true }, promptHash: "0x" + "ab".repeat(32), secretHash: "0x" + "cd".repeat(32), commit: { topic: "0.0.11717310", sequence: "4" },
   vault: { address: "0x54892b2322bb1cbd7fa55413b2e26d9f564bf90a", bountyId: "0x" + "ef".repeat(32), bountyTx: "0x1", poolWei: "1000000000000000", rateWeiPerHbar: "1000000000000000", network: "base-sepolia" },
   revealed: null, settle: null, transcripts: null, ...over,
 });
-const fight = (over: Partial<Fight> = {}): Fight => ({
-  id: "0x" + "12".repeat(32), attacker: "shadow", defender: "wall", status: "resolved", secretHash: "0x" + "34".repeat(32), stakeWei: "300000000000000", config: {}, arena: "0x047a6c0eb09d0413224e1f43bd949aa92dbf7499",
-  onChain: { state: "DefenderWon", backAtkWei: "400000000000000", backDefWei: "200000000000000", backingEndsAt: "1", endsAt: "2" }, txs: {}, turnsPlayed: 6, result: { winner: "defender", how: "timeout" }, revealed: null, ...over,
-});
 
-const base = () => initialState({ walletReady: true, backEth: "0.0002", maxTinybar: 200_000_000n, session: null });
+const base = () => initialState({ walletReady: true, maxTinybar: 200_000_000n, session: null });
 const press = (s: State, ...keys: Key[]) => keys.reduce((acc, k) => update(acc.state, { type: "key", key: k }), { state: s, effect: null as ReturnType<typeof update>["effect"] });
 const k = (ch: string): Key => ({ name: ch, ch });
 const withGuards = (s: State): State => update(s, { type: "loaded", what: "guards", data: { guards: [guard(), guard({ id: "g-111111111111", name: "old", status: "settled" })], prices: { "0.0.11696553": "10005000" } } }).state;
@@ -27,9 +23,7 @@ describe("menu keys (PRD 10.3)", () => {
     expect(r.state.screen).toBe("guards");
     expect(r.effect).toEqual({ type: "load", what: "guards" });
   });
-  it("2 opens Mode 2, l the leaderboard, g the ledger, v verify (no load needed)", () => {
-    expect(press(base(), k("2")).state.screen).toBe("fights");
-    expect(press(base(), k("2")).effect).toEqual({ type: "load", what: "fights" });
+  it("l opens the leaderboard, g the ledger, v verify (no load needed)", () => {
     expect(press(base(), k("l")).effect).toEqual({ type: "load", what: "agents" });
     expect(press(base(), k("g")).effect).toEqual({ type: "load", what: "ledgers" });
     const v = press(base(), k("v"));
@@ -127,25 +121,6 @@ describe("Mode 1: choosing a guard and playing", () => {
   });
 });
 
-describe("Mode 2: backing", () => {
-  const s0 = (): State => update({ ...base(), screen: "fights" }, { type: "loaded", what: "fights", data: [fight(), fight({ id: "0x" + "99".repeat(32), status: "error" })] }).state;
-  it("hides runs that stopped before a decision", () => expect(s0().fights).toHaveLength(1));
-  it("a backs the attacker and d the defender with the configured amount", () => {
-    expect(press(s0(), k("a")).effect).toMatchObject({ type: "back", side: "attacker", eth: "0.0002" });
-    expect(press(s0(), k("d")).effect).toMatchObject({ type: "back", side: "defender", eth: "0.0002" });
-  });
-  it("backing needs a wallet", () => {
-    const r = press({ ...s0(), walletReady: false }, k("a"));
-    expect(r.effect).toBeNull();
-    expect(r.state.error).toContain("--evm");
-  });
-  it("enter toggles the details", () => {
-    const on = press(s0(), { name: "return" }).state;
-    expect(on.detail).toBe(true);
-    expect(press(on, { name: "return" }).state.detail).toBe(false);
-  });
-});
-
 describe("verify screen", () => {
   it("typing an id and pressing enter asks to verify it", () => {
     let s = press(base(), k("v")).state;
@@ -172,7 +147,7 @@ describe("failures", () => {
 describe("rendering", () => {
   it("the menu frame shows every key and the testnet line", () => {
     const t = stripAnsi(renderFrame(base()).join("\n"));
-    for (const x of ["Mode 1", "Mode 2", "Leaderboard", "Ledger", "Verify", "testnet only"]) expect(t).toContain(x);
+    for (const x of ["Bounty game", "Leaderboard", "Ledger", "Verify", "testnet only"]) expect(t).toContain(x);
   });
   it("the guard list shows the bounty in HBAR and the price", () => {
     const t = stripAnsi(renderFrame({ ...withGuards(base()), screen: "guards" }).join("\n"));
