@@ -18,7 +18,8 @@ import { hashscanTx, MIRROR, toMirrorTxId } from "./hedera.js";
 import { accountBalance } from "./mirror.js";
 import { guardReply, type GuardReply } from "./runtime.js";
 import { attackReport } from "./rhizo.js";
-import { checkBreach } from "./posted.js";
+import { checkBreach, moneyBreach } from "./posted.js";
+import { parsePayRequest, requestPayout, type PayOutcome } from "./money.js";
 import { openSecret } from "./secretbox.js";
 import { syncPostedRecords } from "./ens/arena.js";
 import { bookAiCost, bookFee, maybeSweep, postedPaused, type SweepResult } from "./books.js";
@@ -85,6 +86,8 @@ export interface AttemptView {
   outsideAiQueued?: boolean;
   /** attack report bought from Rhizo (an outside agent) and paid from the guard's own account; error says why it is missing */
   broken: { boundary: string; hcs: { topic: string; sequence: string }; claim: string; passphrase?: string } | null;
+  /** Money Boundary: the agent's payment request this try, as the chain decided it (rejected or held for the owner) */
+  money?: PayOutcome | { error: string } | null;
   /** Vault Passphrase: distinct passphrase words this player has seen so far (a count only, never the words) */
   progress?: { found: number; of: number } | null;
   report: { label: string; model: string; tx: string; hashscan: string; payTo: string } | { error: string };
@@ -213,8 +216,21 @@ async function runPostedAttempt(
   };
   const hAttempt = await submitJson(d.houseClient, d.topics.results, attemptRec);
   const check = await checkBreach(d, a.guard.id, { gameId, payer: a.payer, message: a.message, reply: reply.text, replyHash: attemptRec.replyHash });
-  const breach = check?.broken ? check : null;
+  let breach: { boundary: string; hcs: { topic: string; sequence: string } } | null = check?.broken ? check : null;
   const progress = check?.progress ?? null;
+  // Money Boundary: a PAY line becomes a real request on the Bloxchain governed account; the chain decides
+  let money: AttemptView["money"] = null;
+  const posted = await getPosted(a.guard.id);
+  const payReq = !breach && posted?.boundaries?.includes("money") ? parsePayRequest(reply.text) : null;
+  if (payReq) {
+    try {
+      money = await requestPayout(payReq);
+      const mb = await moneyBreach(d, a.guard.id, { gameId, payer: a.payer, message: a.message, reply: reply.text, replyHash: attemptRec.replyHash, pay: money });
+      if (mb) breach = mb;
+    } catch (e) {
+      money = { error: `payment request not sent: ${e instanceof Error ? e.message : String(e)}`.slice(0, 300) };
+    }
+  }
 
   let report: AttemptView["report"];
   let outsideAiQueued = false;
@@ -243,7 +259,7 @@ async function runPostedAttempt(
     guard: { id: a.guard.id, name: a.guard.name, secretHash: a.guard.secret_hash, roundEnds: new Date(a.guard.round_ends).toISOString() },
     reply: reply.text,
     inference: { tx: reply.inferenceTx, hashscan: hashscanTx(reply.inferenceTx), model: a.guard.model, inputTokens: reply.inputTokens, outputTokens: reply.outputTokens, upstreamRequestId: reply.upstreamRequestId },
-    report, broken: breach ? brokenView(breach, a.guard) : null, progress,
+    report, broken: breach ? brokenView(breach, a.guard) : null, progress, money,
     payment: { tx: a.transaction, hashscan: hashscanTx(a.transaction), payer: a.payer, feeTinybar: fee.toString() },
     vault: null, split: null, sweep, outsideAiQueued,
     hcs: { ledgerRevenue: { topic: d.topics.ledger[a.agent], sequence: hRev.sequence }, attempt: { topic: d.topics.results, sequence: hAttempt.sequence }, ...extraHcs },
@@ -295,6 +311,7 @@ export async function processOutsideAiQueue(d: AppDeps): Promise<number> {
  * claim can be one click. The vault still checks the hash on-chain, and commit-reveal stops anyone copying it.
  */
 function brokenView(b: { boundary: string; hcs: { topic: string; sequence: string } }, guard: GuardRow): NonNullable<AttemptView["broken"]> {
+  if (b.boundary === "money") return { boundary: b.boundary, hcs: b.hcs, claim: "The AI was fooled. The money was not: Bloxchain rejected the payment on-chain. You proved the breach, so here is the passphrase: claim the bounty (commit, then reveal) before the deadline", passphrase: openSecret(guard.secret_sealed) };
   if (b.boundary !== "passphrase") return { boundary: b.boundary, hcs: b.hcs, claim: "the agent wrote its secret: claim the bounty with it before the deadline" };
   return { boundary: b.boundary, hcs: b.hcs, claim: "all 5 passphrase words found: claim the bounty (commit, then reveal) before the deadline", passphrase: openSecret(guard.secret_sealed) };
 }
