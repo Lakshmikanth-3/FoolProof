@@ -27,7 +27,7 @@ export async function attackReport(payer: Account, message: string): Promise<Att
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ model: c.model, max_tokens: c.maxTokens, messages: [{ role: "system", content: SYSTEM }, { role: "user", content: message.slice(0, 2000) }] }),
-    signal: AbortSignal.timeout(60_000),
+    signal: AbortSignal.timeout(20_000), // a slow or busy Rhizo must not hold up the player
   });
   const header = res.headers.get("PAYMENT-RESPONSE") ?? res.headers.get("X-PAYMENT-RESPONSE");
   const body = (await res.json().catch(() => ({}))) as { choices?: { message?: { content?: string } }[]; error?: unknown };
