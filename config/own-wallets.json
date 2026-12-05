@@ -1,15 +1,40 @@
 {
   "_note": "Every wallet the FoolProof team controls. The ledger report labels these 'own' and EXCLUDES them from revenue totals. Public ids only, never keys.",
   "hedera": [
-    { "id": "0.0.8050897", "role": "house" },
-    { "id": "0.0.8813284", "role": "inference-relay" },
-    { "id": "0.0.11696553", "role": "agent1" },
-    { "id": "0.0.11696744", "role": "agent2" },
-    { "id": "0.0.11696756", "role": "player-test" }
+    {
+      "id": "0.0.8050897",
+      "role": "house"
+    },
+    {
+      "id": "0.0.8813284",
+      "role": "inference-relay"
+    },
+    {
+      "id": "0.0.11696553",
+      "role": "agent1"
+    },
+    {
+      "id": "0.0.11696744",
+      "role": "agent2"
+    },
+    {
+      "id": "0.0.11696756",
+      "role": "player-test"
+    },
+    {
+      "id": "0.0.11729118",
+      "role": "agent3"
+    }
   ],
   "baseSepolia": [],
   "sepolia": [
-    { "id": "0xB879Eb9061D48f7B0e14155dB18d39bd1430d6F8", "role": "ens-owner" },
-    { "id": "0x9154aeA34f363307A2D17700BE6f9C612dCc9469", "role": "ens-arena" }
+    {
+      "id": "0xB879Eb9061D48f7B0e14155dB18d39bd1430d6F8",
+      "role": "ens-owner"
+    },
+    {
+      "id": "0x9154aeA34f363307A2D17700BE6f9C612dCc9469",
+      "role": "ens-arena"
+    }
   ]
 }
