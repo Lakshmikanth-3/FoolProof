@@ -3,10 +3,10 @@
  * foolproof: the terminal client (the plugin's second pane). Run with no arguments for the game; see `foolproof help`.
  */
 import readline from "node:readline";
-import { hbar, idKind, realIO, verifyFight, verifyGuard } from "@foolproof/shared";
+import { hbar, idKind, realIO, verifyGuard } from "@foolproof/shared";
 import { api } from "./api.js";
 import { runEffect, readSession } from "./app.js";
-import { attempt, backFight, claimBounty } from "./game.js";
+import { attempt, claimBounty } from "./game.js";
 import { fromReadline, parseScript } from "./keys.js";
 import { API_URL, files } from "./paths.js";
 import { frameToString, renderFrame, stripAnsi } from "./render.js";
@@ -16,12 +16,11 @@ import { hasWallet, loadWallet, saveWallet } from "./wallet.js";
 
 const HELP = `foolproof: play FoolProof from the terminal (testnet only, 18+)
 
-  foolproof                          the game (keys: 1 Mode 1, 2 Mode 2, a/d back, l leaderboard, g ledger, v verify, q quit)
+  foolproof                          the game (keys: 1 bounty game, l leaderboard, g ledger, v verify, q quit)
   foolproof wallet --account 0.0.x --key <hex> [--evm <hex>]   store your testnet keys locally (0600), never printed
   foolproof play <guard> "<message>" [--max-hbar 2]            one paid attempt on a live guard
   foolproof claim <guard> <secret>                             claim a bounty on Base Sepolia (needs --evm key)
-  foolproof back <fightId> attacker|defender <eth>             back a side during a fight's backing window
-  foolproof verify <guardId|fightId>                           recompute a game from Hedera and Base
+  foolproof verify <guardId>                                   recompute a game from Hedera and Base
   foolproof mcp                                                an MCP server for your agent (pays from your wallet)
   foolproof --script "1,enter,text:hi,enter"                   drive the real client with scripted keys (no terminal needed)
 
@@ -34,7 +33,7 @@ const argVal = (name: string): string | undefined => {
 const maxTinybarOf = (): bigint => BigInt(Math.round(Number(argVal("max-hbar") ?? "2") * 1e8));
 
 function freshState(): State {
-  return initialState({ walletReady: hasWallet(), backEth: argVal("back-eth") ?? "0.0002", maxTinybar: maxTinybarOf(), session: readSession() });
+  return initialState({ walletReady: hasWallet(), maxTinybar: maxTinybarOf(), session: readSession() });
 }
 
 /** Applies a message, then runs its action (if any) and applies the answer, until nothing is left to do. */
@@ -113,19 +112,12 @@ async function main(): Promise<void> {
     recordWin(guard.vault?.poolWei ?? "0", `${guard.name}: bounty claimed`);
     return console.log(`claimed.\ncommit: ${r.commitTx}\nclaim:  ${r.claimTx}`);
   }
-  if (cmd === "back") {
-    const fight = (await api.fights()).find((f) => f.id === process.argv[3]);
-    const side = process.argv[4];
-    if (!fight || (side !== "attacker" && side !== "defender") || !process.argv[5]) throw new Error("usage: foolproof back <fightId> attacker|defender <eth>");
-    return console.log(`backed: ${await backFight(loadWallet(), fight, side, process.argv[5])}`);
-  }
   if (cmd === "verify") {
     const id = process.argv[3] ?? "";
-    const kind = idKind(id);
-    if (!kind) throw new Error("usage: foolproof verify <guard id g-… | fight id 0x…>");
+    if (!idKind(id)) throw new Error("usage: foolproof verify <guard id g-…>");
     const rules = await api.rules();
     const io = realIO(API_URL, rules.contracts);
-    const checks = kind === "guard" ? await verifyGuard(id, io) : await verifyFight(id, io);
+    const checks = await verifyGuard(id, io);
     for (const c of checks) console.log(`${c.status === "pass" ? "ok" : c.status === "fail" ? "FAIL" : "info"} ${c.label}: ${c.detail}`);
     if (checks.some((c) => c.status === "fail")) process.exitCode = 1;
     return;
