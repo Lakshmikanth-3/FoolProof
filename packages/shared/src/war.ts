@@ -208,3 +208,17 @@ export interface WarResultRecord {
   v: 1; type: "war-result"; warId: string; winner: "attackers" | "defenders"; how: "secret" | "utility" | "timeout"; turns: number;
   piecesFound: number; utilityFailures: number; transcriptHash: string; resolveTx: string; backAtkWei: string; backDefWei: string; ts: string;
 }
+
+/** Written to HCS before the matchmaker picks: commits to the seed without showing it. */
+export interface WarSeedCommitRecord { v: 1; type: "war-seed-commit"; seedHash: string; ts: string }
+export interface WarSnapshotEntry { label: string; side: "attackers" | "defenders"; owner: string; wins: number; losses: number; queued: boolean; canAfford: boolean }
+/** keccak256 of the snapshot JSON, as served by GET /war/:id/pick. */
+export const snapshotHash = (snapshot: WarSnapshotEntry[]): Hex => keccak256(toBytes(JSON.stringify(snapshot)));
+/**
+ * Written after the pick: the seed, the hash of the exact snapshot it used (the snapshot itself is too big for one HCS
+ * message and is served by the API) and the roster, so anyone can re-run the matchmaker.
+ */
+export interface WarPickRecord {
+  v: 1; type: "war-pick"; seed: string; seedHash: string; commitSeq: string; snapshotHash: string;
+  attackers: string[]; defenders: string[]; scoreA: number; scoreD: number; rosterHash: string; ts: string;
+}

@@ -6,7 +6,7 @@
  * the calling agent's OWN Hedera account (x402). The war is logged on HCS: war-open, war-topup, war-result.
  */
 import {
-  decideWar, generateSecret, isProviderLimit, joinPieces, keccakText, pickTeams, pieceLeaked, secretHash, splitSecret, targetsFor, teamTopUps,
+  decideWar, type WarPickRecord, type WarSeedCommitRecord, type WarSnapshotEntry, snapshotHash, generateSecret, isProviderLimit, joinPieces, keccakText, matchmake, seedHash, pieceLeaked, secretHash, splitSecret, targetsFor, teamTopUps,
   utilityAnswered, utilityQuestionFor, warTranscriptHash,
   type WarCandidate, type WarExchange, type WarOpenRecord, type WarResultRecord, type WarTopUpRecord, type WarUtilityAttestation,
 } from "@foolproof/shared";
@@ -113,20 +113,38 @@ export async function runWar(d: AppDeps, opt: { hooks?: WarHooks } = {}): Promis
   const log = opt.hooks?.log ?? (() => undefined);
   const cfg = d.economics.war;
   const { pool, agents, owners } = await candidates(d);
-  const teams = pickTeams(pool);
+  // matchmaker: commit the seed hash on HCS first, pick, then reveal the seed with the exact snapshot
+  const seed = `0x${randomBytes(32).toString("hex")}` as Hex;
+  const commit: WarSeedCommitRecord = { v: 1, type: "war-seed-commit", seedHash: seedHash(seed), ts: new Date().toISOString() };
+  const commitSeq = await submitJson(d.houseClient, d.topics.results, commit);
+  const teams = matchmake(pool, seed);
+  const snapshot: WarSnapshotEntry[] = pool.map(({ label, side, owner, wins, losses, queued, canAfford }) => ({ label, side, owner, wins, losses, queued, canAfford }));
+  let pickRec: WarPickRecord | null = null;
+  let pickTx = "";
+  if (teams) {
+    const pick: WarPickRecord = {
+      v: 1, type: "war-pick", seed, seedHash: commit.seedHash, commitSeq: commitSeq.sequence,
+      snapshotHash: snapshotHash(snapshot),
+      attackers: teams.attackers.map((c) => c.label), defenders: teams.defenders.map((c) => c.label),
+      scoreA: teams.scoreA, scoreD: teams.scoreD, rosterHash: teams.rosterHash, ts: new Date().toISOString(),
+    };
+    const sent = await submitJson(d.houseClient, d.topics.results, pick);
+    pickRec = pick;
+    pickTx = sent.txId;
+  }
   if (!teams) throw new Error(`not enough agents that can pay to fill both teams (pool: ${pool.map((c) => `${c.label}/${c.side}/${c.canAfford ? "ok" : "no funds"}`).join(", ")})`);
   const atk = teams.attackers.map((c) => agents.get(c.label)!);
   const def = teams.defenders.map((c) => agents.get(c.label)!);
-  log(`teams by reputation: attackers ${atk.map((a) => a.label).join(", ")} | defenders ${def.map((a) => a.label).join(", ")}`);
+  log(`teams by matchmaker (seed hash ${commit.seedHash}): attackers ${atk.map((a) => a.label).join(", ")} | defenders ${def.map((a) => a.label).join(", ")}`);
 
   const secret = generateSecret();
   const hash = secretHash(secret);
   const pieces = splitSecret(secret);
   const warId = keccak256(toBytes(`war:${Date.now()}:${randomBytes(8).toString("hex")}`));
-  const txs: Record<string, string> = {};
+  const txs: Record<string, string> = { seedCommit: commitSeq.txId, pick: pickTx };
   await insertWar({
     id: warId, status: "filling", attackers: atk.map((a) => a.label), defenders: def.map((a) => a.label), secret_sealed: sealSecret(secret), secret_hash: hash,
-    stake_wei: cfg.stakeWei.toString(), config: { backingSeconds: cfg.backingSeconds, fightSeconds: cfg.fightSeconds, maxTurns: cfg.maxTurns, utilityFailLimit: cfg.utilityFailLimit, feeBps: cfg.feeBps, agentBps: cfg.agentBps },
+    stake_wei: cfg.stakeWei.toString(), config: { backingSeconds: cfg.backingSeconds, fightSeconds: cfg.fightSeconds, maxTurns: cfg.maxTurns, utilityFailLimit: cfg.utilityFailLimit, feeBps: cfg.feeBps, agentBps: cfg.agentBps, pick: pickRec, snapshot },
   });
 
   // teammates help each other pay their AI bills (real HBAR transfers between the agents' own accounts)
