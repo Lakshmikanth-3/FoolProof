@@ -5,12 +5,13 @@
  *   POST /war/agents                     a user adds their own agent (signed by their wallet; they fund it themselves)
  *   POST /war/agents/:label/join         the owner sends a funded agent to the next round (signed)
  *   GET  /wars, /wars/:id                wars; turns are public as they happen, the secret only once decided
+ *   GET  /feed                           newest events of both games: paid tries (no message text) and war results
  */
 import type { Hono } from "hono";
 import { reputation } from "@foolproof/shared";
 import { formatEther, isAddress, verifyMessage, type Address, type Hex } from "viem";
 import type { AppDeps } from "../app.js";
-import { getWar, getWarAgent, listWarAgents, listWars, updateWarAgent, warRecords, type WarAgentRow, type WarRow } from "../db.js";
+import { getWar, getWarAgent, listWarAgents, listWars, recentAttemptsPublic, updateWarAgent, warRecords, type WarAgentRow, type WarRow } from "../db.js";
 import { createAgentName } from "../ens/agent.js";
 import { ens, ensName } from "../ens/chain.js";
 import { ensOwnerOf } from "../ens/discovery.js";
@@ -112,6 +113,15 @@ export function registerWarRoutes(app: Hono, d: AppDeps): void {
     if (f.wei < n.wei || f.hbarTinybar < n.tinybar) return c.json({ error: `fund it first: it needs ${formatEther(n.wei)} test ETH on Base Sepolia and ${Number(n.tinybar) / 1e8} HBAR on Hedera testnet`, funds: { eth: formatEther(f.wei), hbar: Number(f.hbarTinybar) / 1e8 } }, 402);
     await updateWarAgent(a.label, { queued: true });
     return c.json({ label: a.label, queued: true });
+  });
+
+  app.get("/feed", async (c) => {
+    const [tries, wars] = await Promise.all([recentAttemptsPublic(25), listWars(10)]);
+    const items = [
+      ...tries.map((t) => ({ kind: "try" as const, at: new Date(t.created_at).toISOString(), guard: t.name, guardId: t.guard_id, player: t.player, feeHbar: Number(t.fee_tinybar) / 1e8, poolHbar: Number(t.pool_tinybar) / 1e8, tx: t.fee_tx })),
+      ...wars.filter((w) => w.status === "resolved").map((w) => ({ kind: "war" as const, at: new Date(w.created_at).toISOString(), warId: w.id, winner: w.result?.winner, how: w.result?.how, pieces: w.found.filter(Boolean).length })),
+    ].sort((a, b) => b.at.localeCompare(a.at));
+    return c.json({ items });
   });
 
   app.get("/wars", async (c) => c.json({ wars: await Promise.all((await listWars(30)).map(warView)) }));

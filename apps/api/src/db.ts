@@ -349,3 +349,9 @@ export async function warRecords(): Promise<Map<string, { wins: number; losses: 
   }
   return m;
 }
+
+/** The newest paid tries across all guards, for the public feed. Messages and replies are NOT selected: they stay sealed until a round ends. */
+export async function recentAttemptsPublic(limit = 20): Promise<{ guard_id: string; name: string; player: string; fee_tinybar: string; pool_tinybar: string; fee_tx: string; created_at: string }[]> {
+  await ensureSchema();
+  return (await sql()`SELECT a.guard_id, g.name, a.player, a.fee_tinybar, a.pool_tinybar, a.fee_tx, a.created_at FROM attempts a JOIN guards g ON g.id = a.guard_id ORDER BY a.created_at DESC LIMIT ${limit}`) as never;
+}
