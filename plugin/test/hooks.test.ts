@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error plain JS module without types
-import { STALE_MS, claimReminder, clock, openPane, statusText, transition } from "../scripts/lib.mjs";
+import { STALE_MS, claimReminder, clock, isOpen, openPane, statusText, transition } from "../scripts/lib.mjs";
 
 const root = path.resolve(__dirname, "..");
 const home = () => fs.mkdtempSync(path.join(os.tmpdir(), "foolproof-"));
@@ -88,7 +88,7 @@ describe("second pane", () => {
 
 describe("status line", () => {
   const cache = {
-    guards: [{ name: "iron", status: "live", bountyHbar: "1", roundEnds: "x" }, { name: "sphinx", status: "live", bountyHbar: "1.2", roundEnds: "x" }, { name: "old", status: "settled", bountyHbar: null, roundEnds: "x" }],
+    guards: [{ name: "iron", status: "live", bountyHbar: "1", roundEnds: "2999-01-01T00:00:00Z" }, { name: "sphinx", status: "live", bountyHbar: "1.2", roundEnds: "2999-01-01T00:00:00Z" }, { name: "old", status: "settled", bountyHbar: null, roundEnds: "2999-01-01T00:00:00Z" }],
   };
   const session = { tries: 3, spentTinybar: "30000000", wonWei: "0" };
   it("while Claude thinks it shows the best bounty and the Claude clock", () => {
@@ -155,5 +155,21 @@ describe("plugin files", () => {
   });
   it("the MCP config starts the bundled client", () => {
     expect(json(".mcp.json").mcpServers.foolproof.args).toContain("mcp");
+  });
+});
+
+describe("a guard whose round ended", () => {
+  const now = Date.parse("2026-12-06T12:00:00Z");
+  const ended = { name: "old", status: "live", bountyHbar: "9", roundEnds: "2026-12-05T10:00:00Z" };
+  const open = { name: "fresh", status: "live", bountyHbar: "1", roundEnds: "2026-12-07T10:00:00Z" };
+  it("is not open, even while the API still says live", () => {
+    expect(isOpen(ended, now)).toBe(false);
+    expect(isOpen(open, now)).toBe(true);
+    expect(isOpen({ ...open, status: "broken" }, now)).toBe(false);
+  });
+  it("is neither counted nor shown as the best bounty on the status line", () => {
+    const line = statusText({ state: null, cache: { guards: [ended, open] }, session: null }, now);
+    expect(line).toContain("1 live guard ");
+    expect(line).toContain("best bounty 1 HBAR");
   });
 });

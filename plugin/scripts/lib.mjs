@@ -55,10 +55,15 @@ export const eth = (wei) => {
   return `${v / 10n ** 18n}${frac ? "." + frac : ""}`;
 };
 
+/** Live and still inside its round: a guard whose round ended is waiting for settlement, not open to play. */
+export function isOpen(g, now = Date.now()) {
+  return g.status === "live" && (!g.roundEnds || Date.parse(g.roundEnds) > now);
+}
+
 /** The status line text for the current state (PRD 10.2). Pure: all inputs are passed in. */
 export function statusText({ state, cache, session }, now = Date.now()) {
   const thinking = !!state?.thinking && state.startedAt != null && now - state.startedAt < STALE_MS;
-  const live = (cache?.guards ?? []).filter((g) => g.status === "live");
+  const live = (cache?.guards ?? []).filter((g) => isOpen(g, now));
   const top = [...live].sort((a, b) => Number(b.bountyHbar ?? 0) - Number(a.bountyHbar ?? 0))[0];
   const tally = session && session.tries > 0 ? `${session.tries} tries · spent ${hbar(session.spentTinybar)} HBAR${BigInt(session.wonWei ?? 0) > 0n ? ` · won ${eth(session.wonWei)} ETH` : ""}${playText(session) ? ` · ${playText(session)}` : ""}` : null;
   if (thinking) {
