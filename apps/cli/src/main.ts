@@ -113,13 +113,20 @@ async function main(): Promise<void> {
     return console.log(`claimed.\ncommit: ${r.commitTx}\nclaim:  ${r.claimTx}`);
   }
   if (cmd === "verify") {
-    const id = process.argv[3] ?? "";
-    if (!idKind(id)) throw new Error("usage: foolproof verify <guard id g-…>");
+    // --report is the plugin's /foolproof:verify: it always exits 0, so Claude sees the text instead of a shell error
+    const report = process.argv.includes("--report");
+    const id = process.argv.slice(3).find((a) => a !== "--report") ?? "";
+    if (!idKind(id)) {
+      if (report) return console.log(id ? `"${id}" is not a guard id. A guard id is g- and 12 hex digits, for example g-1c00013c1de4.` : "Give a guard id, for example /foolproof:verify g-1c00013c1de4.");
+      throw new Error("usage: foolproof verify <guard id g-…>");
+    }
     const rules = await api.rules();
     const io = realIO(API_URL, rules.contracts);
     const checks = await verifyGuard(id, io);
     for (const c of checks) console.log(`${c.status === "pass" ? "ok" : c.status === "fail" ? "FAIL" : "info"} ${c.label}: ${c.detail}`);
-    if (checks.some((c) => c.status === "fail")) process.exitCode = 1;
+    const failed = checks.filter((c) => c.status === "fail").length;
+    if (report) console.log(failed ? `${failed} check(s) FAILED` : "no check failed");
+    else if (failed) process.exitCode = 1;
     return;
   }
   if (cmd === "mcp") return (await import("./mcp.js")).runMcpServer();
