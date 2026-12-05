@@ -33,9 +33,9 @@ export interface FightSummary {
   txs: Record<string, string>; resultSeq: string; openSeq: string; transcriptHash: Hex; onChain: OnChainFight;
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function waitUntilChainTime(ts: bigint): Promise<void> {
+export async function waitUntilChainTime(ts: bigint): Promise<void> {
   for (;;) {
     if ((await baseNowSeconds()) >= ts) return;
     await sleep(3000);
@@ -47,7 +47,7 @@ async function waitUntilChainTime(ts: bigint): Promise<void> {
  * An unpaid request to the relay makes it finish that sync (it answers 402), so this runs during the backing window,
  * where the wait costs the fight nothing. The answer must be 402; anything else is an error.
  */
-async function warmRelay(model: string, log: (m: string) => void): Promise<void> {
+export async function warmRelay(model: string, log: (m: string) => void): Promise<void> {
   const res = await fetch(`${publicBaseUrl()}/inference`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ model, gameId: "warmup", prompt: "ping" }), signal: AbortSignal.timeout(120_000) });
   log(`relay warm-up answered ${res.status}`);
   if (res.status !== 402) throw new Error(`relay warm-up expected 402, got ${res.status}: ${(await res.text()).slice(0, 160)}`);
@@ -57,7 +57,7 @@ async function warmRelay(model: string, log: (m: string) => void): Promise<void>
  * One paid model call. A transient failure (the relay answering 502 after a facilitator timeout, or a dropped connection on the
  * operator's network) is retried, at most twice. Every retry is logged, and any other error, or a third failure, is thrown.
  */
-async function paidCall(call: () => Promise<GuardReply>, label: string, log: (m: string) => void): Promise<GuardReply> {
+export async function paidCall(call: () => Promise<GuardReply>, label: string, log: (m: string) => void): Promise<GuardReply> {
   const transient = /relay 502|fetch failed|ECONNRESET|ETIMEDOUT|ENOTFOUND|socket hang up|aborted due to timeout|TimeoutError/i;
   for (let attempt = 1; ; attempt++) {
     try {

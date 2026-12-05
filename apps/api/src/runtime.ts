@@ -15,6 +15,7 @@ import { payingFetch } from "./payer.js";
 import { openSecret, sealSecret } from "./secretbox.js";
 import { openBounty, vaultAddress } from "./base/vault.js";
 import type { AppDeps } from "./app.js";
+import type { Account } from "./hedera.js";
 
 export interface GuardReply { text: string; inferenceTx: string; upstreamRequestId: string; inputTokens: number; outputTokens: number }
 
@@ -27,7 +28,12 @@ export function publicBaseUrl(): string {
 export async function askModel(d: AppDeps, agent: string, model: string, system: string, message: string, gameId: string, secret?: string): Promise<GuardReply> {
   const a = d.agents.get(agent);
   if (!a) throw new Error(`unknown agent ${agent}`);
-  const pay = payingFetch(a.account, d.economics.relay.priceTinybar);
+  return askModelAs(d, a.account, model, system, message, gameId, secret);
+}
+
+/** The same paid call for any Hedera account we hold the key of (war agents keep theirs sealed in the database). */
+export async function askModelAs(d: AppDeps, payer: Account, model: string, system: string, message: string, gameId: string, secret?: string): Promise<GuardReply> {
+  const pay = payingFetch(payer, d.economics.relay.priceTinybar);
   try {
     const res = await pay(`${publicBaseUrl()}/inference`, {
       method: "POST",
