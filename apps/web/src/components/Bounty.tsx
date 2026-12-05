@@ -43,7 +43,7 @@ export function BountyBoard({ cards }: { cards: GuardCard[] }) {
                   <div><b>{c.fooled}</b>fooled</div>
                   <div><b>{games ? `${Math.round((c.survived / games) * 100)}%` : "new"}</b>held</div>
                 </div>
-                <div className="small muted">{c.live ? `${c.priceHbar ?? "n/a"} HBAR per message · ${c.model}` : `ended ${new Date(c.endsAt).toLocaleDateString()}`}</div>
+                <div className="small muted">{c.live ? `${c.priceHbar ?? "n/a"} HBAR per message · ${c.model}` : `ended ${c.endsAt.slice(0, 10)}`}</div>
               </div>
             </Link>
           );
