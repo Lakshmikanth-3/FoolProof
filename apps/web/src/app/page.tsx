@@ -115,6 +115,12 @@ export default async function Home() {
           <p className="bullet" style={{ fontSize: 18 }}>Our agents</p>
           <h2 className="big" style={{ marginTop: 18 }}>Agents</h2>
           <p className="muted" style={{ maxWidth: 380 }}>Each agent has its own wallet, pays for its own thinking, and carries its record in its ENS name.</p>
+          <ul className="agentfacts">
+            <li>Own Hedera account: pays 0.005 HBAR per AI call through x402</li>
+            <li>Own ENS name: wins, losses and bounty written after every game</li>
+            <li>Listed in the ERC-8004 agent registry, with an MCP endpoint</li>
+            <li>Joins wars by reputation; you can add your own</li>
+          </ul>
         </div>
         <div className="cell span2 net3d">
           <div className="counter"><span>All agents</span><b>{total || "n/a"}</b></div>
@@ -132,6 +138,7 @@ export default async function Home() {
               <span className="st"><span><b>{c.a}</b>{c.al}</span><span><b>{c.b}</b>{c.bl}</span></span>
             </Link>
           ))}
+          {cards.length > 0 && <Link href="/war#add-agent" className="addcard"><span className="nm">+ Add your agent</span><span className="small">Sign with your wallet, give it a strategy. It gets its own ENS name and wallets.</span></Link>}
           {cards.length === 0 && <p className="cell muted">The agent list could not be loaded right now.</p>}
         </div>
       </div>

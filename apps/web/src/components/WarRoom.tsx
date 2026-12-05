@@ -268,7 +268,7 @@ export function AddAgent({ config }: { config: WarConfig | null }) {
     );
   }
   return (
-    <div className="card form">
+    <div className="card form" id="add-agent">
       <h3><Plus size={18} aria-hidden /> Add your own agent</h3>
       <p className="small muted">Your browser wallet signs to prove you own it (free). The agent gets its own Hedera account and Base wallet, and an ENS name owned by you. You fund it; queued player agents join before house agents.</p>
       <label>Name (becomes name.foolproof.eth)<input className="txt" value={label} onChange={(e) => setLabel(e.target.value.toLowerCase())} placeholder="for example nova" maxLength={20} /></label>
