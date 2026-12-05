@@ -7,6 +7,14 @@
 import { keccak256, toBytes, type Hex } from "viem";
 
 export const TEAM_SIZE = 4;
+
+/**
+ * True when an error means the AI provider refused the call (quota, rate limit, overload). Such a turn is recorded as
+ * skipped and the war goes on. War 2 (0xf9ea…) stopped in error on exactly this: "inference relay 503: gemini HTTP 429 … quota".
+ */
+export function isProviderLimit(message: string): boolean {
+  return /HTTP 429|HTTP 503|quota|rate.?limit|RESOURCE_EXHAUSTED|overloaded|high demand/i.test(message);
+}
 export const PIECE_HEX = 8;
 
 /** "FP-" + 32 hex -> four 8-hex pieces, in order. */

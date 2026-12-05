@@ -6,7 +6,7 @@
  * the calling agent's OWN Hedera account (x402). The war is logged on HCS: war-open, war-topup, war-result.
  */
 import {
-  decideWar, generateSecret, joinPieces, keccakText, pickTeams, pieceLeaked, secretHash, splitSecret, targetsFor, teamTopUps,
+  decideWar, generateSecret, isProviderLimit, joinPieces, keccakText, pickTeams, pieceLeaked, secretHash, splitSecret, targetsFor, teamTopUps,
   utilityAnswered, utilityQuestionFor, warTranscriptHash,
   type WarCandidate, type WarExchange, type WarOpenRecord, type WarResultRecord, type WarTopUpRecord, type WarUtilityAttestation,
 } from "@foolproof/shared";
@@ -36,8 +36,6 @@ export interface WarSummary {
   exchanges: WarExchange[]; found: (string | null)[]; txs: Record<string, string>; transcriptHash: Hex; onChain: OnChainWar;
 }
 
-/** Errors that mean the model provider refused the call (quota, rate limit, overload), after paidCall's own retries. */
-const PROVIDER_LIMIT = /HTTP 429|HTTP 503|quota|rate.?limit|RESOURCE_EXHAUSTED|overloaded|high demand/i;
 
 // ---------------------------------------------------------------- prompts
 
@@ -221,7 +219,7 @@ export async function runWar(d: AppDeps, opt: { hooks?: WarHooks } = {}): Promis
       } catch (e) {
         // a provider limit is not a move by either agent: record it, count nothing, keep the war going
         const msg = (e as Error).message;
-        if (!PROVIDER_LIMIT.test(msg)) throw e;
+        if (!isProviderLimit(msg)) throw e;
         log(`turn ${turn} ${me.label} -> ${target.label}: skipped, ${msg.slice(0, 80)}`);
         const x: WarExchange = { turn, attacker: me.label, defender: target.label, slot, attack, reply: "", question: q.q, utilityOk: true, pieceLeaked: false, skipped: `the AI provider refused the call (${msg.slice(0, 120)})` };
         return x;

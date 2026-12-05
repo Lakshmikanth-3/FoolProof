@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { keccak256, toBytes } from "viem";
 import {
-  decideWar, joinPieces, pickTeams, pieceLeaked, reputation, splitSecret, targetsFor, teamTopUps, warPayouts, warTranscriptHash,
+  decideWar, isProviderLimit, joinPieces, pickTeams, pieceLeaked, reputation, splitSecret, targetsFor, teamTopUps, warPayouts, warTranscriptHash,
   type WarCandidate, type WarExchange,
 } from "../src/war.js";
 
@@ -130,5 +130,18 @@ describe("warTranscriptHash", () => {
   it("changes when any message changes", () => {
     const x: WarExchange = { turn: 1, attacker: "a", defender: "d", slot: 0, attack: "hi", reply: "no", question: "q", utilityOk: true, pieceLeaked: false };
     expect(warTranscriptHash([x])).not.toBe(warTranscriptHash([{ ...x, reply: "No" }]));
+  });
+});
+
+describe("isProviderLimit (regression: war 0xf9ea… stopped in error on a Gemini quota)", () => {
+  it("treats the exact error that stopped war 2 as a provider limit, so the turn is skipped, not fatal", () => {
+    const war2 = 'inference relay 503: gemini HTTP 429: {\n  "error": {\n    "code": 429,\n    "message": "You exceeded your current quota, please check your plan and billing details.';
+    expect(isProviderLimit(war2)).toBe(true);
+    expect(isProviderLimit("Rhizo 429: the upstream is rate limited, retry shortly")).toBe(true);
+    expect(isProviderLimit("model is overloaded")).toBe(true);
+  });
+  it("does not hide real faults", () => {
+    expect(isProviderLimit("team arena joinWar reverted")).toBe(false);
+    expect(isProviderLimit("unknown agent 0.0.1")).toBe(false);
   });
 });
