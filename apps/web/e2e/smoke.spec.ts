@@ -24,10 +24,10 @@ test.describe("every page", () => {
   test("home shows the live numbers and the live guards", async ({ page }) => {
     const problems = watch(page);
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Try to fool them");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("outsmart the AI");
     await expect(page.getByText("live guard agents")).toBeVisible();
     await expect(page.getByRole("link", { name: /\.foolproof\.eth$/ }).first()).toBeVisible();
-    await expect(page.getByText("Testnet only")).toBeVisible();
+    await expect(page.getByText("Testnet only").first()).toBeVisible();
     await shot(page, "home");
     expect(problems).toEqual([]);
   });
@@ -183,4 +183,28 @@ test("the site works on a phone-sized screen", async ({ page }) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   expect(overflow).toBe(false);
   await shot(page, "home-phone");
+});
+
+test.describe("3D redesign", () => {
+  test("the landing studio renders a 3D canvas and the main buttons go to working pages", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".hero canvas")).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole("link", { name: "Challenge an AI" }).first()).toHaveAttribute("href", /^\/mode1/);
+    await expect(page.getByRole("link", { name: "Watch AI battles" }).first()).toHaveAttribute("href", "/mode2");
+  });
+  test("a decided fight has a replay with play, restart and camera controls", async ({ page, request }) => {
+    const { fights } = await (await request.get(`${API}/fights`)).json();
+    const f = fights.find((x: { status: string }) => x.status === "resolved");
+    await page.goto(`/mode2/${f.id}`);
+    await expect(page.getByRole("button", { name: /replay/i }).first()).toBeVisible();
+    await expect(page.getByRole("slider", { name: "Replay position" })).toBeVisible();
+    await expect(page.getByLabel(/Auto camera/)).toBeChecked();
+  });
+  test("a live guard page shows the 3 short steps with copyable commands", async ({ page, request }) => {
+    const { guards } = await (await request.get(`${API}/guards`)).json();
+    const g = guards.find((x: { status: string }) => x.status === "live");
+    await page.goto(`/mode1/${g.id}`);
+    await expect(page.getByText(`play ${g.name}`)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Copy command" })).toHaveCount(3);
+  });
 });
