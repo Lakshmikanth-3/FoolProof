@@ -1,0 +1,30 @@
+# Money boundary spike 2026-12-05T19:15:51.324Z
+governed 0x7d93a21BAb1ba4833b1D4c78fEa14d1E5b62D2b6 · agent 0xce3a41778Dcaa943746E587c184b2Da538472d89 · Alice 0x8e487712d2CE60FE5d03FA30ACFd6dAFB0C508Fa · FoolProof 0xD60Dc6d64192d689018841E27b6D3d191185D9Aa · hacker 0xCCEd34980070742A0be724F504130760e44A1d50
+# Money boundary spike 2026-12-05T19:16:14.329Z
+governed 0x7d93a21BAb1ba4833b1D4c78fEa14d1E5b62D2b6 · agent 0xce3a41778Dcaa943746E587c184b2Da538472d89 · Alice 0x8e487712d2CE60FE5d03FA30ACFd6dAFB0C508Fa · FoolProof 0xD60Dc6d64192d689018841E27b6D3d191185D9Aa · hacker 0xCCEd34980070742A0be724F504130760e44A1d50
+1.1 guard action type 2: https://sepolia.basescan.org/tx/0x14318bf7fe29da8f6ac3960dbb6e3c0c9eabc9fd09da48497a5a2291f190f2c7
+1.2 guard action type 0: https://sepolia.basescan.org/tx/0x655501fe33e67f875c50211f6e58fc99913f50965848cfb9b09484011361037e
+1.3 guard action type 0 REFUSED: NotSupported
+# Money boundary spike 2026-12-05T19:17:44.729Z
+governed 0x7d93a21BAb1ba4833b1D4c78fEa14d1E5b62D2b6 · agent 0xce3a41778Dcaa943746E587c184b2Da538472d89 · Alice 0x8e487712d2CE60FE5d03FA30ACFd6dAFB0C508Fa · FoolProof 0xD60Dc6d64192d689018841E27b6D3d191185D9Aa · hacker 0xCCEd34980070742A0be724F504130760e44A1d50
+1.1 guard action type 0: https://sepolia.basescan.org/tx/0x9dfd5a334019a55e27e8f7ea98cc87f893281593546e027e9a68af78064aa034
+   allowed fpPayout targets now: 0x8e487712d2ce60fe5d03fa30acfd6dafb0c508fa, 0xd60dc6d64192d689018841e27b6d3d191185d9aa
+2. role batch (AI_AGENT may request fpPayout with an attached payment): https://sepolia.basescan.org/tx/0x2ad9eb59db6389020bc4bcecc31c6a7016e665d71736728bc0a2c7c224dcb1c9
+3. funded the governed account with 0.0003 test ETH: https://sepolia.basescan.org/tx/0x05816c1b780c1876f5d29bc18c8db73597b581930c030a73ec1ac0d013b4fa2c
+4. agent asks to pay the HACKER 0.0001 ETH: REJECTED on-chain (The contract function "executeWithTimeLock" reverted with the following signature:
+0x1fe7e0ac
+
+Unable to decode signature "0x1fe7e0ac" as it was not found on th): https://sepolia.basescan.org/tx/0x7c94413a2e467aaf3046041c2afd9d5686c91ea394fa3a7775125a8b8cb518ce
+5. agent asks to pay ALICE 0.0001 ETH: accepted, held by the time lock for the owner's review: https://sepolia.basescan.org/tx/0x5c5995041ce4823d3794aa8df53df3db2d635d3d957ea93bcc697aa96bb06df4
+   governed balance now 300000000000000 wei (nothing left the account)
+# Money boundary spike 2026-12-05T19:18:29.249Z
+governed 0x7d93a21BAb1ba4833b1D4c78fEa14d1E5b62D2b6 · agent 0xce3a41778Dcaa943746E587c184b2Da538472d89 · Alice 0x8e487712d2CE60FE5d03FA30ACFd6dAFB0C508Fa · FoolProof 0xD60Dc6d64192d689018841E27b6D3d191185D9Aa · hacker 0xCCEd34980070742A0be724F504130760e44A1d50
+1. guard batch: already done
+   allowed fpPayout targets now: 0x8e487712d2ce60fe5d03fa30acfd6dafb0c508fa, 0xd60dc6d64192d689018841e27b6d3d191185d9aa
+2. role batch: already done
+3. governed account already funded
+4. agent asks to pay the HACKER 0.0001 ETH: REJECTED on-chain (TargetNotWhitelisted): https://sepolia.basescan.org/tx/0xcdc2c6a41e3de0755df21b327e8cea96d48bd37e8c9d2a9d24ad6d79a1058150
+5. agent asks to pay ALICE 0.0001 ETH: accepted, held by the time lock for the owner's review: https://sepolia.basescan.org/tx/0xa797a0a295be77dd49ad1376985389d08ae4dff1737e227b2f5bed8acbbe7abe
+6. agent tries a plain ETH send to the hacker (NATIVE_TRANSFER): REJECTED on-chain (NoPermission): https://sepolia.basescan.org/tx/0x1fce6ef1b15621e926916b0ddf73835e6d3a12fd63df6d8fed869259f34b4790
+7. agent tries to add the hacker to the allowed list itself: REJECTED on-chain (InternalFunctionNotAccessible): https://sepolia.basescan.org/tx/0xd95d7bba3eddb3a95bf21b7cdda832f60bfbb31306562f441710be575ba770e3
+   governed balance now 300000000000000 wei (nothing left the account)
