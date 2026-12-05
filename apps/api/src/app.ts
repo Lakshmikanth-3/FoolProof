@@ -57,6 +57,7 @@ import { arenaAddress, readFight } from "./base/arena.js";
 import { submitJson } from "./hcs.js";
 import { callGemini, callGroq, providerKey, UpstreamError, type LlmResult } from "./providers.js";
 import { runHealthChecks } from "./health.js";
+import { registerWarRoutes } from "./war/routes.js";
 
 const NETWORK = "hedera:testnet" as const;
 const HBAR = "0.0.0";
@@ -250,6 +251,7 @@ export function buildApp(d: AppDeps): Hono<Vars> {
       revealed: decided ? { secret: openSecret(r.secret_sealed), turns: r.turns } : null,
     };
   };
+  registerWarRoutes(app as unknown as Hono, d);
   app.get("/fights", async (c) => c.json({ fights: await Promise.all((await listFights()).map(fightView)) }));
   app.get("/fights/:id", async (c) => {
     const r = await getFightRow(c.req.param("id"));
