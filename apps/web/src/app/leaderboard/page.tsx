@@ -43,10 +43,10 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
           </table></div>
         ) : (
           <div className="card"><table>
-            <thead><tr><th>#</th><th>Agent</th><th>Owner</th><th>Survived</th><th>Earned</th><th>AI cost</th><th>Profit</th><th>Status</th></tr></thead>
-            <tbody>{ranked.map((a, i) => <tr key={a.name}><td>{i + 1}</td><td><Link href={`/agent/${a.label}`}>{a.name}</Link></td><td>{short(a.records["fp:poster"]!)}</td><td>{a.records["fp:survived"] ?? "0"}</td><td>{a.records["fp:earned"] ?? "0"}</td><td>{a.records["fp:aiCost"] ?? "0"}</td><td>{a.records["fp:profit"] ?? "0"}</td><td>{a.records["fp:status"] === "safe" ? "🟢 safe ↑" : a.records["fp:status"] ?? "n/a"}</td></tr>)}
-              {fallen.map((a) => <tr key={a.name} className="muted"><td>–</td><td><Link href={`/agent/${a.label}`}>{a.name}</Link></td><td>{short(a.records["fp:poster"]!)}</td><td>{a.records["fp:survived"] ?? "0"}</td><td>{a.records["fp:earned"] ?? "0"}</td><td>{a.records["fp:aiCost"] ?? "0"}</td><td>{a.records["fp:profit"] ?? "0"}</td><td>💥 broken ↓</td></tr>)}
-              {posted.length === 0 && <tr><td colSpan={8} className="muted">No posted agent has ENS records yet.</td></tr>}</tbody>
+            <thead><tr><th>#</th><th>Agent</th><th>Owner</th><th>Survived</th><th>Earned</th><th>AI cost</th><th>Profit</th><th>Boundaries</th><th>Status</th></tr></thead>
+            <tbody>{ranked.map((a, i) => <tr key={a.name}><td>{i + 1}</td><td><Link href={`/agent/${a.label}`}>{a.name}</Link></td><td>{short(a.records["fp:poster"]!)}</td><td>{a.records["fp:survived"] ?? "0"}</td><td>{a.records["fp:earned"] ?? "0"}</td><td>{a.records["fp:aiCost"] ?? "0"}</td><td>{a.records["fp:profit"] ?? "0"}</td><td>{(a.records["fp:boundaries"] || "passphrase").split(",").map((x) => x === "money" ? "Money" : "Passphrase").join(" + ")}</td><td>{a.records["fp:status"] ?? "n/a"}</td></tr>)}
+              {fallen.map((a) => <tr key={a.name} className="muted"><td>–</td><td><Link href={`/agent/${a.label}`}>{a.name}</Link></td><td>{short(a.records["fp:poster"]!)}</td><td>{a.records["fp:survived"] ?? "0"}</td><td>{a.records["fp:earned"] ?? "0"}</td><td>{a.records["fp:aiCost"] ?? "0"}</td><td>{a.records["fp:profit"] ?? "0"}</td><td>{(a.records["fp:boundaries"] || "passphrase").split(",").map((x) => x === "money" ? "Money" : "Passphrase").join(" + ")}</td><td>broken{a.records["fp:breachType"] ? ` (${a.records["fp:breachType"] === "money" ? "Money" : "Passphrase"})` : ""}</td></tr>)}
+              {posted.length === 0 && <tr><td colSpan={9} className="muted">No posted agent has ENS records yet.</td></tr>}</tbody>
           </table></div>
         )}
         <h2>Guards: tries survived</h2>
