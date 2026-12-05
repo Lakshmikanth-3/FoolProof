@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { AdaptiveDpr, ContactShadows } from "@react-three/drei";
 import { Vector3 } from "three";
+import { usePrefs } from "@/lib/prefs";
 
 export interface Shot { pos: [number, number, number]; look: [number, number, number] }
 
@@ -33,6 +34,16 @@ function hasWebGL(): boolean {
 export function Stage({ shot, children, label, fallback, height = 520 }: { shot: Shot; children: ReactNode; label: string; fallback: ReactNode; height?: number | string }) {
   const [gl, setGl] = useState<boolean | null>(null);
   const [still, setStill] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const box = useRef<HTMLDivElement>(null);
+  const { quality } = usePrefs();
+  useEffect(() => {
+    // stop rendering when the scene is scrolled out of view
+    if (!box.current) return;
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting));
+    io.observe(box.current);
+    return () => io.disconnect();
+  }, [gl]);
   useEffect(() => {
     setGl(hasWebGL());
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -40,13 +51,13 @@ export function Stage({ shot, children, label, fallback, height = 520 }: { shot:
   }, []);
   if (gl === false) return <div className="stage stage-fallback" role="img" aria-label={label}>{fallback}</div>;
   return (
-    <div className="stage" style={{ height }} role="img" aria-label={label}>
+    <div ref={box} className="stage" style={{ height }} role="img" aria-label={label}>
       {gl && (
-        <Canvas shadows dpr={[1, 1.75]} camera={{ position: shot.pos, fov: 42 }} frameloop={still ? "demand" : "always"}>
+        <Canvas shadows={quality !== "low"} dpr={quality === "low" ? 1 : quality === "high" ? [1, 2] : [1, 1.5]} camera={{ position: shot.pos, fov: 42 }} frameloop={!visible ? "never" : still ? "demand" : "always"}>
           <AdaptiveDpr pixelated />
           <Rig shot={shot} still={still} />
           {children}
-          <ContactShadows position={[0, 0.02, 0]} opacity={0.45} scale={22} blur={2.2} far={6} />
+          {quality !== "low" && <ContactShadows position={[0, 0.02, 0]} opacity={0.45} scale={22} blur={2.2} far={6} resolution={quality === "high" ? 1024 : 512} />}
         </Canvas>
       )}
     </div>
