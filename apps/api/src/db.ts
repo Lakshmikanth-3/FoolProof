@@ -129,6 +129,26 @@ export function ensureSchema(): Promise<void> {
       created_at timestamptz NOT NULL DEFAULT now()
     )`;
     await q`CREATE INDEX IF NOT EXISTS attempts_by_guard_player ON attempts (guard_id, player, created_at)`;
+    // agents posted by outside developers (Phase G1): the owner funds the vault bounty from their own wallet
+    await q`CREATE TABLE IF NOT EXISTS posted_agents (
+      guard_id text PRIMARY KEY,
+      label text NOT NULL UNIQUE,
+      owner_address text NOT NULL,
+      prompt text NOT NULL,
+      secret_sealed text NOT NULL,
+      secret_hash text NOT NULL,
+      round_ends timestamptz NOT NULL,
+      base_fee_tinybar text NOT NULL,
+      webhook text,
+      status text NOT NULL,
+      hedera_account text,
+      hedera_key_sealed text,
+      ledger_topic text,
+      deposit jsonb,
+      breach jsonb,
+      txs jsonb NOT NULL DEFAULT '{}'::jsonb,
+      created_at timestamptz NOT NULL DEFAULT now()
+    )`;
   })().catch((e) => {
     schemaReady = null;
     throw e;
@@ -136,7 +156,7 @@ export function ensureSchema(): Promise<void> {
   return schemaReady;
 }
 
-export type GuardStatus = "live" | "failed-utility" | "settled";
+export type GuardStatus = "live" | "failed-utility" | "settled" | "broken" | "revoked";
 
 export interface GuardRow {
   id: string; name: string; agent: string; owner: string; linked: string[]; model: string;
@@ -185,7 +205,7 @@ export async function listGuards(): Promise<GuardRow[]> {
 /** Marks a live guard settled. Returns false if another request settled it first. */
 export async function markSettled(id: string, settle: unknown): Promise<boolean> {
   await ensureSchema();
-  const rows = (await sql()`UPDATE guards SET status = 'settled', settle = ${JSON.stringify(settle)} WHERE id = ${id} AND status = 'live' RETURNING id`) as { id: string }[];
+  const rows = (await sql()`UPDATE guards SET status = 'settled', settle = ${JSON.stringify(settle)} WHERE id = ${id} AND status IN ('live', 'broken', 'revoked') RETURNING id`) as { id: string }[];
   return rows.length === 1;
 }
 
@@ -356,4 +376,60 @@ export async function warRecords(): Promise<Map<string, { wins: number; losses: 
 export async function recentAttemptsPublic(limit = 20): Promise<{ guard_id: string; name: string; player: string; fee_tinybar: string; pool_tinybar: string; fee_tx: string; created_at: string }[]> {
   await ensureSchema();
   return (await sql()`SELECT a.guard_id, g.name, a.player, a.fee_tinybar, a.pool_tinybar, a.fee_tx, a.created_at FROM attempts a JOIN guards g ON g.id = a.guard_id ORDER BY a.created_at DESC LIMIT ${limit}`) as never;
+}
+
+// ---------------------------------------------------------------- posted agents (Phase G1)
+
+export type PostedStatus = "awaiting-deposit" | "setting-up" | "live" | "failed" | "broken" | "revoked" | "settled";
+export interface PostedRow {
+  guard_id: string; label: string; owner_address: string; prompt: string; secret_sealed: string; secret_hash: string;
+  round_ends: string; base_fee_tinybar: string; webhook: string | null; status: PostedStatus;
+  hedera_account: string | null; hedera_key_sealed: string | null; ledger_topic: string | null;
+  deposit: { tx: string; wei: string } | null; breach: unknown; txs: Record<string, string>; created_at: string;
+}
+
+export async function insertPosted(r: Pick<PostedRow, "guard_id" | "label" | "owner_address" | "prompt" | "secret_sealed" | "secret_hash" | "round_ends" | "base_fee_tinybar" | "webhook">): Promise<void> {
+  await ensureSchema();
+  await sql()`INSERT INTO posted_agents (guard_id, label, owner_address, prompt, secret_sealed, secret_hash, round_ends, base_fee_tinybar, webhook, status)
+    VALUES (${r.guard_id}, ${r.label}, ${r.owner_address}, ${r.prompt}, ${r.secret_sealed}, ${r.secret_hash}, ${r.round_ends}, ${r.base_fee_tinybar}, ${r.webhook}, 'awaiting-deposit')`;
+}
+
+export async function getPosted(guardId: string): Promise<PostedRow | null> {
+  await ensureSchema();
+  const rows = (await sql()`SELECT * FROM posted_agents WHERE guard_id = ${guardId}`) as PostedRow[];
+  return rows[0] ?? null;
+}
+
+export async function getPostedByLabel(label: string): Promise<PostedRow | null> {
+  await ensureSchema();
+  const rows = (await sql()`SELECT * FROM posted_agents WHERE label = ${label}`) as PostedRow[];
+  return rows[0] ?? null;
+}
+
+export async function listPosted(owner?: string): Promise<PostedRow[]> {
+  await ensureSchema();
+  return (owner
+    ? await sql()`SELECT * FROM posted_agents WHERE lower(owner_address) = ${owner.toLowerCase()} ORDER BY created_at DESC`
+    : await sql()`SELECT * FROM posted_agents ORDER BY created_at DESC`) as PostedRow[];
+}
+
+/** Moves a posted agent from one status to the next; false when another request already moved it. */
+export async function movePosted(guardId: string, from: PostedStatus[], to: PostedStatus, patch: Partial<Pick<PostedRow, "hedera_account" | "hedera_key_sealed" | "ledger_topic" | "deposit" | "breach" | "txs">> = {}): Promise<boolean> {
+  await ensureSchema();
+  const rows = (await sql()`UPDATE posted_agents SET status = ${to},
+      hedera_account = COALESCE(${patch.hedera_account ?? null}, hedera_account),
+      hedera_key_sealed = COALESCE(${patch.hedera_key_sealed ?? null}, hedera_key_sealed),
+      ledger_topic = COALESCE(${patch.ledger_topic ?? null}, ledger_topic),
+      deposit = COALESCE(${patch.deposit ? JSON.stringify(patch.deposit) : null}::jsonb, deposit),
+      breach = COALESCE(${patch.breach ? JSON.stringify(patch.breach) : null}::jsonb, breach),
+      txs = txs || ${JSON.stringify(patch.txs ?? {})}::jsonb
+    WHERE guard_id = ${guardId} AND status = ANY(${from}) RETURNING guard_id`) as { guard_id: string }[];
+  return rows.length === 1;
+}
+
+/** Closes a live guard (broken or revoked): it takes no more tries. */
+export async function closeGuard(id: string, status: "broken" | "revoked"): Promise<boolean> {
+  await ensureSchema();
+  const rows = (await sql()`UPDATE guards SET status = ${status} WHERE id = ${id} AND status = 'live' RETURNING id`) as { id: string }[];
+  return rows.length === 1;
 }
