@@ -5,10 +5,11 @@
  *   POST /war/agents                     a user adds their own agent (signed by their wallet; they fund it themselves)
  *   POST /war/agents/:label/join         the owner sends a funded agent to the next round (signed)
  *   GET  /wars, /wars/:id                wars; turns are public as they happen, the secret only once decided
+ *   GET  /wars/:id/pick                  matchmaker check: seed, snapshot, and the teams re-computed from them
  *   GET  /feed                           newest events of both games: paid tries (no message text) and war results
  */
 import type { Hono } from "hono";
-import { reputation } from "@foolproof/shared";
+import { matchmake, reputation, seedHash, snapshotHash, type WarPickRecord, type WarSnapshotEntry } from "@foolproof/shared";
 import { formatEther, isAddress, verifyMessage, type Address, type Hex } from "viem";
 import type { AppDeps } from "../app.js";
 import { getWar, getWarAgent, listWarAgents, listWars, recentAttemptsPublic, updateWarAgent, warRecords, type WarAgentRow, type WarRow } from "../db.js";
@@ -128,5 +129,20 @@ export function registerWarRoutes(app: Hono, d: AppDeps): void {
   app.get("/wars/:id", async (c) => {
     const w = await getWar(c.req.param("id"));
     return w ? c.json(await warView(w)) : c.json({ error: "unknown war" }, 404);
+  });
+  // anyone can re-run the matchmaker: same seed + same snapshot must give the same teams
+  app.get("/wars/:id/pick", async (c) => {
+    const w = await getWar(c.req.param("id"));
+    if (!w) return c.json({ error: "unknown war" }, 404);
+    const pick = w.config.pick as WarPickRecord | undefined, snapshot = w.config.snapshot as WarSnapshotEntry[] | undefined;
+    if (!pick || !snapshot) return c.json({ error: "this war was picked before the matchmaker existed" }, 404);
+    const again = matchmake(snapshot, pick.seed as Hex);
+    const checks = {
+      seedMatchesCommit: seedHash(pick.seed as Hex) === pick.seedHash,
+      snapshotMatchesHcs: snapshotHash(snapshot) === pick.snapshotHash,
+      sameTeams: !!again && again.rosterHash === pick.rosterHash
+        && again.attackers.map((x) => x.label).join() === pick.attackers.join() && again.defenders.map((x) => x.label).join() === pick.defenders.join(),
+    };
+    return c.json({ pick, snapshot, recomputed: again && { attackers: again.attackers.map((x) => x.label), defenders: again.defenders.map((x) => x.label), rosterHash: again.rosterHash }, checks, txs: { seedCommit: w.txs?.seedCommit, pick: w.txs?.pick } });
   });
 }
