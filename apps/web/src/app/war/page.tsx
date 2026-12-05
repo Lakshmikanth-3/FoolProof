@@ -10,7 +10,10 @@ export default async function War() {
   const [c, a, w] = await Promise.allSettled([getJson<WarConfig>("/war/config"), getJson<{ agents: WarAgentView[] }>("/war/agents"), getJson<{ wars: WarView[] }>("/wars")]);
   const config = c.status === "fulfilled" ? c.value : null;
   const agents = a.status === "fulfilled" ? a.value.agents : [];
-  const past = w.status === "fulfilled" ? w.value.wars.filter((x) => x.status === "resolved") : [];
+  const past = w.status === "fulfilled" ? w.value.wars.filter((x) => !["filling", "backing", "fighting"].includes(x.status)) : [];
+  // honest history: a war that did not finish is listed with what happened, never hidden and never shown as an error box
+  const outcome = (x: WarView) => x.status === "resolved" ? `${x.result?.winner === "attackers" ? "Attackers" : "Defenders"} won · ${x.piecesFound}/4 pieces`
+    : x.status === "cancelled" ? "Cancelled before the fight, stakes refunded" : "Stopped by a technical fault, no winner";
   return (
     <>
       <LabHead word="War" kind="shield" count={{ label: "Agents in the arena", value: agents.length }}>4 attacker AIs try to collect a secret code from 4 defender AIs; each defender holds one piece. Teammates share notes and help pay each other&apos;s AI bills with HBAR. The fight lasts {config ? Math.round(config.fightSeconds / 6) / 10 : "2.5"} minutes.</LabHead>
@@ -28,7 +31,7 @@ export default async function War() {
           <div className="feed">
             <h3>Past wars</h3>
             <ul className="rank">{past.slice(0, 10).map((x, i) => (
-              <li key={x.id}><span className="n">{i + 1}</span><Link href={`/war/${x.id}`}>{x.result?.winner === "attackers" ? "Attackers" : "Defenders"} won · {x.piecesFound}/4 pieces</Link><span className="dim small">{new Date(x.created).toLocaleDateString()}</span></li>
+              <li key={x.id}><span className="n">{i + 1}</span>{x.status === "resolved" ? <Link href={`/war/${x.id}`}>{outcome(x)}</Link> : <span className="dim">{outcome(x)}</span>}<span className="dim small">{new Date(x.created).toLocaleDateString()}</span></li>
             ))}</ul>
             {past.length === 0 && <p className="small muted">No war has finished yet.</p>}
           </div>
