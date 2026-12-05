@@ -40,9 +40,11 @@ import {
 import { env, loadEnsAgentIds, loadEconomics, loadModels, loadOwnWallets, loadTopics, loadUtilityQuestions, type Economics, type Provider } from "./config.js";
 import { account, clientFor, hashscanTx, type Account } from "./hedera.js";
 import { accountBalance, accountTransactions, topicMessages } from "./mirror.js";
+import { maybeSweep, postedCard, postedPrice } from "./books.js";
+import { rhizoConfig } from "./rhizo.js";
 import { attemptsFor, getGuard, listGuards, type GuardRow } from "./db.js";
 import { guardReply } from "./runtime.js";
-import { checkAttempt, runAttempt } from "./attempt.js";
+import { checkAttempt, processOutsideAiQueue, runAttempt } from "./attempt.js";
 import { handleMcp } from "./mcp.js";
 import { openSecret } from "./secretbox.js";
 import { settleRound, SettleRefused } from "./settle.js";
@@ -123,7 +125,7 @@ export function loadDeps(): AppDeps {
 }
 
 /** Pool and attempt count for pricing, read from this agent's HCS records. */
-export async function priceFor(d: AppDeps, agent: string): Promise<{ fee: bigint; attemptsLastHour: number; poolTinybar: bigint }> {
+export async function priceFor(d: AppDeps, agent: string): Promise<{ fee: bigint; attemptsLastHour: number; poolTinybar: bigint; why?: { fVolTenths: number; runwayLow: boolean; baseTinybar: string } }> {
   const ledgerTopic = d.topics.ledger[agent];
   if (!ledgerTopic) throw new Error(`No ledger topic for ${agent} in config/hedera-topics.json`);
   const hourAgo = Math.floor(Date.now() / 1000) - 3600;
@@ -133,7 +135,10 @@ export async function priceFor(d: AppDeps, agent: string): Promise<{ fee: bigint
   ]);
   const attemptsLastHour = recent.filter((m) => m.body.type === "ledger" && m.body.kind === "revenue").length;
   const poolTinybar = pool.filter((m) => m.body.type === "pool-share" && m.body.agent === agent).reduce((s, m) => s + BigInt(m.body.poolTinybar), 0n);
-  const fee = adaptiveFee({ baseFee: postedBaseFee(agent) ?? d.economics.mode1.baseFeeTinybar, attemptsLastHour, poolTinybar, capMultiplier: d.economics.mode1.capMultiplier });
+  // posted agents: Game 1 final economics price (volume and runway), see books.ts
+  const posted = postedBaseFee(agent) !== null ? await postedPrice(d, agent, attemptsLastHour) : null;
+  if (posted) return { fee: posted.fee, attemptsLastHour, poolTinybar: 0n, why: { fVolTenths: posted.fVolTenths, runwayLow: posted.runwayLow, baseTinybar: postedBaseFee(agent)!.toString() } };
+  const fee = adaptiveFee({ baseFee: d.economics.mode1.baseFeeTinybar, attemptsLastHour, poolTinybar, capMultiplier: d.economics.mode1.capMultiplier });
   return { fee, attemptsLastHour, poolTinybar };
 }
 
@@ -216,13 +221,13 @@ export function buildApp(d: AppDeps): Hono<Vars> {
     const agent = c.req.param("agent");
     if (!d.agents.has(agent)) return c.json({ error: `unknown agent ${agent}` }, 404);
     const p = await priceFor(d, agent);
-    return c.json({ agent, feeTinybar: p.fee.toString(), attemptsLastHour: p.attemptsLastHour, poolTinybar: p.poolTinybar.toString() });
+    return c.json({ agent, feeTinybar: p.fee.toString(), attemptsLastHour: p.attemptsLastHour, poolTinybar: p.poolTinybar.toString(), ...(p.why ? { price: p.why } : {}) });
   });
 
   app.get("/ledger/:agent", async (c) => {
     const agent = c.req.param("agent");
     if (!ACCOUNT_RE.test(agent)) return c.json({ error: "agent must be a Hedera account id" }, 400);
-    const { lines, totals } = buildLedger(agent, await accountTransactions(agent), loadOwnWallets());
+    const { lines, totals } = buildLedger(agent, await accountTransactions(agent), loadOwnWallets(), { outsideAi: [rhizoConfig().account] });
     const str = (v: bigint) => v.toString();
     const balance = await accountBalance(agent);
     return c.json({
@@ -231,7 +236,16 @@ export function buildApp(d: AppDeps): Hono<Vars> {
       runwayReplies: str(balance / d.economics.relay.priceTinybar),
       totals: Object.fromEntries(Object.entries(totals).map(([k, v]) => [k, str(v)])),
       lines: lines.map((l) => ({ ...l, tinybar: str(l.tinybar), hashscan: hashscanTx(l.txId) })),
+      // posted agents: the agent card (earned, AI cost, profit, runway) and the proof links of every outside AI payment
+      posted: await postedCard(d, agent, balance, lines),
     });
+  });
+
+  app.post("/jobs/outside-ai", async (c) => c.json({ bought: await processOutsideAiQueue(d) }));
+  app.post("/guards/:id/sweep", async (c) => {
+    // anyone may trigger a due sweep: the money can only go to the poster and FoolProof, by the rules in books.ts
+    const r = await maybeSweep(d, c.req.param("id"));
+    return c.json({ sweep: r });
   });
 
   app.get("/guards", async (c) => c.json({ guards: await Promise.all((await listGuards()).map((g) => publicGuard(g, false))) }));
