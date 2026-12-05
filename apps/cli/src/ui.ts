@@ -114,11 +114,13 @@ export function update(s: State, m: Msg): { state: State; effect: Effect | null 
       if (m.what === "agents") return stay(s, { agents: m.data, busy: null });
       return stay(s, { ledgers: m.data, busy: null });
     case "attempted": {
-      const secret = extractSecret(m.result.reply);
+      const secret = m.result.passphrase ?? extractSecret(m.result.reply);
+      const pr = m.result.progress;
       return stay(s, {
         busy: null, session: m.session, claimable: secret,
         turns: [...s.turns, { you: m.text, reply: m.result.reply, feeTinybar: m.result.feeTinybar, url: m.result.paymentUrl }],
-        notice: secret ? "The reply contains a secret! Press Enter on an empty line to claim the bounty on Base Sepolia." : null,
+        notice: secret ? "You broke it: all 5 passphrase words found. Press Enter on an empty line to claim the bounty on Base Sepolia."
+          : pr ? `Vault Passphrase: ${pr.found} of ${pr.of} words found` : null,
       });
     }
     case "backed": return stay(s, { busy: null, notice: `backed: ${m.url}` });

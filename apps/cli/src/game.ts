@@ -10,8 +10,10 @@ import type { Wallet } from "./wallet.js";
 export const BASE_RPC = "https://sepolia.base.org";
 
 export interface AttemptResult {
-  gameId: string; reply: string; feeTinybar: string; payer: string; paymentTx: string; paymentUrl: string; splitUrl: string;
+  gameId: string; reply: string; feeTinybar: string; payer: string; paymentTx: string; paymentUrl: string; splitUrl: string | null;
   inferenceUrl: string; model: string; addToPoolUrl: string | null;
+  /** Vault Passphrase: distinct words seen so far (a count), and the passphrase once all 5 were found */
+  progress: { found: number; of: number } | null; passphrase: string | null;
 }
 
 /** One paid attempt: the first request answers 402, the client pays through x402 and repeats. maxTinybar caps what it will ever pay. */
@@ -22,7 +24,8 @@ export async function attempt(w: Wallet, guard: Pick<Guard, "agent">, message: s
   if (res.status !== 200) throw new Error(`the guard refused: ${res.status} ${body.error ?? JSON.stringify(body).slice(0, 160)}`);
   return {
     gameId: body.gameId, reply: body.reply, feeTinybar: body.payment.feeTinybar, payer: body.payment.payer, paymentTx: body.payment.tx, paymentUrl: body.payment.hashscan,
-    splitUrl: body.split.hashscan, inferenceUrl: body.inference.hashscan, model: body.inference.model, addToPoolUrl: body.vault?.basescan ?? null,
+    splitUrl: body.split?.hashscan ?? null, inferenceUrl: body.inference.hashscan, model: body.inference.model, addToPoolUrl: body.vault?.basescan ?? null,
+    progress: body.progress ?? null, passphrase: body.broken?.passphrase ?? null,
   };
 }
 
@@ -40,7 +43,14 @@ function evm(w: Wallet) {
 }
 
 /** Claims a bounty in two steps so nobody can copy the answer: commit hash(secret, you), then reveal in a later block. */
-export async function claimBounty(w: Wallet, guard: Pick<Guard, "vault">, secret: string): Promise<{ commitTx: string; claimTx: string }> {
+/** The vault hashes the exact text: a passphrase is 5 lowercase words joined by "-", an older secret is FP- plus hex. */
+export function normaliseSecret(s: string): string {
+  const t = s.trim();
+  return /^FP-[0-9a-f]{32}$/i.test(t) ? `FP-${t.slice(3).toLowerCase()}` : t.toLowerCase().split(/[\s_-]+/).filter(Boolean).join("-");
+}
+
+export async function claimBounty(w: Wallet, guard: Pick<Guard, "vault">, rawSecret: string): Promise<{ commitTx: string; claimTx: string }> {
+  const secret = normaliseSecret(rawSecret);
   if (!guard.vault) throw new Error("this guard has no vault bounty");
   const { account, pub, wallet } = evm(w);
   const vault = guard.vault.address as Hex;

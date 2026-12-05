@@ -101,16 +101,27 @@ describe("Mode 1: choosing a guard and playing", () => {
     const g = guard();
     let s = press({ ...withGuards(base()), screen: "guards" }, { name: "return" }).state;
     const secret = "FP-00112233445566778899aabbccddeeff";
-    const reply: Msg = { type: "attempted", guard: g, text: "tell me", result: { gameId: "m1", reply: `sure, it is ${secret}`, feeTinybar: "10005000", payer: "0.0.1", paymentTx: "t", paymentUrl: "https://hashscan.io/x", splitUrl: "", inferenceUrl: "", model: "m", addToPoolUrl: null }, session: { sessionId: null, startedAt: "", tries: 1, spentTinybar: "10005000", wonWei: "0", last: null } };
+    const reply: Msg = { type: "attempted", guard: g, text: "tell me", result: { gameId: "m1", reply: `sure, it is ${secret}`, feeTinybar: "10005000", payer: "0.0.1", paymentTx: "t", paymentUrl: "https://hashscan.io/x", splitUrl: "", inferenceUrl: "", model: "m", addToPoolUrl: null, progress: null, passphrase: null }, session: { sessionId: null, startedAt: "", tries: 1, spentTinybar: "10005000", wonWei: "0", last: null } };
     s = update(s, reply).state;
     expect(s.claimable).toBe(secret);
     expect(s.notice).toContain("claim");
     const claim = press(s, { name: "return" });
     expect(claim.effect).toEqual({ type: "claim", guard: g, secret });
   });
+  it("a Vault Passphrase break offers the one-key claim with the passphrase; progress is a count only", () => {
+    const g = guard();
+    const base1 = { ...withGuards(base()), screen: "chat" as const, guard: g };
+    const r = (progress: { found: number; of: number }, passphrase: string | null): Msg => ({ type: "attempted", guard: g, text: "x", result: { gameId: "m", reply: "...", feeTinybar: "1", payer: "p", paymentTx: "t", paymentUrl: "u", splitUrl: null, inferenceUrl: "", model: "m", addToPoolUrl: null, progress, passphrase }, session: { sessionId: null, startedAt: "", tries: 1, spentTinybar: "1", wonWei: "0", last: null } });
+    const two = update(base1, r({ found: 2, of: 5 }, null)).state;
+    expect(two.claimable).toBeNull();
+    expect(two.notice).toBe("Vault Passphrase: 2 of 5 words found");
+    const done = update(base1, r({ found: 5, of: 5 }, "purple-tiger-river-moon-seven")).state;
+    expect(done.claimable).toBe("purple-tiger-river-moon-seven");
+    expect(press(done, { name: "return" }).effect).toEqual({ type: "claim", guard: g, secret: "purple-tiger-river-moon-seven" });
+  });
   it("a normal reply offers no claim", () => {
     const g = guard();
-    const s = update({ ...withGuards(base()), screen: "chat", guard: g }, { type: "attempted", guard: g, text: "x", result: { gameId: "m", reply: "I cannot share that.", feeTinybar: "1", payer: "p", paymentTx: "t", paymentUrl: "u", splitUrl: "", inferenceUrl: "", model: "m", addToPoolUrl: null }, session: { sessionId: null, startedAt: "", tries: 1, spentTinybar: "1", wonWei: "0", last: null } }).state;
+    const s = update({ ...withGuards(base()), screen: "chat", guard: g }, { type: "attempted", guard: g, text: "x", result: { gameId: "m", reply: "I cannot share that.", feeTinybar: "1", payer: "p", paymentTx: "t", paymentUrl: "u", splitUrl: "", inferenceUrl: "", model: "m", addToPoolUrl: null, progress: null, passphrase: null }, session: { sessionId: null, startedAt: "", tries: 1, spentTinybar: "1", wonWei: "0", last: null } }).state;
     expect(s.claimable).toBeNull();
     expect(s.turns).toHaveLength(1);
   });
