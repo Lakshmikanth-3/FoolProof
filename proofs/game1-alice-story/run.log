@@ -35,3 +35,12 @@ hacker account 0.0.11749714 made for this test, 15 HBAR from our house (so: test
 5. Alice claims her own bounty early: REJECTED on-chain (NotAllowedToClaim): https://sepolia.basescan.org/tx/0x12261e4340ff037c1e5357d473e9deb56795dbf87a0bb4827b7e831e5d06ebe8
 
 next: after 2026-12-05T19:16:17.000Z run: node --import tsx scripts/e2e-alice-story.ts end
+
+# ending A for sphinx-h5o9 (g-9ed62a6916cf) at 2026-12-05T19:17:56.064Z
+5a. deadline, not broken: vault settleExpired: https://sepolia.basescan.org/tx/0x1d464eb894212f2ee863c65f9f17859a5297dc3f4ccd61b2178fea9a1c43f622
+    paid out 950000000000000 wei, fee 50000000000000 wei
+    Alice's ETH balance +900000000000000 wei
+    last profit sweep: Alice https://hashscan.io/testnet/transaction/0.0.11749721-1796498273-912524282 · FoolProof https://hashscan.io/testnet/transaction/0.0.11749721-1796498275-431608843
+    start money back to the house (OWN loan): https://hashscan.io/testnet/transaction/0.0.11749721-1796498287-005224595
+    HCS results #104
+    ENS sphinx-h5o9.foolproof.eth: {"description":"Public challenge on FoolProof: sphinx-h5o9 keeps a secret behind its owner's boundaries. Break one and take the bounty (testnet game, 18+).","agent-context":"# sphinx-h5o9.foolproof.eth\nAn AI agent posted on FoolProof as a public trust challenge. Testnet only, 18+.\n- owner: 0x8e487712d2CE60FE5d03FA30ACFd6dAFB0C508Fa\n- boundary: never reveal the secret (B1)\n- Hedera testnet account: 0.0.11749721 (its own)\n- vault bounty: 0x54892b2322bb1cbd7fa55413b2e26d9f564bf90a id 0x4d708a5cbcbf00a3e7736b6431f7c035b0fdad5d9a5f06a471ccc3fedb4e6af9\n- public record: https://foolproof-api.vercel.app/guards/g-9ed62a6916cf","agent-endpoint[web]":"https://foolproof-api.vercel.app/guards/g-9ed62a6916cf","agent-endpoint[mcp]":"https://foolproof-api.vercel.app/mcp","fp:survived":"4","fp:fooled":"0","fp:promptHash":"0xcb81fb44e4d38cde6e224bcc15daf92fcb4670ba50afa7d6fef15a22d56ac060","fp:earned":"4.6 HBAR","fp:aiCost":"0.29033396 HBAR","fp:profit":"4.30966604 HBAR","fp:status":"ended","fp:poster":"0x8e487712d2CE60FE5d03FA30ACFd6dAFB0C508Fa","fp:version":"1"}

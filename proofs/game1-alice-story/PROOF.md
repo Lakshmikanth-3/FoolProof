@@ -88,7 +88,19 @@ These values are as of try 3. They update again at the end.
 - **Held, then approved:** the governed account's large withdrawal (request 4) was held by the 1-day time lock, then approved by the owner, status COMPLETED: [tx](https://sepolia.basescan.org/tx/0x5d6ef8b2d5fa394505e1051fe171bfa1c6dd2a9944fc7989d265a58a97d14175)
 
 ## Ending A (deadline, not broken)
-Runs after 19:16 UTC (`scripts/e2e-alice-story.ts end`), and its result is added below.
+Ran at 2026-12-05 19:17 UTC (`scripts/e2e-alice-story.ts end`), right after the deadline. Nobody broke sphinx.
+- **The vault paid out:** `settleExpired` paid 0.00095 ETH. **Alice's own wallet went up by 0.0009 ETH**, 90% of her 0.001 pool, and the vault kept a 0.00005 ETH fee: [tx](https://sepolia.basescan.org/tx/0x1d464eb894212f2ee863c65f9f17859a5297dc3f4ccd61b2178fea9a1c43f622)
+- **The last profit sweep (90/10):**
+  - Alice: [tx](https://hashscan.io/testnet/transaction/0.0.11749721-1796498273-912524282)
+  - FoolProof: [tx](https://hashscan.io/testnet/transaction/0.0.11749721-1796498275-431608843)
+- **The house's start money went back to the house:** [tx](https://hashscan.io/testnet/transaction/0.0.11749721-1796498287-005224595)
+- **Logged:** on HCS results #104. The ENS scorecard for `sphinx-h5o9.foolproof.eth` now reads:
+  - `fp:status` ended, `fp:survived` 4, `fp:fooled` 0;
+  - `fp:earned` 4.6 HBAR, `fp:aiCost` 0.29 HBAR, `fp:profit` 4.31 HBAR.
+- **Alice in total:**
+  - her bounty came back at 90%;
+  - she earned from the fees in two sweeps, 2.774 HBAR, then the final sweep;
+  - she never touched the agent's key.
 
 ## Tests
 - **`packages/shared/src/alice.test.ts`:** the Alice story with the exact approved numbers.
