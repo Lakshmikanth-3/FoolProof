@@ -24,7 +24,9 @@
     "e2e:phase4": "npm run build && tsx scripts/e2e-phase4.ts",
     "e2e:phase5": "npm run build && tsx scripts/e2e-phase5.ts",
     "ledger:report": "tsx scripts/ledger-report.ts",
-    "e2e:phase7": "npm run build && tsx scripts/e2e-phase7.ts"
+    "e2e:phase7": "npm run build && tsx scripts/e2e-phase7.ts",
+    "war": "npm run build && tsx scripts/war-run.ts",
+    "war:once": "npm run build && tsx scripts/war-run.ts --once"
   },
   "engines": {
     "node": ">=22"
