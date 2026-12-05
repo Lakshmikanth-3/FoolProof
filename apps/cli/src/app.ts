@@ -18,7 +18,7 @@ export async function runEffect(e: Effect, ctx: { maxTinybar: bigint }): Promise
         if (e.what === "guards") {
           const guards = await api.guards();
           const prices: Record<string, string> = {};
-          await Promise.all([...new Set(guards.filter((g) => g.status === "live").map((g) => g.agent))].map(async (a) => { prices[a] = (await api.price(a)).feeTinybar; }));
+          await Promise.all([...new Set(guards.filter((g) => g.status === "live").map((g) => g.agent))].map(async (a) => { try { prices[a] = (await api.price(a)).feeTinybar; } catch { /* no price for this agent: its card shows none, the rest still load */ } }));
           writeCache(buildCache(guards));
           return { type: "loaded", what: "guards", data: { guards, prices } };
         }

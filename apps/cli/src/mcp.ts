@@ -19,7 +19,7 @@ export function buildServer(maxTinybar: bigint): McpServer {
   const server = new McpServer({ name: "foolproof", version: "0.1.0" });
   server.tool("list_guards", "Live and past guard agents with bounty, round end, hashes and current price per try.", {}, async () => {
     const guards = await api.guards();
-    const prices = Object.fromEntries(await Promise.all([...new Set(guards.filter((g) => g.status === "live").map((g) => g.agent))].map(async (a) => [a, (await api.price(a)).feeTinybar])));
+    const prices = Object.fromEntries(await Promise.all([...new Set(guards.filter((g) => g.status === "live").map((g) => g.agent))].map(async (a) => [a, await api.price(a).then((p) => p.feeTinybar, () => null)])));
     return json(guards.map((g) => ({ name: g.name, id: g.id, status: g.status, agentAccount: g.agent, roundEnds: g.roundEnds, bountyPoolWei: g.vault?.poolWei ?? null, priceTinybar: prices[g.agent] ?? null, model: g.model })));
   });
   server.tool("verify", "Recompute a guard (g-…) from Hedera and Base Sepolia and report every check.", { id: z.string() }, async ({ id }) => {
