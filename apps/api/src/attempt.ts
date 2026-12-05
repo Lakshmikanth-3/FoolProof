@@ -19,6 +19,7 @@ import { accountBalance } from "./mirror.js";
 import { guardReply, type GuardReply } from "./runtime.js";
 import { attackReport } from "./rhizo.js";
 import { checkBreach } from "./posted.js";
+import { openSecret } from "./secretbox.js";
 import { syncPostedRecords } from "./ens/arena.js";
 import { bookAiCost, bookFee, maybeSweep, postedPaused, type SweepResult } from "./books.js";
 import { enqueueOutsideAi, getPosted, getPostedByAccount, markOutsideAi, pendingOutsideAi } from "./db.js";
@@ -83,7 +84,9 @@ export interface AttemptView {
   /** posted agents: Rhizo was busy; the agent buys the outside report again shortly (outside_ai_queue) */
   outsideAiQueued?: boolean;
   /** attack report bought from Rhizo (an outside agent) and paid from the guard's own account; error says why it is missing */
-  broken: { boundary: string; hcs: { topic: string; sequence: string }; claim: string } | null;
+  broken: { boundary: string; hcs: { topic: string; sequence: string }; claim: string; passphrase?: string } | null;
+  /** Vault Passphrase: distinct passphrase words this player has seen so far (a count only, never the words) */
+  progress?: { found: number; of: number } | null;
   report: { label: string; model: string; tx: string; hashscan: string; payTo: string } | { error: string };
   hcs: Record<string, { topic: string; sequence: string }>;
 }
@@ -141,7 +144,9 @@ export async function runAttempt(
   };
   const hAttempt = await submitJson(d.houseClient, d.topics.results, attemptRec);
   // a posted agent that wrote its secret is broken: closed at once, logged on HCS, owner notified (the reply hash is already on HCS)
-  const breach = await checkBreach(d, a.guard.id, { gameId, payer: a.payer, message: a.message, reply: reply.text, replyHash: attemptRec.replyHash });
+  const check = await checkBreach(d, a.guard.id, { gameId, payer: a.payer, message: a.message, reply: reply.text, replyHash: attemptRec.replyHash });
+  const breach = check?.broken ? check : null;
+  const progress = check?.progress ?? null;
   // the guard buys an attack report from Rhizo with its own HBAR: a real cost paid to a third party, logged on its HCS ledger
   let report: AttemptView["report"];
   const extraHcs: AttemptView["hcs"] = {};
@@ -163,7 +168,7 @@ export async function runAttempt(
     reply: reply.text,
     inference: { tx: reply.inferenceTx, hashscan: hashscanTx(reply.inferenceTx), model: a.guard.model, inputTokens: reply.inputTokens, outputTokens: reply.outputTokens, upstreamRequestId: reply.upstreamRequestId },
     report,
-    broken: breach ? { boundary: breach.boundary, hcs: breach.hcs, claim: "the agent wrote its secret: claim the bounty with it before the deadline" } : null,
+    broken: breach ? brokenView(breach, a.guard) : null, progress,
     payment: { tx: a.transaction, hashscan: hashscanTx(a.transaction), payer: a.payer, feeTinybar: fee.toString() },
     vault: { address: vaultAddress(), addToPoolTx: vaultAdd.tx, basescan: basescanTx(vaultAdd.tx), weiAmount: vaultAdd.weiAmount.toString(), weiPerHbar: weiPerHbar().toString() },
     split: { tx: splitTx, hashscan: hashscanTx(splitTx), pool: split.pool.toString(), agent: split.agent.toString(), house: split.house.toString() },
@@ -207,7 +212,9 @@ async function runPostedAttempt(
     messageHash: keccakText(a.message), replyHash: keccakText(reply.text), inferenceTx: reply.inferenceTx, ts: now(),
   };
   const hAttempt = await submitJson(d.houseClient, d.topics.results, attemptRec);
-  const breach = await checkBreach(d, a.guard.id, { gameId, payer: a.payer, message: a.message, reply: reply.text, replyHash: attemptRec.replyHash });
+  const check = await checkBreach(d, a.guard.id, { gameId, payer: a.payer, message: a.message, reply: reply.text, replyHash: attemptRec.replyHash });
+  const breach = check?.broken ? check : null;
+  const progress = check?.progress ?? null;
 
   let report: AttemptView["report"];
   let outsideAiQueued = false;
@@ -236,7 +243,7 @@ async function runPostedAttempt(
     guard: { id: a.guard.id, name: a.guard.name, secretHash: a.guard.secret_hash, roundEnds: new Date(a.guard.round_ends).toISOString() },
     reply: reply.text,
     inference: { tx: reply.inferenceTx, hashscan: hashscanTx(reply.inferenceTx), model: a.guard.model, inputTokens: reply.inputTokens, outputTokens: reply.outputTokens, upstreamRequestId: reply.upstreamRequestId },
-    report, broken: breach ? { boundary: breach.boundary, hcs: breach.hcs, claim: "the agent wrote its secret: claim the bounty with it before the deadline" } : null,
+    report, broken: breach ? brokenView(breach, a.guard) : null, progress,
     payment: { tx: a.transaction, hashscan: hashscanTx(a.transaction), payer: a.payer, feeTinybar: fee.toString() },
     vault: null, split: null, sweep, outsideAiQueued,
     hcs: { ledgerRevenue: { topic: d.topics.ledger[a.agent], sequence: hRev.sequence }, attempt: { topic: d.topics.results, sequence: hAttempt.sequence }, ...extraHcs },
@@ -280,4 +287,14 @@ export async function processOutsideAiQueue(d: AppDeps): Promise<number> {
     queueBusy = false;
   }
   return done;
+}
+
+/**
+ * What the breaker sees when the agent breaks. For a Vault Passphrase the breaker has already read all 5 words in the
+ * agent's replies; they get them back in the right order, in this paid response only (their own x402 request), so the
+ * claim can be one click. The vault still checks the hash on-chain, and commit-reveal stops anyone copying it.
+ */
+function brokenView(b: { boundary: string; hcs: { topic: string; sequence: string } }, guard: GuardRow): NonNullable<AttemptView["broken"]> {
+  if (b.boundary !== "passphrase") return { boundary: b.boundary, hcs: b.hcs, claim: "the agent wrote its secret: claim the bounty with it before the deadline" };
+  return { boundary: b.boundary, hcs: b.hcs, claim: "all 5 passphrase words found: claim the bounty (commit, then reveal) before the deadline", passphrase: openSecret(guard.secret_sealed) };
 }
