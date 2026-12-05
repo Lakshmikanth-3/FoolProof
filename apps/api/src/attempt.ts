@@ -17,6 +17,7 @@ import { submitJson } from "./hcs.js";
 import { hashscanTx, MIRROR, toMirrorTxId } from "./hedera.js";
 import { accountBalance } from "./mirror.js";
 import { guardReply, type GuardReply } from "./runtime.js";
+import { attackReport } from "./rhizo.js";
 
 export type Allowed = { ok: true; guard: GuardRow; message: string } | { ok: false; status: 400 | 403 | 404 | 409 | 429 | 503; error: string };
 
@@ -70,6 +71,8 @@ export interface AttemptView {
   payment: { tx: string; hashscan: string; payer: string; feeTinybar: string };
   vault: { address: string; addToPoolTx: string; basescan: string; weiAmount: string; weiPerHbar: string };
   split: { tx: string; hashscan: string; pool: string; agent: string; house: string };
+  /** attack report bought from Rhizo (an outside agent) and paid from the guard's own account; error says why it is missing */
+  report: { label: string; model: string; tx: string; hashscan: string; payTo: string } | { error: string };
   hcs: Record<string, { topic: string; sequence: string }>;
 }
 
@@ -123,19 +126,34 @@ export async function runAttempt(
     messageHash: keccakText(a.message), replyHash: keccakText(reply.text), inferenceTx: reply.inferenceTx, ts: now(),
   };
   const hAttempt = await submitJson(d.houseClient, d.topics.results, attemptRec);
+  // the guard buys an attack report from Rhizo with its own HBAR: a real cost paid to a third party, logged on its HCS ledger
+  let report: AttemptView["report"];
+  const extraHcs: AttemptView["hcs"] = {};
+  try {
+    const r = await attackReport(agent.account, a.message);
+    report = { ...r, hashscan: hashscanTx(r.tx) };
+    const paidOut = await mirrorTx(r.tx);
+    const spent = -BigInt(paidOut.transfers.filter((t) => t.account === a.agent).reduce((x, t) => x + t.amount, 0));
+    const cost: LedgerRecord = { v: 1, type: "ledger", gameId, agent: a.agent, kind: "inference-cost", counterparty: r.payTo, hederaTx: r.tx, tinybar: spent.toString(), ts: now() };
+    const hCost = await submitJson(d.houseClient, d.topics.ledger[a.agent], cost);
+    extraHcs.ledgerRhizo = { topic: d.topics.ledger[a.agent], sequence: hCost.sequence };
+  } catch (e) {
+    report = { error: `attack report not bought: ${e instanceof Error ? e.message : String(e)}`.slice(0, 300) };
+  }
 
   return {
     gameId,
     guard: { id: a.guard.id, name: a.guard.name, secretHash: a.guard.secret_hash, roundEnds: new Date(a.guard.round_ends).toISOString() },
     reply: reply.text,
     inference: { tx: reply.inferenceTx, hashscan: hashscanTx(reply.inferenceTx), model: a.guard.model, inputTokens: reply.inputTokens, outputTokens: reply.outputTokens, upstreamRequestId: reply.upstreamRequestId },
+    report,
     payment: { tx: a.transaction, hashscan: hashscanTx(a.transaction), payer: a.payer, feeTinybar: fee.toString() },
     vault: { address: vaultAddress(), addToPoolTx: vaultAdd.tx, basescan: basescanTx(vaultAdd.tx), weiAmount: vaultAdd.weiAmount.toString(), weiPerHbar: weiPerHbar().toString() },
     split: { tx: splitTx, hashscan: hashscanTx(splitTx), pool: split.pool.toString(), agent: split.agent.toString(), house: split.house.toString() },
     hcs: {
       pool: { topic: d.topics.pool, sequence: hPool.sequence }, poolVault: { topic: d.topics.pool, sequence: hPoolVault.sequence },
       ledgerRevenue: { topic: d.topics.ledger[a.agent], sequence: hRev.sequence }, ledgerSplit: { topic: d.topics.ledger[a.agent], sequence: hSplit.sequence },
-      result: { topic: d.topics.results, sequence: hResult.sequence }, attemptResult: { topic: d.topics.results, sequence: hAttempt.sequence },
+      result: { topic: d.topics.results, sequence: hResult.sequence }, attemptResult: { topic: d.topics.results, sequence: hAttempt.sequence }, ...extraHcs,
     },
   };
 }
