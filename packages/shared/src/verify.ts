@@ -74,7 +74,9 @@ export async function verifyGuard(guardId: string, io: VerifyIO): Promise<Check[
     if (!v) missing++;
     else if (!poolVaultMatchesShare(v, s)) bad++;
   }
-  checks.push(ok(shares.length > 0 && bad === 0 && missing === 0, "pool", "Every attempt's pool share is consistent on Hedera and Base", `${shares.length} attempt(s): each 50/40/10 split is exact and each pool-vault record joins its pool-share at the stated rate`, shares.length === 0 ? "no pool-share records found for this guard's attempts" : `${bad} inconsistent and ${missing} unjoined of ${shares.length} attempts`, topicLink(rules.topics.pool)));
+  // no attempts yet is nothing to check, not a failure (a fresh live guard)
+  if (shares.length === 0) checks.push(info("pool", "Every attempt's pool share is consistent on Hedera and Base", "no paid attempts in this round yet, so there is no fee split to check", topicLink(rules.topics.pool)));
+  else checks.push(ok(bad === 0 && missing === 0, "pool", "Every attempt's pool share is consistent on Hedera and Base", `${shares.length} attempt(s): each 50/40/10 split is exact and each pool-vault record joins its pool-share at the stated rate`, shares.length === 0 ? "no pool-share records found for this guard's attempts" : `${bad} inconsistent and ${missing} unjoined of ${shares.length} attempts`, topicLink(rules.topics.pool)));
 
   // 5. settlement
   const settled = (await io.records<RoundSettle>(rules.topics.results, (r) => r.type === "round-settle" && r.guardId === guardId))[0];
