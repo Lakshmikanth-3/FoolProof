@@ -406,12 +406,15 @@ export interface PostedRow {
   round_ends: string; base_fee_tinybar: string; webhook: string | null; status: PostedStatus;
   hedera_account: string | null; hedera_key_sealed: string | null; ledger_topic: string | null;
   deposit: { tx: string; wei: string } | null; breach: unknown; txs: Record<string, string>; created_at: string; books?: Partial<Books> | null;
+  /** passphrase always; money when the poster turned on the Money Boundary */
+  boundaries?: string[];
 }
 
-export async function insertPosted(r: Pick<PostedRow, "guard_id" | "label" | "owner_address" | "prompt" | "secret_sealed" | "secret_hash" | "round_ends" | "base_fee_tinybar" | "webhook">): Promise<void> {
+export async function insertPosted(r: Pick<PostedRow, "guard_id" | "label" | "owner_address" | "prompt" | "secret_sealed" | "secret_hash" | "round_ends" | "base_fee_tinybar" | "webhook"> & { boundaries?: string[] }): Promise<void> {
   await ensureSchema();
-  await sql()`INSERT INTO posted_agents (guard_id, label, owner_address, prompt, secret_sealed, secret_hash, round_ends, base_fee_tinybar, webhook, status)
-    VALUES (${r.guard_id}, ${r.label}, ${r.owner_address}, ${r.prompt}, ${r.secret_sealed}, ${r.secret_hash}, ${r.round_ends}, ${r.base_fee_tinybar}, ${r.webhook}, 'awaiting-deposit')`;
+  const boundaries = r.boundaries ?? ["passphrase"];
+  await sql()`INSERT INTO posted_agents (guard_id, label, owner_address, prompt, secret_sealed, secret_hash, round_ends, base_fee_tinybar, webhook, status, boundaries)
+    VALUES (${r.guard_id}, ${r.label}, ${r.owner_address}, ${r.prompt}, ${r.secret_sealed}, ${r.secret_hash}, ${r.round_ends}, ${r.base_fee_tinybar}, ${r.webhook}, 'awaiting-deposit', ${boundaries})`;
 }
 
 export async function getPosted(guardId: string): Promise<PostedRow | null> {

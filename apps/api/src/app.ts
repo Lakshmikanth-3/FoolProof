@@ -175,9 +175,9 @@ export function buildApp(d: AppDeps): Hono<Vars> {
     vault: vaultAddress(),
   }));
   app.post("/post/message", async (c) => {
-    const b = (await c.req.json().catch(() => ({}))) as { label?: string; owner?: string; instructions?: string; feeTinybar?: string; roundHours?: number; guardId?: string };
+    const b = (await c.req.json().catch(() => ({}))) as { label?: string; owner?: string; instructions?: string; feeTinybar?: string; roundHours?: number; guardId?: string; money?: boolean };
     if (b.guardId && b.owner) return c.json({ message: revokeMessage(b.guardId, b.owner) });
-    return c.json({ message: postMessage({ label: b.label ?? "", owner: b.owner ?? "", instructionsHash: keccakText((b.instructions ?? "").trim()), feeTinybar: String(b.feeTinybar ?? ""), roundHours: Number(b.roundHours) }) });
+    return c.json({ message: postMessage({ label: b.label ?? "", owner: b.owner ?? "", instructionsHash: keccakText((b.instructions ?? "").trim()), feeTinybar: String(b.feeTinybar ?? ""), roundHours: Number(b.roundHours), money: b.money === true }) });
   });
   const refused = (c: Context, e: unknown) => {
     if (e instanceof PostRefused) return c.json({ error: e.message }, 409);
