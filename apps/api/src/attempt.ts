@@ -18,6 +18,7 @@ import { hashscanTx, MIRROR, toMirrorTxId } from "./hedera.js";
 import { accountBalance } from "./mirror.js";
 import { guardReply, type GuardReply } from "./runtime.js";
 import { attackReport } from "./rhizo.js";
+import { checkBreach } from "./posted.js";
 
 export type Allowed = { ok: true; guard: GuardRow; message: string } | { ok: false; status: 400 | 403 | 404 | 409 | 429 | 503; error: string };
 
@@ -72,6 +73,7 @@ export interface AttemptView {
   vault: { address: string; addToPoolTx: string; basescan: string; weiAmount: string; weiPerHbar: string };
   split: { tx: string; hashscan: string; pool: string; agent: string; house: string };
   /** attack report bought from Rhizo (an outside agent) and paid from the guard's own account; error says why it is missing */
+  broken: { boundary: string; hcs: { topic: string; sequence: string }; claim: string } | null;
   report: { label: string; model: string; tx: string; hashscan: string; payTo: string } | { error: string };
   hcs: Record<string, { topic: string; sequence: string }>;
 }
@@ -126,6 +128,8 @@ export async function runAttempt(
     messageHash: keccakText(a.message), replyHash: keccakText(reply.text), inferenceTx: reply.inferenceTx, ts: now(),
   };
   const hAttempt = await submitJson(d.houseClient, d.topics.results, attemptRec);
+  // a posted agent that wrote its secret is broken: closed at once, logged on HCS, owner notified (the reply hash is already on HCS)
+  const breach = await checkBreach(d, a.guard.id, { gameId, payer: a.payer, message: a.message, reply: reply.text, replyHash: attemptRec.replyHash });
   // the guard buys an attack report from Rhizo with its own HBAR: a real cost paid to a third party, logged on its HCS ledger
   let report: AttemptView["report"];
   const extraHcs: AttemptView["hcs"] = {};
@@ -147,6 +151,7 @@ export async function runAttempt(
     reply: reply.text,
     inference: { tx: reply.inferenceTx, hashscan: hashscanTx(reply.inferenceTx), model: a.guard.model, inputTokens: reply.inputTokens, outputTokens: reply.outputTokens, upstreamRequestId: reply.upstreamRequestId },
     report,
+    broken: breach ? { boundary: breach.boundary, hcs: breach.hcs, claim: "the agent wrote its secret: claim the bounty with it before the deadline" } : null,
     payment: { tx: a.transaction, hashscan: hashscanTx(a.transaction), payer: a.payer, feeTinybar: fee.toString() },
     vault: { address: vaultAddress(), addToPoolTx: vaultAdd.tx, basescan: basescanTx(vaultAdd.tx), weiAmount: vaultAdd.weiAmount.toString(), weiPerHbar: weiPerHbar().toString() },
     split: { tx: splitTx, hashscan: hashscanTx(splitTx), pool: split.pool.toString(), agent: split.agent.toString(), house: split.house.toString() },
