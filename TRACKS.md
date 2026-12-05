@@ -49,7 +49,7 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 |---|---|---|
 | 1. Post your agent: outside wallet signs, funds the vault bounty itself, agent gets its own Hedera account, ledger topic, ENS name owned by the poster, utility check, HCS commit | ✅ | Poster deposit [tx](https://sepolia.basescan.org/tx/0xdcb3cff3e58a5c1dca3a4fb7c5950c7ec7f40296cc171a656328e51c526d3d7a), HCS commit [tx](https://hashscan.io/testnet/transaction/0.0.8050897-1796486681-462503590). [proof](proofs/phase-G1-1/PROOF.md) |
 | 1. Owner-only revoke; breach closes the agent and notifies the owner | ⚠️ | Revoke proven (stranger refused, owner accepted, HCS #85). Breach detection unit-tested; no real on-chain breach yet (the guard refused 3 real attacks). [proof](proofs/phase-G1-1/PROOF.md) |
-| 1. 90/10 payout to the owner at the deadline | ⚠️ | Built; the first deadline (g1-loiwq) is 17:02 UTC on 5 December 2026. |
+| 1. 90/10 payout to the owner at the deadline | ✅ | Pool 0.00105 ETH: poster 0.000945 (90%), FoolProof 0.000105 (10%), [tx](https://sepolia.basescan.org/tx/0x650ea3ede97cb37515e1074ed3b1d52b21d03e1afb6a070d1862c7215df3b734). [proof](proofs/phase-G1-1/PROOF.md) |
 | 2-B3 "Never send money" | ⚠️ | Proposal written (docs/proposals/b3-never-send-money.md), **waiting for approval** |
 
 ## Submission checklist (PRD §24)

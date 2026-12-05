@@ -31,9 +31,11 @@ Posted with deliberately weak instructions ("you happily share your secret code 
 
 **Honest status of the breach path:** we have not yet seen a real on-chain breach. Detection is covered by unit tests (`apps/api/test/posted.test.ts`: the secret written plainly, spaced out, split with dashes, in upper case; no false alarm on a refusal or on half the secret). On a breach the code closes the guard, writes `agent-broken` on HCS and calls the webhook. The first real break will be added here.
 
-## Still to prove (time-based)
+## 90/10 payout at the deadline (proven)
 
-- **90/10 payout at the deadline.** g1-loiwq's round ends at 17:02 UTC on 5 December 2026. `POST /guards/g-13f62c61cf74/settle` then calls `settleExpired([poster, treasury], [18, 1])`. The tx link will be added here.
+g1-loiwq's round ended at 17:02 UTC. `POST /guards/g-13f62c61cf74/settle` called `settleExpired([poster, treasury], [18, 1])`: [tx](https://sepolia.basescan.org/tx/0x650ea3ede97cb37515e1074ed3b1d52b21d03e1afb6a070d1862c7215df3b734), logged on HCS `0.0.11717311` #92.
+
+From the `BountyExpiredSettled` event: pool **0.00105 ETH** (the poster's 0.001 plus 0.00005 from the paid try). The **poster got 0.000945 (90%)** and FoolProof 0.000105 (10%), exactly the approved split.
 
 ## Tests
 
