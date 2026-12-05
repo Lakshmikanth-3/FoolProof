@@ -33,11 +33,24 @@ export async function verifyOwnedAccounts(name: string, chainId: number): Promis
   return out;
 }
 
-export async function verifyRegistryLink(name: string, agentId: bigint): Promise<{ ok: boolean; key: string; owner: Address }> {
+/**
+ * ENSIP-25 both ways: the name's agent-registration record must be non-empty, and the ERC-8004 entry must be owned by the
+ * name's owner (`nameOwner`, from the ENS registry). Without `nameOwner` only the record is checked.
+ */
+export async function verifyRegistryLink(name: string, agentId: bigint, nameOwner?: Address): Promise<{ ok: boolean; key: string; agentId: string; registryOwner: Address; why: string }> {
   const key = agentRegistrationKey(ens.agentRegistry.chainId, ens.agentRegistry.identityRegistry, agentId);
   const value = await readText(name, key);
-  const owner = (await ensPublic().readContract({ address: ens.agentRegistry.identityRegistry, abi: [{ type: "function", name: "ownerOf", stateMutability: "view", inputs: [{ name: "tokenId", type: "uint256" }], outputs: [{ type: "address" }] }], functionName: "ownerOf", args: [agentId] } as never)) as Address;
-  return { ok: value.length > 0, key, owner };
+  const registryOwner = (await ensPublic().readContract({ address: ens.agentRegistry.identityRegistry, abi: [{ type: "function", name: "ownerOf", stateMutability: "view", inputs: [{ name: "tokenId", type: "uint256" }], outputs: [{ type: "address" }] }], functionName: "ownerOf", args: [agentId] } as never)) as Address;
+  if (!value) return { ok: false, key, agentId: agentId.toString(), registryOwner, why: "agent-registration record is empty" };
+  if (nameOwner && nameOwner.toLowerCase() !== registryOwner.toLowerCase()) return { ok: false, key, agentId: agentId.toString(), registryOwner, why: `registry entry is owned by ${registryOwner}, the name by ${nameOwner}` };
+  return { ok: true, key, agentId: agentId.toString(), registryOwner, why: nameOwner ? "record set and the same owner holds the name and the registry entry" : "record set" };
+}
+
+/** ENSIP-26: the agent-context and agent-endpoint records (mcp, a2a, web) that are set. */
+export async function readAgentRecords(name: string): Promise<{ context: string; endpoints: Record<string, string> }> {
+  const [context, mcp, a2a, web] = await Promise.all(["agent-context", "agent-endpoint[mcp]", "agent-endpoint[a2a]", "agent-endpoint[web]"].map((k) => readText(name, k)));
+  const endpoints = Object.fromEntries(Object.entries({ mcp, a2a, web }).filter(([, v]) => v));
+  return { context, endpoints };
 }
 
 /** Parses an ENSIP-31 record into ERC-7930 entries; throws if any entry is malformed (the whole record is then ignored). */

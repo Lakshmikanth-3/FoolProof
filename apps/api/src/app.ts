@@ -37,7 +37,7 @@ import {
   adaptiveFee, buildLedger,
   type LedgerRecord, type PoolShareRecord, type RelayCallRecord,
 } from "@foolproof/shared";
-import { env, loadEconomics, loadModels, loadOwnWallets, loadTopics, loadUtilityQuestions, type Economics, type Provider } from "./config.js";
+import { env, loadEnsAgentIds, loadEconomics, loadModels, loadOwnWallets, loadTopics, loadUtilityQuestions, type Economics, type Provider } from "./config.js";
 import { account, clientFor, hashscanTx, type Account } from "./hedera.js";
 import { accountBalance, accountTransactions, topicMessages } from "./mirror.js";
 import { attemptsFor, getGuard, listGuards, type GuardRow } from "./db.js";
@@ -48,8 +48,8 @@ import { openSecret } from "./secretbox.js";
 import { settleRound, SettleRefused } from "./settle.js";
 import { readBounty, vaultAddress, weiPerHbar } from "./base/vault.js";
 import { basescanTx, loadBaseDeployment } from "./base/chain.js";
-import { discoverAgents } from "./ens/discovery.js";
-import { readPaymentPreference, verifyOwnedAccounts } from "./ens/verify.js";
+import { discoverAgents, ensOwnerOf } from "./ens/discovery.js";
+import { readAgentRecords, readPaymentPreference, verifyOwnedAccounts, verifyRegistryLink } from "./ens/verify.js";
 import { ens, ensName } from "./ens/chain.js";
 import { EnsRefused, pruneAgent, syncFighterReputation, syncReputation } from "./ens/arena.js";
 import { getFight as getFightRow, getFighter, listFighters, listFights } from "./db.js";
@@ -214,8 +214,15 @@ export function buildApp(d: AppDeps): Hono<Vars> {
   app.get("/ens/agents", async (c) => c.json({ parent: "foolproof.eth", network: "sepolia", agents: (await discoverAgents()).map((a) => ({ ...a, tokenId: a.tokenId.toString() })) }));
   app.get("/ens/verify/:label", async (c) => {
     const name = ensName(c.req.param("label"));
-    const [hedera, base, pay] = await Promise.all([verifyOwnedAccounts(name, ens.owned.hederaTestnetChainId), verifyOwnedAccounts(name, ens.owned.baseSepoliaChainId), readPaymentPreference(name)]);
-    return c.json({ name, ensip28: [...hedera, ...base], ensip31: pay.map((p) => ({ chainId: p.chainId.toString(), token: p.token })) });
+    const label = c.req.param("label");
+    const agentId = loadEnsAgentIds()[name];
+    const [hedera, base, pay, agent, owner] = await Promise.all([verifyOwnedAccounts(name, ens.owned.hederaTestnetChainId), verifyOwnedAccounts(name, ens.owned.baseSepoliaChainId), readPaymentPreference(name), readAgentRecords(name), ensOwnerOf(label)]);
+    const ensip25 = agentId ? await verifyRegistryLink(name, BigInt(agentId), owner) : { ok: false, why: "no ERC-8004 agent id known for this name" };
+    const ensip28 = [...hedera, ...base];
+    const ensip31 = pay.map((p) => ({ chainId: p.chainId.toString(), token: p.token }));
+    const ensip26 = { ok: !!agent.context && Object.keys(agent.endpoints).length > 0, endpoints: agent.endpoints, contextLength: agent.context.length };
+    const checks = { ensip25: ensip25.ok, ensip26: ensip26.ok, ensip28: ensip28.length > 0 && ensip28.every((x) => x.ok), ensip31: ensip31.length > 0 };
+    return c.json({ name, owner, ok: Object.values(checks).every(Boolean), checks, ensip25, ensip26, ensip28, ensip31 });
   });
   app.post("/ens/sync/:guardId", async (c) => {
     try {
