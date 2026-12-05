@@ -155,7 +155,7 @@ export function buildApp(d: AppDeps): Hono<Vars> {
   const now = () => new Date().toISOString();
 
   // the web app and anyone's browser may read the public data; payment headers stay readable for x402 clients
-  app.use("*", cors({ origin: "*", allowMethods: ["GET", "POST", "OPTIONS"], allowHeaders: ["content-type", "PAYMENT-SIGNATURE", "X-PAYMENT"], exposeHeaders: ["PAYMENT-REQUIRED", "PAYMENT-RESPONSE"] }));
+  app.use("*", cors({ origin: "*", allowMethods: ["GET", "POST", "OPTIONS"], allowHeaders: ["content-type", "PAYMENT-SIGNATURE", "X-PAYMENT", "Access-Control-Expose-Headers"], exposeHeaders: ["PAYMENT-REQUIRED", "PAYMENT-RESPONSE"] }));
 
   // the rules the app applies, so the browser's verify page needs no copy of them
   app.get("/rules", (c) => c.json({
