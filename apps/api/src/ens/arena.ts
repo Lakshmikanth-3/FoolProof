@@ -116,9 +116,12 @@ export async function syncPostedRecords(guardId: string): Promise<{ name: string
     ...reputationRecords({ survived: attempts.length - (broken ? 1 : 0), fooled: broken ? 1 : 0, promptHash: g.prompt_hash as Hex }),
     "fp:earned": hbarText(fees), "fp:aiCost": hbarText(ai), "fp:profit": hbarText(fees - ai),
     "fp:status": status, "fp:poster": posterName ?? p.owner_address, "fp:version": version,
+    // boundaries v2: which boundaries the agent has, and which one broke (empty while unbroken)
+    "fp:boundaries": (p.boundaries ?? ["passphrase"]).join(","),
+    "fp:breachType": broken ? String((p.breach as { boundary?: string } | null)?.boundary ?? "passphrase") : "",
   };
   const have = await readReputation(name);
-  const changed = Object.entries(want).filter(([k, v]) => have[k] !== v);
+  const changed = Object.entries(want).filter(([k, v]) => (have[k] ?? "") !== v);
   if (changed.length === 0) return { name, written: {}, tx: null, unchanged: true };
   const resolver = await resolverOf(name);
   const arena = ensAccount("arena").address;
