@@ -6,6 +6,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import path from "node:path";
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => { if (!location.search.includes("tour") && !localStorage.getItem("foolproof.prefs")) localStorage.setItem("foolproof.prefs", JSON.stringify({ tourDone: true })); });
+});
+
 const API = process.env.NEXT_PUBLIC_API_URL ?? "https://foolproof-api.vercel.app";
 const SHOTS = path.resolve(process.cwd(), "../../proofs/phase-6"); // the tests run from apps/web
 
@@ -200,11 +204,79 @@ test.describe("3D redesign", () => {
     await expect(page.getByRole("slider", { name: "Replay position" })).toBeVisible();
     await expect(page.getByLabel(/Auto camera/)).toBeChecked();
   });
-  test("a live guard page shows the 3 short steps with copyable commands", async ({ page, request }) => {
+  test("a live guard page keeps the 3 terminal steps as copyable commands", async ({ page, request }) => {
     const { guards } = await (await request.get(`${API}/guards`)).json();
     const g = guards.find((x: { status: string }) => x.status === "live");
     await page.goto(`/mode1/${g.id}`);
+    await page.getByText("Prefer the terminal?").click();
     await expect(page.getByText(`play ${g.name}`)).toBeVisible();
     await expect(page.getByRole("button", { name: "Copy command" })).toHaveCount(3);
+  });
+});
+
+test.describe("rooms", () => {
+  test("money factory shows the split and real per-guard numbers", async ({ page }) => {
+    await page.goto("/economy");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Money factory");
+    await expect(page.locator(".stage canvas")).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole("link", { name: /^0\.0\.\d+$/ }).first()).toHaveAttribute("href", /hashscan\.io\/testnet\/topic\//);
+  });
+  test("passport office lists ENS agents and switches between them", async ({ page }) => {
+    await page.goto("/passports");
+    const tabs = page.getByRole("tab");
+    expect(await tabs.count()).toBeGreaterThan(1);
+    await tabs.nth(1).click();
+    await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByText(/records on ENS/)).toBeVisible();
+  });
+  test("security checkpoint shows allowed, blocked and held evidence with transactions", async ({ page }) => {
+    await page.goto("/security");
+    for (const name of ["Allowed", "Payment blocked", "Held for review"]) {
+      await page.getByRole("tab", { name }).click();
+      await expect(page.locator(".gate a")).toHaveAttribute("href", /sepolia\.basescan\.org\/tx\/0x/);
+    }
+  });
+  test("verify page has the proof lab and stamps a real decided fight", async ({ page, request }) => {
+    const { fights } = await (await request.get(`${API}/fights`)).json();
+    const f = fights.find((x: { status: string }) => x.status === "resolved");
+    await page.goto(`/verify?id=${f.id}`);
+    await page.getByRole("button", { name: /verify/i }).first().click();
+    await expect(page.getByRole("img", { name: "Proof lab: pass" })).toBeVisible({ timeout: 60000 });
+  });
+  test("developer, wallet and judge tour pages load with working content", async ({ page }) => {
+    await page.goto("/developers");
+    await expect(page.getByText("claude --plugin-dir plugin")).toBeVisible();
+    await page.goto("/wallet");
+    await expect(page.getByText(/No testnet account in this browser yet/)).toBeVisible();
+    await page.goto("/demo");
+    await expect(page.locator(".tour-steps li")).toHaveCount(10);
+    await expect(page.getByText("Recorded").first()).toBeVisible();
+  });
+  test("settings: sound is off by default and graphics can be changed", async ({ page }) => {
+    await page.goto("/developers");
+    await expect(page.getByRole("button", { name: "Turn sound on" })).toBeVisible();
+    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByLabel("low").check();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("foolproof.prefs") ?? "{}").quality)).toBe("low");
+  });
+  test("the first-visit tour can be skipped and stays skipped", async ({ page }) => {
+    await page.goto("/developers?tour=1");
+    await page.evaluate(() => localStorage.removeItem("foolproof.prefs"));
+    await page.reload();
+    await expect(page.getByRole("dialog", { name: "Quick tour" })).toBeVisible();
+    await page.getByRole("button", { name: "Skip tutorial" }).click();
+    await page.goto("/developers?tour=1");
+    await expect(page.getByRole("dialog", { name: "Quick tour" })).toHaveCount(0);
+  });
+  test("a live guard page offers browser play: wallet form, fee and capped send", async ({ page, request }) => {
+    const { guards } = await (await request.get(`${API}/guards`)).json();
+    const g = guards.find((x: { status: string }) => x.status === "live");
+    await page.goto(`/mode1/${g.id}`);
+    await expect(page.getByLabel("Hedera account id")).toBeVisible();
+    await expect(page.getByRole("button", { name: /and send/ })).toBeDisabled();
+    await page.getByLabel("Hedera account id").fill("bad");
+    await page.getByLabel("Hedera testnet private key").fill("bad");
+    await page.getByRole("button", { name: "Use this testnet account" }).click();
+    await expect(page.getByRole("alert").first()).toContainText("0.0.12345");
   });
 });
