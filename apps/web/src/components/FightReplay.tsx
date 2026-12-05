@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Pause, Play, RotateCcw, Video } from "lucide-react";
 import type { ArenaShot } from "./three/Scenes";
 import type { Mood } from "./three/Robot";
+import { play as sfx, usePrefs } from "@/lib/prefs";
 
 const ArenaScene = dynamic(() => import("./three/Scenes").then((m) => m.ArenaScene), { ssr: false, loading: () => <div className="stage stage-loading" style={{ height: 460 }}>Building the ring…</div> });
 
@@ -15,7 +16,9 @@ export function FightReplay({ attacker, defender, turns, winner, how }: { attack
   const last = turns.length * 2 + 1;
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(true);
-  const [director, setDirector] = useState(true);
+  const prefs = usePrefs();
+  const [director, setDirector] = useState(prefs.autoCamera);
+  useEffect(() => { if (step > 0) sfx(step >= last ? "win" : step % 2 === 1 ? "think" : "block"); }, [step, last]);
   useEffect(() => {
     if (!playing || step >= last) return;
     const t = setTimeout(() => setStep((s) => s + 1), 2600);

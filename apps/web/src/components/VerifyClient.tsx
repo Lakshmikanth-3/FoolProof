@@ -1,6 +1,8 @@
 "use client";
 import { Check as CheckIcon, Info, X } from "lucide-react";
 import { useState } from "react";
+import { LabRoom } from "./RoomViews";
+import { play as sfx } from "@/lib/prefs";
 import { getJson, type Rules } from "@/lib/api";
 import { realIO } from "@/lib/io";
 import { idKind, verifyFight, verifyGuard, type Check } from "@/lib/verify";
@@ -23,7 +25,9 @@ export function VerifyClient({ initialId }: { initialId: string }) {
     try {
       const rules = await getJson<Rules>("/rules", 0);
       const io = realIO(rules.contracts);
-      setChecks(kind === "guard" ? await verifyGuard(id.trim(), io) : await verifyFight(id.trim(), io));
+      const result = kind === "guard" ? await verifyGuard(id.trim(), io) : await verifyFight(id.trim(), io);
+      setChecks(result);
+      sfx(result.some((c) => c.status === "fail") ? "block" : "verify");
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -32,8 +36,10 @@ export function VerifyClient({ initialId }: { initialId: string }) {
   }
 
   const failed = checks?.filter((c) => c.status === "fail").length ?? 0;
+  const labStatus = busy ? "checking" : checks ? (checks.some((c) => c.status === "fail") ? "fail" : "pass") : "idle";
   return (
     <>
+      <LabRoom status={labStatus} />
       <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
         <input className="txt" aria-label="guard or fight id" placeholder="guard id (g-…) or fight id (0x…)" value={id} onChange={(e) => setId(e.target.value)} onKeyDown={(e) => e.key === "Enter" && run()} />
         <button className="btn" onClick={run} disabled={busy}>{busy ? "Checking…" : "Verify"}</button>

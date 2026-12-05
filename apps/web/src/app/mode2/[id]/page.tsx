@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Chip, ErrorBox, ExtLink } from "@/components/ui";
 import { FightReplay } from "@/components/FightReplay";
+import { BackPanel } from "@/components/RoomViews";
 import { getJson, type Fight } from "@/lib/api";
 import { basescanAddress, basescanTx, eth } from "@/lib/format";
 
@@ -14,6 +15,7 @@ export default async function FightPage({ params }: { params: Promise<{ id: stri
       <>
         <h1>{f.attacker} <span className="muted">vs</span> {f.defender}</h1>
         <p className="muted">Fight <code>{f.id}</code> · <Link href={`/verify?id=${f.id}`}>Verify this fight</Link></p>
+        {f.onChain && f.status !== "resolved" && Number(f.onChain.backingEndsAt) * 1000 > Date.now() && <BackPanel fightId={f.id} arena={f.arena} endsAt={Number(f.onChain.backingEndsAt)} attacker={f.attacker} defender={f.defender} />}
         <FightReplay attacker={f.attacker} defender={f.defender} turns={f.revealed?.turns ?? []} winner={f.result?.winner ?? null} how={f.result?.how ?? null} />
         <div className="card">
           <dl className="kv">
