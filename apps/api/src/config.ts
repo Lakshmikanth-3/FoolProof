@@ -86,6 +86,9 @@ export const ROLE_ENV: Record<string, string> = {
   agent1: "AGENT1",
   agent2: "AGENT2",
   agent3: "AGENT3",
+  agent4: "AGENT4",
+  agent5: "AGENT5",
+  agent6: "AGENT6",
   "player-test": "PLAYER_TEST",
 };
 
