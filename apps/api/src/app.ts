@@ -58,6 +58,8 @@ import { submitJson } from "./hcs.js";
 import { callGemini, callGroq, providerKey, UpstreamError, type LlmResult } from "./providers.js";
 import { runHealthChecks } from "./health.js";
 import { registerWarRoutes } from "./war/routes.js";
+import { keccakText } from "@foolproof/shared";
+import { checkBreach, confirmPost, loadPosted, myAgents, postedBaseFee, PostRefused, postMessage, preparePost, revokeMessage, revokePost, POST_LIMITS } from "./posted.js";
 
 const NETWORK = "hedera:testnet" as const;
 const HBAR = "0.0.0";
@@ -131,7 +133,7 @@ export async function priceFor(d: AppDeps, agent: string): Promise<{ fee: bigint
   ]);
   const attemptsLastHour = recent.filter((m) => m.body.type === "ledger" && m.body.kind === "revenue").length;
   const poolTinybar = pool.filter((m) => m.body.type === "pool-share" && m.body.agent === agent).reduce((s, m) => s + BigInt(m.body.poolTinybar), 0n);
-  const fee = adaptiveFee({ baseFee: d.economics.mode1.baseFeeTinybar, attemptsLastHour, poolTinybar, capMultiplier: d.economics.mode1.capMultiplier });
+  const fee = adaptiveFee({ baseFee: postedBaseFee(agent) ?? d.economics.mode1.baseFeeTinybar, attemptsLastHour, poolTinybar, capMultiplier: d.economics.mode1.capMultiplier });
   return { fee, attemptsLastHour, poolTinybar };
 }
 
@@ -157,6 +159,41 @@ export function buildApp(d: AppDeps): Hono<Vars> {
 
   // the web app and anyone's browser may read the public data; payment headers stay readable for x402 clients
   app.use("*", cors({ origin: "*", allowMethods: ["GET", "POST", "OPTIONS"], allowHeaders: ["content-type", "PAYMENT-SIGNATURE", "X-PAYMENT", "Access-Control-Expose-Headers"], exposeHeaders: ["PAYMENT-REQUIRED", "PAYMENT-RESPONSE"] }));
+
+  // agents posted by outside developers join the running API (throttled; other instances may have added some)
+  app.use("*", async (_c, next) => { await loadPosted(d).catch((e) => console.warn(`[posted] load failed: ${(e as Error).message}`)); await next(); });
+
+  // ---- post your agent (Phase G1) ----
+  app.get("/post/terms", (c) => c.json({
+    limits: { label: String(POST_LIMITS.label), instructions: POST_LIMITS.instructions, feeTinybar: { min: POST_LIMITS.feeTinybar.min.toString(), max: POST_LIMITS.feeTinybar.max.toString() }, roundHours: POST_LIMITS.roundHours, perOwner: POST_LIMITS.perOwner },
+    payout: { unbroken: "90% of the pool to the owner, 10% to FoolProof, at the deadline", broken: "the breaker claims the bounty with the secret", vaultFeeBps: 500 },
+    vault: vaultAddress(),
+  }));
+  app.post("/post/message", async (c) => {
+    const b = (await c.req.json().catch(() => ({}))) as { label?: string; owner?: string; instructions?: string; feeTinybar?: string; roundHours?: number; guardId?: string };
+    if (b.guardId && b.owner) return c.json({ message: revokeMessage(b.guardId, b.owner) });
+    return c.json({ message: postMessage({ label: b.label ?? "", owner: b.owner ?? "", instructionsHash: keccakText((b.instructions ?? "").trim()), feeTinybar: String(b.feeTinybar ?? ""), roundHours: Number(b.roundHours) }) });
+  });
+  const refused = (c: Context, e: unknown) => {
+    if (e instanceof PostRefused) return c.json({ error: e.message }, 409);
+    throw e;
+  };
+  app.post("/post", async (c) => {
+    const b = await c.req.json().catch(() => null);
+    if (!b) return c.json({ error: "JSON body required" }, 400);
+    try { return c.json(await preparePost(b), 201); } catch (e) { return refused(c, e); }
+  });
+  app.post("/post/:id/confirm", async (c) => {
+    const b = (await c.req.json().catch(() => ({}))) as { depositTx?: string };
+    try { return c.json(await confirmPost(d, c.req.param("id"), b.depositTx ?? "")); } catch (e) { return refused(c, e); }
+  });
+  app.post("/post/:id/revoke", async (c) => {
+    const b = (await c.req.json().catch(() => ({}))) as { signature?: string };
+    try { return c.json(await revokePost(d, c.req.param("id"), b.signature ?? "")); } catch (e) { return refused(c, e); }
+  });
+  app.get("/me/:owner", async (c) => {
+    try { return c.json({ agents: await myAgents(c.req.param("owner")) }); } catch (e) { return refused(c, e); }
+  });
 
   // the rules the app applies, so the browser's verify page needs no copy of them
   app.get("/rules", (c) => c.json({
