@@ -1,6 +1,6 @@
 /**
  * The player's wallet, stored locally. A Hedera testnet account pays the attempts (x402). An optional EVM key signs the
- * Base Sepolia moves: claiming a bounty and backing a fight. Keys are never printed or sent anywhere except to sign.
+ * Base Sepolia moves: claiming a bounty. Keys are never printed or sent anywhere except to sign.
  */
 import fs from "node:fs";
 import path from "node:path";

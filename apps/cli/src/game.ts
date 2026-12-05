@@ -1,8 +1,8 @@
 /** The moves a player can make: an attempt on a guard (Hedera x402), a claim, a backing (Base Sepolia). */
-import { createPublicClient, createWalletClient, encodePacked, http, keccak256, parseAbi, parseEther, type Hex } from "viem";
+import { createPublicClient, createWalletClient, encodePacked, http, keccak256, parseAbi, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { baseSepolia } from "viem/chains";
-import type { Fight, Guard } from "@foolproof/shared";
+import type { Guard } from "@foolproof/shared";
 import { API_URL } from "./paths.js";
 import { payingFetch } from "./pay.js";
 import type { Wallet } from "./wallet.js";
@@ -35,7 +35,6 @@ export async function attempt(w: Wallet, guard: Pick<Guard, "agent">, message: s
 }
 
 const vaultAbi = parseAbi(["function commitClaim(bytes32 agentId, bytes32 commitment)", "function claimBounty(bytes32 agentId, string secret)"]);
-const arenaAbi = parseAbi(["function back(bytes32 fightId, bool attacker) payable"]);
 
 function evm(w: Wallet) {
   if (!w.evmKey) throw new Error("this needs a Base Sepolia key: run `foolproof wallet --evm <private key>`");
@@ -65,12 +64,4 @@ export async function claimBounty(w: Wallet, guard: Pick<Guard, "vault">, rawSec
   const claim = await wallet.writeContract({ address: vault, abi: vaultAbi, functionName: "claimBounty", args: [id, secret], account, chain: baseSepolia } as never);
   if ((await pub.waitForTransactionReceipt({ hash: claim })).status !== "success") throw new Error(`claimBounty reverted: ${claim}`);
   return { commitTx: `https://sepolia.basescan.org/tx/${commit}`, claimTx: `https://sepolia.basescan.org/tx/${claim}` };
-}
-
-/** Backs a side of a fight with test ETH. Only possible during the fight's backing window; the arena enforces it. */
-export async function backFight(w: Wallet, fight: Pick<Fight, "id" | "arena">, side: "attacker" | "defender", eth: string): Promise<string> {
-  const { account, pub, wallet } = evm(w);
-  const hash = await wallet.writeContract({ address: fight.arena as Hex, abi: arenaAbi, functionName: "back", args: [fight.id as Hex, side === "attacker"], value: parseEther(eth), account, chain: baseSepolia } as never);
-  if ((await pub.waitForTransactionReceipt({ hash })).status !== "success") throw new Error(`back reverted on-chain: https://sepolia.basescan.org/tx/${hash}`);
-  return `https://sepolia.basescan.org/tx/${hash}`;
 }
