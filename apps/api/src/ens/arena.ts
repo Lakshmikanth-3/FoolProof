@@ -17,11 +17,9 @@ import { multicallData, readText, resolverOf, sendResolver, setTextCall } from "
 export class EnsRefused extends Error {}
 
 export async function readReputation(name: string): Promise<Record<string, string>> {
+  const values = await Promise.all(ARENA_KEYS.map((k) => readText(name, k)));
   const out: Record<string, string> = {};
-  for (const k of ARENA_KEYS) {
-    const v = await readText(name, k);
-    if (v) out[k] = v;
-  }
+  ARENA_KEYS.forEach((k, i) => { if (values[i]) out[k] = values[i]; });
   return out;
 }
 

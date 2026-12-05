@@ -54,8 +54,11 @@ export async function listNames(): Promise<LiveName[]> {
   const items = (await registryLogs(registry)).reverse(); // oldest first
   const pub = ensPublic();
   const live = new Map<string, LiveName>(); // by labelHash
+  // receipts are fetched together (one batched RPC request per 50) and then walked in order
+  const receipts = await Promise.all([...new Set(items.map((it) => it.transaction_hash))].map(async (h) => [h, await pub.getTransactionReceipt({ hash: h })] as const));
+  const receiptOf = new Map(receipts);
   for (const it of items) {
-    const receipt = await pub.getTransactionReceipt({ hash: it.transaction_hash });
+    const receipt = receiptOf.get(it.transaction_hash)!;
     // cast: the log type differs between local and Vercel's type check
     const nodeLogs = receipt.logs as unknown as { address: string; data: Hex; topics: [Hex, ...Hex[]] }[];
     const onNode = nodeLogs.find((l) => l.address.toLowerCase() === registry.toLowerCase() && l.data === it.data && l.topics[0] === it.topics[0]);
@@ -78,11 +81,9 @@ export async function discoverAgents(): Promise<AgentView[]> {
   const names = await listNames();
   const keys = ["description", "agent-context", "agent-endpoint[web]", "agent-endpoint[mcp]", ...ARENA_KEYS_LIST];
   return Promise.all(names.map(async (n) => {
+    const values = await Promise.all(keys.map((k) => readText(n.name, k).catch(() => "")));
     const records: Record<string, string> = {};
-    for (const k of keys) {
-      const v = await readText(n.name, k);
-      if (v) records[k] = v;
-    }
+    keys.forEach((k, i) => { if (values[i]) records[k] = values[i]; });
     return { ...n, records };
   }));
 }

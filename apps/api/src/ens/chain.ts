@@ -30,7 +30,11 @@ export function ensAccount(role: EnsRole): PrivateKeyAccount {
   const raw = env(ROLE_ENV[role]);
   return privateKeyToAccount((raw.startsWith("0x") ? raw : `0x${raw}`) as Hex);
 }
-export const ensPublic = (): PublicClient => createPublicClient({ chain: sepolia, transport: http(env("SEPOLIA_RPC_URL")) }) as PublicClient;
+// one shared client: parallel reads are grouped into multicall batches and retried, so a leaderboard of many names
+// (17 records each) is a few RPC calls instead of hundreds (Alchemy answered 429 otherwise)
+let pubClient: PublicClient | null = null;
+export const ensPublic = (): PublicClient =>
+  (pubClient ??= createPublicClient({ chain: sepolia, batch: { multicall: { wait: 20, batchSize: 4096 } }, transport: http(env("SEPOLIA_RPC_URL"), { batch: { wait: 20, batchSize: 50 }, retryCount: 5, retryDelay: 500 }) }) as PublicClient);
 export const ensWallet = (role: EnsRole): WalletClient => createWalletClient({ account: ensAccount(role), chain: sepolia, transport: http(env("SEPOLIA_RPC_URL")) });
 
 /** DNS wire-format name, as the ENSv2 resolver setters expect. */
