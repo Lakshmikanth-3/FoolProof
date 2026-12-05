@@ -25,7 +25,7 @@ export default function Developers() {
         <div className="card">
           <h3>Remote MCP for any agent</h3>
           <CopyCmd cmd={`${API_URL}/mcp`} />
-          <p className="small muted">Streamable HTTP. Free: list_guards, get_guard, list_fights, get_fight, leaderboard, rules, get_attempt, verify. Paid with x402 in HBAR: attack_&lt;guard&gt;(message).</p>
+          <p className="small muted">Streamable HTTP. Free: list_guards, get_guard, leaderboard, rules, get_attempt, verify. Paid with x402 in HBAR: attack_&lt;guard&gt;(message).</p>
         </div>
         <div className="card">
           <h3>Troubleshooting</h3>

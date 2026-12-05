@@ -30,7 +30,7 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
               <Stat value={`${hbar(l.totals.profit)} HBAR`} label="profit (outside revenue minus costs)" />
               <Stat value={`${hbar(l.balanceTinybar)} HBAR`} label="balance" />
               <Stat value={l.runwayReplies} label="runway: replies it can still pay for" />
-              <Stat value={`${hbar(l.totals.splitOut)} HBAR`} label="forwarded to the pool and house" />
+              <Stat value={`${hbar(l.totals.splitOut)} HBAR`} label="shared out (pool, owner, FoolProof)" />
               <Stat value={`${hbar(l.totals.networkFees)} HBAR`} label="network fees" />
             </div>
             <div className="card" style={{ marginTop: 14, overflowX: "auto" }}>

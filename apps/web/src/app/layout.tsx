@@ -20,7 +20,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${ui.variable} ${mono.variable}`}>
       <body>
-        <div className="banner">Testnet only · no real money · a skill game for adults (18+) · players back a side, nothing here is a bet on chance</div>
+        <div className="banner">Testnet only · no real money · a skill game for adults (18+) · you pay per try, nothing here is a bet on chance</div>
         <Nav />
         <main><div className="wrap">{children}</div></main>
         <Tour />
