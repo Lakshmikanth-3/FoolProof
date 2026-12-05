@@ -5,7 +5,8 @@
  */
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Html, RoundedBox } from "@react-three/drei";
+import { RoundedBox } from "@react-three/drei";
+import { Html3D } from "./Html3D";
 import type { Group, Mesh } from "three";
 import { styleOf } from "@/lib/robots";
 
@@ -87,9 +88,9 @@ export function Robot({ name, label, mood = "idle", position = [0, 0, 0], rotati
         <mesh ref={shield} position={[0, 1.3, 0.75]}><torusGeometry args={[0.7, 0.05, 8, 40]} /><meshStandardMaterial color={s.accent} emissive={s.accent} emissiveIntensity={1} transparent opacity={0.85} /></mesh>
       )}
       {label && (
-        <Html position={[0, 2.85, 0]} center distanceFactor={9} zIndexRange={[10, 0]}>
+        <Html3D position={[0, 2.85, 0]} center distanceFactor={9} zIndexRange={[10, 0]}>
           <div className="tag3d">{label}</div>
-        </Html>
+        </Html3D>
       )}
     </group>
   );

@@ -2,14 +2,15 @@
 /** The other rooms of the FoolProof universe. Each has its own layout, camera, props and motion. Values shown come from props the page reads live. */
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Html, RoundedBox } from "@react-three/drei";
+import { RoundedBox } from "@react-three/drei";
+import { Html3D } from "./Html3D";
 import type { Group, Mesh } from "three";
 import { Robot } from "./Robot";
 import { Floor, LedWall, StudioLights, TripodCamera, Vault } from "./Props";
 import { Stage } from "./Stage";
 
 const Label = ({ p, children }: { p: [number, number, number]; children: React.ReactNode }) => (
-  <Html position={p} center distanceFactor={10} zIndexRange={[10, 0]}><div className="tag3d">{children}</div></Html>
+  <Html3D position={p} center distanceFactor={10} zIndexRange={[10, 0]}><div className="tag3d">{children}</div></Html3D>
 );
 
 /* ---------- Money factory: a coin rides a belt and splits into three bins (illustrative), the guard pays the AI relay ---------- */
@@ -77,9 +78,9 @@ function PassportCard({ lines }: { lines: string[] }) {
   return (
     <group ref={groupRef} position={[0, 3, 0.6]}>
       <RoundedBox args={[2.2, 1.4, 0.06]} radius={0.06}><meshStandardMaterial color="#5141E8" /></RoundedBox>
-      <Html position={[0, 0, 0.05]} transform distanceFactor={2.6} zIndexRange={[10, 0]}>
+      <Html3D position={[0, 0, 0.05]} transform distanceFactor={2.6} zIndexRange={[10, 0]}>
         <div className="passport">{lines.slice(0, 5).map((l, i) => <div key={i} className={i === 0 ? "pp-name" : "pp-line"}>{l}</div>)}</div>
-      </Html>
+      </Html3D>
     </group>
   );
 }
@@ -122,7 +123,7 @@ function Stamp({ status, c }: { status: "pass" | "fail"; c: string }) {
   return (
     <group ref={stamp} position={[0.8, 2.2, -0.8]}>
       <mesh><torusGeometry args={[0.6, 0.09, 12, 40]} /><meshStandardMaterial color={c} emissive={c} emissiveIntensity={0.8} /></mesh>
-      <Html center distanceFactor={8}><div className="stamp" style={{ color: c, borderColor: c }}>{status === "pass" ? "VERIFIED" : "CHECK FAILED"}</div></Html>
+      <Html3D center distanceFactor={8}><div className="stamp" style={{ color: c, borderColor: c }}>{status === "pass" ? "VERIFIED" : "CHECK FAILED"}</div></Html3D>
     </group>
   );
 }
@@ -165,7 +166,7 @@ export function DevStudioScene() {
       {([[-0.95, "#14112e", "Claude Code: working…"], [0.95, "#5141E8", "FoolProof: your turn"]] as const).map(([x, c, t]) => (
         <group key={x} position={[x, 1.85, -1]} rotation={[0, -x * 0.25, 0]}>
           <RoundedBox args={[1.7, 1.05, 0.08]} radius={0.04}><meshStandardMaterial color={c} emissive={c} emissiveIntensity={0.25} /></RoundedBox>
-          <Html position={[0, 0, 0.06]} transform distanceFactor={2.4}><div className="screen3d">{t}</div></Html>
+          <Html3D position={[0, 0, 0.06]} transform distanceFactor={2.4}><div className="screen3d">{t}</div></Html3D>
         </group>
       ))}
       <Robot name="host" label="you" mood="think" position={[0, 0, 0.9]} rotation={Math.PI} />

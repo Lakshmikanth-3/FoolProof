@@ -5,7 +5,8 @@
  */
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Html, RoundedBox } from "@react-three/drei";
+import { RoundedBox } from "@react-three/drei";
+import { Html3D } from "./Html3D";
 import type { Group } from "three";
 
 const WHITE = { color: "#f4f4f2", roughness: 0.18, metalness: 0.05 } as const;
@@ -34,7 +35,7 @@ export function LabAgent({ position = [0, 0, 0], scale = 1, label, seed = 0, glo
       <group ref={eyes} position={[0, 0.02, 0.66]}>
         {[-0.16, 0.16].map((x) => <mesh key={x} position={[x, 0, 0]}><circleGeometry args={[0.07, 20]} /><meshBasicMaterial color="#ffffff" toneMapped={false} /></mesh>)}
       </group>
-      {label && <Html position={[0, -0.95, 0]} center distanceFactor={8} zIndexRange={[10, 0]}><div className="tag3d">{label}</div></Html>}
+      {label && <Html3D position={[0, -0.95, 0]} center distanceFactor={8} zIndexRange={[10, 0]}><div className="tag3d">{label}</div></Html3D>}
     </group>
   );
 }

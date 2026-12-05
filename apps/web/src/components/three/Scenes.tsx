@@ -1,5 +1,5 @@
 "use client";
-import { Html } from "@react-three/drei";
+import { Html3D } from "./Html3D";
 import { Robot, type Mood } from "./Robot";
 import { Floor, LedWall, StudioLights, TripodCamera, Vault } from "./Props";
 import { Stage } from "./Stage";
@@ -13,7 +13,7 @@ export function ChamberScene({ guard, mood, claimed, caption }: { guard: string;
       <LedWall radius={8} cols={18} arc={1.3} />
       <Vault position={[1.2, 0, -1]} open={claimed} />
       <Robot name={guard} label={`${guard}.foolproof.eth`} mood={mood} position={[-0.9, 0, 0.6]} rotation={0.25} />
-      <Html position={[-0.9, 3.5, 0.6]} center distanceFactor={9}><div className="bubble3d">{caption}</div></Html>
+      <Html3D position={[-0.9, 3.5, 0.6]} center distanceFactor={9}><div className="bubble3d">{caption}</div></Html3D>
       <TripodCamera position={[-5, 0, 3]} color="#2dc3d6" />
       <TripodCamera position={[5, 0, 3]} color="#d63aa8" />
     </Stage>
