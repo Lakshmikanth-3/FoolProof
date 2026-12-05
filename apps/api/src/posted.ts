@@ -213,6 +213,7 @@ export async function revokePost(d: AppDeps, guardId: string, signature: string)
   if (!ok) throw new PostRefused("only the owner's wallet can revoke this agent");
   if (!(await movePosted(guardId, ["live"], "revoked"))) throw new PostRefused(`this agent is ${p.status}, not live`);
   await closeGuard(guardId, "revoked");
+  void import("./ens/arena.js").then((m) => m.syncPostedRecords(guardId)).catch(() => undefined);
   const h = await submitJson(d.houseClient, d.topics.results, { v: 1, type: "agent-revoked", guardId, owner: p.owner_address, ts: new Date().toISOString() });
   return { guardId, status: "revoked" as const, hcs: { topic: d.topics.results, sequence: h.sequence }, payout: `90% of the pool goes back to the owner at the deadline (${new Date(p.round_ends).toISOString()})` };
 }

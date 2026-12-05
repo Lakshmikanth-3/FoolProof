@@ -19,6 +19,7 @@ import { accountBalance } from "./mirror.js";
 import { guardReply, type GuardReply } from "./runtime.js";
 import { attackReport } from "./rhizo.js";
 import { checkBreach } from "./posted.js";
+import { syncPostedRecords } from "./ens/arena.js";
 import { bookAiCost, bookFee, maybeSweep, postedPaused, type SweepResult } from "./books.js";
 import { enqueueOutsideAi, getPosted, getPostedByAccount, markOutsideAi, pendingOutsideAi } from "./db.js";
 
@@ -228,6 +229,8 @@ async function runPostedAttempt(
   } catch (e) {
     sweep = { error: `sweep not done: ${e instanceof Error ? e.message : String(e)}`.slice(0, 300) };
   }
+  // the ENS scorecard follows the books: after a sweep or a break (one Sepolia tx, not on every try)
+  if (breach || (sweep && "amount" in sweep)) void syncPostedRecords(a.guard.id).catch((e) => console.error("ENS scorecard:", e instanceof Error ? e.message : e));
   return {
     gameId,
     guard: { id: a.guard.id, name: a.guard.name, secretHash: a.guard.secret_hash, roundEnds: new Date(a.guard.round_ends).toISOString() },

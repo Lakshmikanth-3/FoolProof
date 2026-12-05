@@ -7,6 +7,7 @@ import { Hbar, HbarUnit, TransferTransaction } from "@hiero-ledger/sdk";
 import { proRataSplit, type RoundSettleRecord } from "@foolproof/shared";
 import { attemptsFor, getGuard, getPosted, markSettled, movePosted, setSettle } from "./db.js";
 import { closeBooks } from "./books.js";
+import { syncPostedRecords } from "./ens/arena.js";
 import { submitJson } from "./hcs.js";
 import { hashscanTx } from "./hedera.js";
 import type { AppDeps } from "./app.js";
@@ -30,6 +31,7 @@ export async function settleRound(d: AppDeps, guardId: string) {
       const books = await closeBooks(d, guardId);
       await movePosted(guardId, ["live", "broken", "revoked"], "settled", { txs: books.loanReturn ? { loanReturn: books.loanReturn.hashscan } : {} });
       const h = await submitJson(d.houseClient, d.topics.results, { v: 1, type: "books-closed", guardId, sweep: books.sweep, loanReturn: books.loanReturn, ts: new Date().toISOString() });
+      void syncPostedRecords(guardId).catch(() => undefined);
       return { type: "books-closed", guardId, ...books, hcs: { topic: d.topics.results, sequence: h.sequence } } as never;
     }
     if (onChain.settled) throw new SettleRefused(`the vault bounty ${bountyIdOf(guardId)} is already settled on-chain (claimed by a player)`);
@@ -64,5 +66,6 @@ export async function settleRound(d: AppDeps, guardId: string) {
   const h = await submitJson(d.houseClient, d.topics.results, rec);
   const out = { ...rec, books, hashscan: settleTx ? hashscanTx(settleTx) : null, vaultSettleBasescan: vaultSettle ? basescanTx(vaultSettle.tx) : null, hcs: { topic: d.topics.results, sequence: h.sequence } };
   await setSettle(guardId, out);
+  if (posted) void syncPostedRecords(guardId).catch((e) => console.error("ENS scorecard:", e instanceof Error ? e.message : e));
   return out;
 }
