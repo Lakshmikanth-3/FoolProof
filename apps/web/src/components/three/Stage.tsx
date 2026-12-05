@@ -31,7 +31,7 @@ function hasWebGL(): boolean {
   }
 }
 
-export function Stage({ shot, children, label, fallback, height = 520, className = "", fov = 42 }: { shot: Shot; children: ReactNode; label: string; fallback: ReactNode; height?: number | string; className?: string; fov?: number }) {
+export function Stage({ shot, children, label, fallback, height = 520, className = "", fov = 42, floor = true }: { shot: Shot; children: ReactNode; label: string; fallback: ReactNode; height?: number | string; className?: string; fov?: number; floor?: boolean }) {
   const [gl, setGl] = useState<boolean | null>(null);
   const [still, setStill] = useState(false);
   const [visible, setVisible] = useState(true);
@@ -57,7 +57,7 @@ export function Stage({ shot, children, label, fallback, height = 520, className
           <AdaptiveDpr pixelated />
           <Rig shot={shot} still={still} />
           {children}
-          {quality !== "low" && <ContactShadows position={[0, 0.02, 0]} opacity={0.45} scale={22} blur={2.2} far={6} resolution={quality === "high" ? 1024 : 512} />}
+          {floor && quality !== "low" && <ContactShadows position={[0, 0.02, 0]} opacity={0.45} scale={22} blur={2.2} far={6} resolution={quality === "high" ? 1024 : 512} />}
         </Canvas>
       )}
     </div>
