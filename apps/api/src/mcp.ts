@@ -1,6 +1,6 @@
 /**
  * The arena's MCP endpoint (POST /mcp, streamable HTTP, stateless). Other agents connect with any MCP client:
- *  - free tools: list_guards, get_guard, list_fights, get_fight, leaderboard, rules, get_attempt, verify
+ *  - free tools: list_guards, get_guard, leaderboard, rules, get_attempt, verify
  *  - one PAID tool per live guard, attack_<name>(message): the call carries an x402 payment in HBAR (hedera:testnet); the price is the guard's
  *    current price. The payment is verified, the guard answers, the payment settles, then the fee is split and logged exactly like the HTTP route.
  * Paid tools are built per request (a guard's price changes), and only when a paid tool is being called, so listing tools never waits for
@@ -12,13 +12,12 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { HTTPFacilitatorClient } from "@x402/core/server";
 import { ExactHederaScheme } from "@x402/hedera/exact/server";
 import { createPaymentWrapper, x402ResourceServer } from "@x402/mcp";
-import { idKind, realIO, verifyFight, verifyGuard } from "@foolproof/shared";
+import { realIO, verifyGuard } from "@foolproof/shared";
 import { z } from "zod";
 import { payerOfPayload, priceFor, type AppDeps } from "./app.js";
 import { checkAttempt, runAttempt } from "./attempt.js";
-import { arenaAddress } from "./base/arena.js";
 import { vaultAddress } from "./base/vault.js";
-import { getAttempt, getFight, getGuard, listFights, listGuards, liveGuardFor, type GuardRow } from "./db.js";
+import { getAttempt, getGuard, listGuards, liveGuardFor, type GuardRow } from "./db.js";
 import { discoverAgents } from "./ens/discovery.js";
 import { guardReply, publicBaseUrl, type GuardReply } from "./runtime.js";
 
@@ -54,28 +53,20 @@ function registerFree(server: McpServer, d: AppDeps): void {
     const g = await getGuard(id);
     return g ? text(view(g)) : text("unknown guard");
   });
-  server.tool("list_fights", "Mode 2 fights and their results.", {}, async () =>
-    text((await listFights()).filter((f) => f.status !== "error").map((f) => ({ id: f.id, attacker: f.attacker, defender: f.defender, status: f.status, result: f.result }))));
-  server.tool("get_fight", "One fight by id (0x…). The secret and the transcript are shown only once it is decided.", { id: z.string() }, async ({ id }) => {
-    const r = await getFight(id);
-    if (!r) return text("unknown fight");
-    return text({ id: r.id, attacker: r.attacker, defender: r.defender, status: r.status, secretHash: r.secret_hash, result: r.result, revealedTurns: r.status === "resolved" ? r.turns : null });
-  });
   server.tool("leaderboard", "Reputation read from the foolproof.eth subtree on ENS (fp:* records, written by the arena only).", {}, async () =>
     text((await discoverAgents()).map((a) => ({ name: a.name, records: Object.fromEntries(Object.entries(a.records).filter(([k]) => k.startsWith("fp:"))) }))));
   server.tool("rules", "Contracts, networks and limits.", {}, async () =>
-    text({ vault: vaultAddress(), arena: arenaAddress(), networks: "hedera:testnet (fees) · base-sepolia (bounties) · sepolia (ENS)", maxMessageChars: 500, baseFeeTinybar: d.economics.mode1.baseFeeTinybar.toString(), rateLimit: d.economics.mode1.rateLimit }));
+    text({ vault: vaultAddress(), networks: "hedera:testnet (fees) · base-sepolia (bounties) · sepolia (ENS)", maxMessageChars: 500, baseFeeTinybar: d.economics.mode1.baseFeeTinybar.toString(), rateLimit: d.economics.mode1.rateLimit }));
   server.tool("get_attempt", "The stored record of one attempt by its game id (m1-<payment tx id>).", { gameId: z.string() }, async ({ gameId }) => {
     const a = await getAttempt(gameId);
     return a ? text({ gameId: a.game_id, guardId: a.guard_id, player: a.player, feeTinybar: a.fee_tinybar, message: a.message, reply: a.reply, feeTx: a.fee_tx, splitTx: a.split_tx, inferenceTx: a.inference_tx }) : text("unknown attempt");
   });
-  server.tool("verify", "Recompute a guard (g-…) or fight (0x…) from Hedera and Base Sepolia and report every check.", { id: z.string() }, async ({ id }) => {
-    const kind = idKind(id);
-    if (!kind) return text("not a guard id (g- and 12 hex digits) or a fight id (0x and 64 hex digits)");
+  server.tool("verify", "Recompute a guard (g-…) from Hedera and Base Sepolia and report every check.", { id: z.string() }, async ({ id }) => {
+    if (!/^g-[0-9a-f]{12}$/.test(id)) return text("not a guard id (g- and 12 hex digits)");
     const base = publicBaseUrl();
-    const rules = (await (await fetch(`${base}/rules`)).json()) as { contracts: { vault: string; arena: string } };
+    const rules = (await (await fetch(`${base}/rules`)).json()) as { contracts: { vault: string } };
     const io = realIO(base, rules.contracts);
-    return text(kind === "guard" ? await verifyGuard(id, io) : await verifyFight(id, io));
+    return text(await verifyGuard(id, io));
   });
 }
 

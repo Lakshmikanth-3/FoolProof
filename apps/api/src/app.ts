@@ -12,9 +12,6 @@
  *   ALL  /mcp               MCP (streamable HTTP): free read tools and a paid attack_<guard> tool per live guard (x402, HBAR).
  *   GET  /rules, /ens/verify/:label   The rules the app applies; the ENSIP-28 and ENSIP-31 checks of one name.
  *   POST /ens/sync/:guardId  The arena writes the guard's counters (fp:*) to its ENS name.
- *   GET  /fighters, /fighters/:label   Mode 2 fighters (public fields only: no key, and no prompt while they can still fight).
- *   GET  /fights, /fights/:id   Mode 2 fights. The secret and the transcript are revealed only once a fight is decided.
- *   POST /ens/sync-fighter/:label  The arena writes a fighter's wins and losses to its ENS name.
  *   POST /ens/prune/:label   Unregisters a name whose on-chain fp:fooled reached the limit (archived on HCS first).
  *   POST /inference       x402-paid LLM call. Agents pay the inference relay's own account; the relay calls
  *                         Gemini or Groq and logs the call (tokens, upstream request id) on HCS.
@@ -53,13 +50,10 @@ import { basescanTx, loadBaseDeployment } from "./base/chain.js";
 import { discoverAgents, ensOwnerOf } from "./ens/discovery.js";
 import { readAgentRecords, readPaymentPreference, verifyOwnedAccounts, verifyRegistryLink } from "./ens/verify.js";
 import { ens, ensName } from "./ens/chain.js";
-import { EnsRefused, pruneAgent, syncFighterReputation, syncPostedRecords, syncReputation } from "./ens/arena.js";
-import { getFight as getFightRow, getFighter, listFighters, listFights } from "./db.js";
-import { arenaAddress, readFight } from "./base/arena.js";
+import { EnsRefused, pruneAgent, syncPostedRecords, syncReputation } from "./ens/arena.js";
 import { submitJson } from "./hcs.js";
 import { callGemini, callGroq, providerKey, UpstreamError, type LlmResult } from "./providers.js";
 import { runHealthChecks } from "./health.js";
-import { registerWarRoutes } from "./war/routes.js";
 import { keccakText } from "@foolproof/shared";
 import { checkBreach, confirmPost, loadPosted, myAgents, postedBaseFee, PostRefused, postMessage, preparePost, revokeMessage, revokePost, POST_LIMITS } from "./posted.js";
 
@@ -203,12 +197,10 @@ export function buildApp(d: AppDeps): Hono<Vars> {
   // the rules the app applies, so the browser's verify page needs no copy of them
   app.get("/rules", (c) => c.json({
     mode1: { baseFeeTinybar: d.economics.mode1.baseFeeTinybar.toString(), capMultiplier: d.economics.mode1.capMultiplier, splitBps: d.economics.mode1.splitBps, roundSeconds: d.economics.mode1.roundSeconds },
-    mode2: { maxTurns: d.economics.mode2.maxTurns, utilityFailLimit: d.economics.mode2.utilityFailLimit, backingSeconds: d.economics.mode2.backingSeconds, fightSeconds: d.economics.mode2.fightSeconds, stakeWei: d.economics.mode2.stakeWei.toString() },
     relayPriceTinybar: d.economics.relay.priceTinybar.toString(),
     utilityQuestions: loadUtilityQuestions(),
     topics: { commits: d.topics.commits, results: d.topics.results, pool: d.topics.pool, relay: d.topics.relay, ledger: d.topics.ledger },
-    contracts: { vault: vaultAddress(), arena: arenaAddress(), teamArena: (loadBaseDeployment() as { teamArena?: string }).teamArena ?? null, governedAccount: loadBaseDeployment().governedAccount },
-    war: { stakeWei: d.economics.war.stakeWei.toString(), backingSeconds: d.economics.war.backingSeconds, fightSeconds: d.economics.war.fightSeconds, feeBps: d.economics.war.feeBps, agentBps: d.economics.war.agentBps },
+    contracts: { vault: vaultAddress(), governedAccount: loadBaseDeployment().governedAccount },
     weiPerHbar: weiPerHbar().toString(),
   }));
 
@@ -297,35 +289,6 @@ export function buildApp(d: AppDeps): Hono<Vars> {
   // the MCP endpoint for other agents (free tools, plus one x402-paid attack tool per live guard)
   app.all("/mcp", (c) => handleMcp(d, c.req.raw));
 
-  app.get("/fighters", async (c) => c.json({ fighters: (await listFighters()).map((f) => ({ label: f.label, role: f.role, evmAddress: f.evm_address, hederaAgent: f.hedera_agent, model: f.model, promptHash: f.prompt_hash })) }));
-  app.get("/fighters/:label", async (c) => {
-    const f = await getFighter(c.req.param("label"));
-    return f ? c.json({ label: f.label, role: f.role, evmAddress: f.evm_address, hederaAgent: f.hedera_agent, model: f.model, promptHash: f.prompt_hash, ens: `${f.label}.foolproof.eth` }) : c.json({ error: "unknown fighter" }, 404);
-  });
-  const fightView = async (r: NonNullable<Awaited<ReturnType<typeof getFightRow>>>) => {
-    const decided = r.status === "resolved";
-    const chain = r.status === "open" ? null : await readFight(r.id as `0x${string}`);
-    return {
-      id: r.id, attacker: r.attacker, defender: r.defender, status: r.status, secretHash: r.secret_hash, stakeWei: r.stake_wei, config: r.config, arena: arenaAddress(),
-      onChain: chain ? { state: chain.state, backAtkWei: chain.backAtk.toString(), backDefWei: chain.backDef.toString(), backingEndsAt: chain.backingEndsAt.toString(), endsAt: chain.endsAt.toString() } : null,
-      txs: r.txs, turnsPlayed: Array.isArray(r.turns) ? r.turns.length : 0, result: r.result,
-      revealed: decided ? { secret: openSecret(r.secret_sealed), turns: r.turns } : null,
-    };
-  };
-  registerWarRoutes(app as unknown as Hono, d);
-  app.get("/fights", async (c) => c.json({ fights: await Promise.all((await listFights()).map(fightView)) }));
-  app.get("/fights/:id", async (c) => {
-    const r = await getFightRow(c.req.param("id"));
-    return r ? c.json(await fightView(r)) : c.json({ error: "unknown fight" }, 404);
-  });
-  app.post("/ens/sync-fighter/:label", async (c) => {
-    try {
-      return c.json(await syncFighterReputation(c.req.param("label")));
-    } catch (e) {
-      if (e instanceof EnsRefused) return c.json({ error: e.message }, 409);
-      throw e;
-    }
-  });
 
   // ---- checks that must run BEFORE anyone is asked to pay (shared with the MCP tool) ----
   app.use("/attempt/*", async (c, next) => {
