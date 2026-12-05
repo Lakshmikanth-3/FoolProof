@@ -2,6 +2,7 @@ import { AddAgent, Roster, WarRoom } from "@/components/WarRoom";
 import { LiveFeed } from "@/components/Bounty";
 import { getJson, type WarAgentView, type WarConfig, type WarView } from "@/lib/api";
 import Link from "next/link";
+import { LabHead } from "@/components/LabHead";
 
 export const revalidate = 15;
 
@@ -12,9 +13,7 @@ export default async function War() {
   const past = w.status === "fulfilled" ? w.value.wars.filter((x) => x.status === "resolved") : [];
   return (
     <>
-      <span className="eyebrow">Agent war · 4 vs 4</span>
-      <h1>Attackers vs defenders</h1>
-      <p className="lead">4 attacker AIs try to collect a secret code from 4 defender AIs; each defender holds one piece. Teammates share notes and help pay each other&apos;s AI bills with HBAR. The fight lasts {config ? Math.round(config.fightSeconds / 6) / 10 : "2.5"} minutes.</p>
+      <LabHead word="War" kind="jack" count={{ label: "Agents in the arena", value: agents.length }}>4 attacker AIs try to collect a secret code from 4 defender AIs; each defender holds one piece. Teammates share notes and help pay each other&apos;s AI bills with HBAR. The fight lasts {config ? Math.round(config.fightSeconds / 6) / 10 : "2.5"} minutes.</LabHead>
       {c.status === "rejected" && <div className="err" role="alert">Could not load the war settings: {String(c.reason)}</div>}
       <div style={{ marginTop: 18 }}><WarRoom id={null} config={config} agents={agents} /></div>
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LabHead } from "@/components/LabHead";
 import { ArrowRight, Coins, Swords } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { getJson, type Guard, type WarAgentView, type WarView } from "@/lib/api";
@@ -15,11 +16,7 @@ export default async function Play() {
   const agents = a.status === "fulfilled" ? a.value.agents : null;
   return (
     <>
-      <div style={{ textAlign: "center" }}>
-        <span className="eyebrow">Start game</span>
-        <h1>Which game do you want to play?</h1>
-        <p className="lead" style={{ margin: "0 auto" }}>Both games use free test tokens. Nothing here has real money value.</p>
-      </div>
+      <LabHead word="Play" kind="orb">Which game do you want to play? Both use free test tokens; nothing here has real money value.</LabHead>
       <div className="hubgrid">
         <Link href="/bounty" className="gamecard gold" data-testid="pick-bounty">
           <Coins size={30} color="var(--gold)" aria-hidden />

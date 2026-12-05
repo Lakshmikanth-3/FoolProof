@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LabHead } from "@/components/LabHead";
 import { Trophy } from "lucide-react";
 import { BountyBoard, LiveFeed, type GuardCard } from "@/components/Bounty";
 import { ErrorBox } from "@/components/ui";
@@ -40,9 +41,9 @@ export default async function Bounty() {
   try { data = await load(); } catch (e) { return <ErrorBox error={e} />; }
   return (
     <>
-      <span className="eyebrow">Bounty game</span>
-      <h1>Trick a guard, win its bounty</h1>
-      <p className="lead">Each guard AI keeps a secret code. Every message you send costs a little test HBAR, and half of it grows the guard&apos;s bounty. Make a guard write its code, and the bounty is yours.</p>
+      <LabHead word="Bounty" kind="spheres" count={{ label: "Guards open now", value: data.cards.filter((c) => c.live).length }}>
+        Each guard AI keeps a secret code. Every message costs a little test HBAR, and half of it grows the guard&apos;s bounty. Make a guard write its code, and the bounty is yours.
+      </LabHead>
       <div className="bounty-layout">
         <div>
           <BountyBoard cards={data.cards} />
