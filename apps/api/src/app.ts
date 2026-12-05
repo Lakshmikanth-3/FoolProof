@@ -165,7 +165,8 @@ export function buildApp(d: AppDeps): Hono<Vars> {
     relayPriceTinybar: d.economics.relay.priceTinybar.toString(),
     utilityQuestions: loadUtilityQuestions(),
     topics: { commits: d.topics.commits, results: d.topics.results, pool: d.topics.pool, relay: d.topics.relay, ledger: d.topics.ledger },
-    contracts: { vault: vaultAddress(), arena: arenaAddress(), governedAccount: loadBaseDeployment().governedAccount },
+    contracts: { vault: vaultAddress(), arena: arenaAddress(), teamArena: (loadBaseDeployment() as { teamArena?: string }).teamArena ?? null, governedAccount: loadBaseDeployment().governedAccount },
+    war: { stakeWei: d.economics.war.stakeWei.toString(), backingSeconds: d.economics.war.backingSeconds, fightSeconds: d.economics.war.fightSeconds, feeBps: d.economics.war.feeBps, agentBps: d.economics.war.agentBps },
     weiPerHbar: weiPerHbar().toString(),
   }));
 

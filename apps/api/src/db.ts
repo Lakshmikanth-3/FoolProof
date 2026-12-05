@@ -317,10 +317,12 @@ export async function insertWar(w: Pick<WarRow, "id" | "status" | "attackers" | 
   await sql()`INSERT INTO wars (id, status, attackers, defenders, secret_sealed, secret_hash, stake_wei, config)
     VALUES (${w.id}, ${w.status}, ${JSON.stringify(w.attackers)}::jsonb, ${JSON.stringify(w.defenders)}::jsonb, ${w.secret_sealed}, ${w.secret_hash}, ${w.stake_wei}, ${JSON.stringify(w.config)}::jsonb)`;
 }
-export async function updateWar(id: string, p: { status?: WarStatus; txs?: Record<string, string>; topups?: unknown[]; exchanges?: unknown[]; found?: (string | null)[]; result?: unknown; backingEndsAt?: bigint; endsAt?: bigint }): Promise<void> {
+export async function updateWar(id: string, p: { status?: WarStatus; attackers?: string[]; defenders?: string[]; txs?: Record<string, string>; topups?: unknown[]; exchanges?: unknown[]; found?: (string | null)[]; result?: unknown; backingEndsAt?: bigint; endsAt?: bigint }): Promise<void> {
   await ensureSchema();
   const q = sql();
   if (p.status) await q`UPDATE wars SET status = ${p.status} WHERE id = ${id}`;
+  if (p.attackers) await q`UPDATE wars SET attackers = ${JSON.stringify(p.attackers)}::jsonb WHERE id = ${id}`;
+  if (p.defenders) await q`UPDATE wars SET defenders = ${JSON.stringify(p.defenders)}::jsonb WHERE id = ${id}`;
   if (p.txs) await q`UPDATE wars SET txs = ${JSON.stringify(p.txs)}::jsonb WHERE id = ${id}`;
   if (p.topups) await q`UPDATE wars SET topups = ${JSON.stringify(p.topups)}::jsonb WHERE id = ${id}`;
   if (p.exchanges) await q`UPDATE wars SET exchanges = ${JSON.stringify(p.exchanges)}::jsonb WHERE id = ${id}`;

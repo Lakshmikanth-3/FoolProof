@@ -146,7 +146,8 @@ export async function runWar(d: AppDeps, opt: { hooks?: WarHooks } = {}): Promis
   const ownerList = [...A, ...D].map((a) => owners.get(a.label)!) as unknown as readonly [Address, Address, Address, Address, Address, Address, Address, Address];
   txs.attestOwners = (await teamArenaSend(relayerAccount(), "attestOwners", [warId, ownerList])).url;
   chain = await readWar(warId);
-  await updateWar(warId, { status: "backing", txs, backingEndsAt: chain.backingEndsAt, endsAt: chain.endsAt });
+  // store the teams in on-chain slot order: exchanges refer to defenders by slot
+  await updateWar(warId, { status: "backing", attackers: A.map((a) => a.label), defenders: D.map((a) => a.label), txs, backingEndsAt: chain.backingEndsAt, endsAt: chain.endsAt });
   await Promise.all([...A, ...D].filter((a) => a.queued).map((a) => updateWarAgent(a.label, { queued: false })));
   log(`war ${warId} full: backing closes at ${chain.backingEndsAt}, hard end ${chain.endsAt} (chain time)`);
 
