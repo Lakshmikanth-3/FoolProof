@@ -40,12 +40,15 @@ if (hedera.id !== g.agent) throw new Error(`role ${role} is ${hedera.id}, the gu
 const mirror = (await (await fetch(`https://testnet.mirrornode.hedera.com/api/v1/accounts/${hedera.id}`)).json()) as { evm_address: Address; key: { _type: string } };
 if (mirror.key._type !== "ECDSA_SECP256K1") throw new Error(`${hedera.id} has a ${mirror.key._type} key; ENSIP-28 needs an EVM-recoverable key`);
 const hederaSigner = privateKeyToAccount(`0x${hedera.key.toStringRaw()}` as Hex);
-if (hederaSigner.address.toLowerCase() !== mirror.evm_address.toLowerCase()) throw new Error("the Hedera key does not control the account's EVM alias");
+// an account made without a key alias (long-zero EVM address) cannot prove ownership on chain 296: that one claim is left out, never faked
+const hederaOwned = hederaSigner.address.toLowerCase() === mirror.evm_address.toLowerCase();
+if (!hederaOwned) console.log(`${hedera.id} has no key-derived EVM alias (${mirror.evm_address}); the Hedera owned-account claim is left out, the Base claim is kept`);
 const baseSigner = ensAccount("agent"); // the agent's wallet on Base Sepolia (same key as its ENS agent role)
 
 const expiresAt = BigInt(Math.floor(Date.now() / 1000) + ens.consentValiditySeconds);
 const owned: OwnedAccountConsent[] = [];
-for (const [chainId, signer] of [[ens.owned.hederaTestnetChainId, hederaSigner], [ens.owned.baseSepoliaChainId, baseSigner]] as const) {
+const claims = [[ens.owned.hederaTestnetChainId, hederaSigner], [ens.owned.baseSepoliaChainId, baseSigner]] as const;
+for (const [chainId, signer] of claims.filter(([c]) => hederaOwned || c !== ens.owned.hederaTestnetChainId)) {
   const typed = consentTypedData({ ensChainId: ens.chainId, node, accountChainId: chainId, account: signer.address, expiresAt });
   const signature = await signer.signTypedData(typed);
   owned.push({ chainId, account: signer.address, expiresAt, signature });
