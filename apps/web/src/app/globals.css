@@ -447,3 +447,9 @@ footer.labfoot .fnote { padding: 16px 22px; }
 /* the settings panel must open above the page */
 header.nav { position: sticky; top: 0; z-index: 60; }
 .settings-panel { z-index: 70; background: #f4f4f2; color: #111; border-radius: 0; }
+/* post your agent */
+.postform { display: grid; gap: 14px; }
+.postform label { display: grid; gap: 6px; }
+.postform .inrow { display: flex; gap: 8px; align-items: center; }
+.postform .inrow .txt { flex: 1; }
+.notice { border: 1px solid #ff6a1a; background: #fff4ec; padding: 12px 14px; }
