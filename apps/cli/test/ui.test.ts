@@ -155,8 +155,8 @@ describe("verify screen", () => {
   it("shows the checks when they arrive", () => {
     const s = update({ ...base(), screen: "verify" }, { type: "verified", checks: [{ id: "a", label: "Hash", status: "pass", detail: "equal" }, { id: "b", label: "Vault", status: "fail", detail: "differs" }] }).state;
     const text = stripAnsi(renderFrame(s).join("\n"));
-    expect(text).toContain("✓ Hash: equal");
-    expect(text).toContain("✗ Vault: differs");
+    expect(text).toContain("ok Hash: equal");
+    expect(text).toContain("FAIL Vault: differs");
     expect(text).toContain("some checks FAILED");
   });
 });

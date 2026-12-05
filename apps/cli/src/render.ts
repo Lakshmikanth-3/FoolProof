@@ -78,7 +78,7 @@ export function renderFrame(s: State, width = 78): string[] {
     }
   } else if (s.screen === "verify") {
     L.push("Paste a guard id or fight id. The checks read Hedera and Base Sepolia directly.", c.yellow("› ") + s.input);
-    for (const k of s.checks ?? []) L.push(...wrap(`${k.status === "pass" ? c.green("✓") : k.status === "fail" ? c.red("✗") : c.cyan("i")} ${k.label}: ${k.detail}`, width));
+    for (const k of s.checks ?? []) L.push(...wrap(`${k.status === "pass" ? c.green("ok") : k.status === "fail" ? c.red("FAIL") : c.cyan("info")} ${k.label}: ${k.detail}`, width));
     if (s.checks) L.push(s.checks.some((k) => k.status === "fail") ? c.red("some checks FAILED") : c.green("all checks passed"));
   }
 

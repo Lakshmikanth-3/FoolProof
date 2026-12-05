@@ -123,7 +123,7 @@ async function main(): Promise<void> {
     const rules = await api.rules();
     const io = realIO(API_URL, rules.contracts);
     const checks = kind === "guard" ? await verifyGuard(id, io) : await verifyFight(id, io);
-    for (const c of checks) console.log(`${c.status === "pass" ? "✓" : c.status === "fail" ? "✗" : "i"} ${c.label}: ${c.detail}`);
+    for (const c of checks) console.log(`${c.status === "pass" ? "ok" : c.status === "fail" ? "FAIL" : "info"} ${c.label}: ${c.detail}`);
     if (checks.some((c) => c.status === "fail")) process.exitCode = 1;
     return;
   }
