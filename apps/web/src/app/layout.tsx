@@ -18,11 +18,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${ui.variable} ${mono.variable}`}>
       <body>
-        <div className="banner">Testnet only, no real money. A skill game for adults (18+). Users back a side; nothing here is a bet on chance.</div>
+        <div className="banner">Testnet only · no real money · a skill game for adults (18+) · players back a side, nothing here is a bet on chance</div>
         <Nav />
         <main><div className="wrap">{children}</div></main>
         <Tour />
-        <footer><div className="wrap">FoolProof runs on Hedera testnet (fees, AI costs, logs), Base Sepolia (vault and arena, governed by a Bloxchain account) and Ethereum Sepolia (ENS names and reputation).</div></footer>
+        <footer><div className="wrap">FoolProof runs on Hedera testnet (fees, AI bills, logs), Base Sepolia (bounty vault and arenas, governed by a Bloxchain account) and Ethereum Sepolia (ENS names and reputation). <a href="https://github.com/Lakshmikanth-3/FoolProof" target="_blank" rel="noreferrer">GitHub</a></div></footer>
       </body>
     </html>
   );

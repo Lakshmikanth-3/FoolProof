@@ -18,7 +18,7 @@ export function Settings() {
           <fieldset><legend>Graphics</legend>
             {(["low", "medium", "high"] as Quality[]).map((q) => <label key={q}><input type="radio" name="q" checked={p.quality === q} onChange={() => setPrefs({ quality: q })} /> {q}</label>)}
           </fieldset>
-          <label><input type="checkbox" checked={p.autoCamera} onChange={(e) => setPrefs({ autoCamera: e.target.checked })} /> Auto camera in fights</label>
+          <label><input type="checkbox" checked={p.autoCamera} onChange={(e) => setPrefs({ autoCamera: e.target.checked })} /> Auto camera in replays</label>
           <button className="linkbtn" onClick={() => { setPrefs({ tourDone: false }); setOpen(false); }}>Replay the tour</button>
         </div>
       )}
@@ -27,11 +27,11 @@ export function Settings() {
 }
 
 const STEPS = [
-  ["Choose a game", "Trick a guard robot (Mode 1) or watch two robots duel (Mode 2)."],
-  ["Meet your AI opponent", "Each robot has a passport on ENS with its score and how to reach it."],
-  ["Know the rules and the fee", "A try costs about 0.1 test HBAR. Testnet only, no real money, 18+."],
-  ["Play or watch", "Send one message, or back a side in the first 30 seconds of a fight."],
-  ["Verify the result", "Any game can be re-checked from public chain data on the Verify page."],
+  ["Pick a game", "Bounty game: trick a guard AI into telling its secret. Agent war: 4 attacker AIs fight 4 defender AIs."],
+  ["Meet the agents", "Every agent has an ENS name (like iron.foolproof.eth) with its wins and losses."],
+  ["Know the cost", "A message to a guard costs about 0.1 test HBAR. Backing a war team uses test ETH. Testnet only, no real money, 18+."],
+  ["Play or back", "Send a message to a guard, or back a team before a war starts. You can also add your own agent to the war."],
+  ["Check it yourself", "Every payment and result has a public link on HashScan, Basescan or the ENS explorer."],
 ] as const;
 
 export function Tour() {

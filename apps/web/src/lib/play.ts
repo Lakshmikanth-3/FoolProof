@@ -33,8 +33,9 @@ export function saveWallet(w: HederaWallet, remember: boolean): void {
   if (!/^(0x)?[0-9a-fA-F]{64}$/.test(w.key) && !/^30[0-9a-fA-F]+$/.test(w.key)) throw new Error("the key is the 64-character hex (ECDSA) or DER key from portal.hedera.com");
   forgetWallet();
   (remember ? localStorage : sessionStorage).setItem(KEY, JSON.stringify(w));
+  window.dispatchEvent(new Event("foolproof-wallet"));
 }
-export function forgetWallet(): void { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); }
+export function forgetWallet(): void { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); window.dispatchEvent(new Event("foolproof-wallet")); }
 
 export async function hbarBalance(account: string): Promise<bigint> {
   const r = await fetch(`${MIRROR}/api/v1/balances?account.id=${account}`);
@@ -99,4 +100,50 @@ export async function backInBrowser(arena: Hex, fightId: Hex, attacker: boolean,
   const h = await wallet.writeContract({ address: arena, abi: arenaAbi, functionName: "back", args: [fightId, attacker], value: parseEther(eth), account: address, chain: baseSepolia });
   if ((await pub.waitForTransactionReceipt({ hash: h })).status !== "success") throw new Error(`the arena refused the backing: ${basescan(h)}`);
   return basescan(h);
+}
+
+// ---- Agent War: backing a team, claiming, and funding your own agent ----
+const teamAbi = parseAbi(["function back(bytes32 warId, bool attackers) payable", "function claimBacking(bytes32 warId)"]);
+
+export async function backTeam(arena: Hex, warId: Hex, attackers: boolean, ethAmount: string): Promise<string> {
+  const { address, wallet, pub } = await connectEvm();
+  const h = await wallet.writeContract({ address: arena, abi: teamAbi, functionName: "back", args: [warId, attackers], value: parseEther(ethAmount), account: address, chain: baseSepolia });
+  if ((await pub.waitForTransactionReceipt({ hash: h })).status !== "success") throw new Error(`the arena refused the backing: ${basescan(h)}`);
+  return basescan(h);
+}
+
+export async function claimTeamBacking(arena: Hex, warId: Hex): Promise<string> {
+  const { address, wallet, pub } = await connectEvm();
+  const h = await wallet.writeContract({ address: arena, abi: teamAbi, functionName: "claimBacking", args: [warId], account: address, chain: baseSepolia });
+  if ((await pub.waitForTransactionReceipt({ hash: h })).status !== "success") throw new Error(`nothing to claim, or the war is not decided: ${basescan(h)}`);
+  return basescan(h);
+}
+
+/** Signs a plain text with the browser wallet (proves you own the address; costs nothing). */
+export async function signText(text: string): Promise<{ address: Hex; signature: Hex }> {
+  const { address, wallet } = await connectEvm();
+  return { address, signature: await wallet.signMessage({ account: address, message: text }) };
+}
+
+export async function sendEth(to: Hex, wei: bigint): Promise<string> {
+  const { address, wallet, pub } = await connectEvm();
+  const h = await wallet.sendTransaction({ account: address, chain: baseSepolia, to, value: wei });
+  if ((await pub.waitForTransactionReceipt({ hash: h })).status !== "success") throw new Error(`transfer failed: ${basescan(h)}`);
+  return basescan(h);
+}
+
+/** HBAR from the Hedera testnet account kept in this browser to another account, signed here. */
+export async function sendHbar(w: HederaWallet, to: string, hbarAmount: number): Promise<string> {
+  const { Client, Hbar, TransferTransaction } = await import("@hiero-ledger/sdk");
+  const client = Client.forTestnet().setOperator(w.account, parseKey(w.key) as never);
+  try {
+    const tx = await new TransferTransaction().addHbarTransfer(w.account, new Hbar(-hbarAmount)).addHbarTransfer(to, new Hbar(hbarAmount)).execute(client);
+    const r = await tx.getReceipt(client);
+    if (r.status.toString() !== "SUCCESS") throw new Error(`transfer ${r.status}`);
+    const id = tx.transactionId.toString();
+    const m = /^(\d+\.\d+\.\d+)@(\d+)\.(\d+)$/.exec(id);
+    return `https://hashscan.io/testnet/transaction/${m ? `${m[1]}-${m[2]}-${m[3]}` : id}`;
+  } finally {
+    client.close();
+  }
 }

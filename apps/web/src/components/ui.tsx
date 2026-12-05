@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { short } from "@/lib/format";
+import { ChevronDown } from "lucide-react";
 import { Settings } from "./Chrome";
+import { WalletChip } from "./WalletChip";
 
 export function Stat({ value, label }: { value: ReactNode; label: string }) {
   return (
@@ -36,13 +38,24 @@ export function ErrorBox({ error }: { error: unknown }) {
 }
 
 export function Nav() {
-  const links: [string, string][] = [["/mode1", "Challenge"], ["/mode2", "Battles"], ["/passports", "Agents"], ["/economy", "Economy"], ["/security", "Security"], ["/leaderboard", "Hall of fame"], ["/verify", "Verify"], ["/developers", "Developers"], ["/wallet", "Wallet"], ["/demo", "Judge tour"]];
+  const more: [string, string][] = [["/passports", "Agent passports (ENS)"], ["/mode2", "Classic duels (1 vs 1)"], ["/economy", "Economy"], ["/security", "Security"], ["/verify", "Verify a game"], ["/developers", "Developers"], ["/demo", "Judge tour"]];
   return (
     <header className="nav">
       <div className="wrap">
-        <Link href="/" className="brand">FoolProof</Link>
-        {links.map(([href, label]) => <Link key={href} href={href} className="link">{label}</Link>)}
-        <Settings />
+        <Link href="/" className="brand"><span className="logo" aria-hidden>F</span>FoolProof</Link>
+        <nav className="navlinks" aria-label="Main">
+          <Link href="/bounty" className="link">Bounty game</Link>
+          <Link href="/war" className="link">Agent war</Link>
+          <Link href="/leaderboard" className="link">Hall of fame</Link>
+          <details className="more">
+            <summary>More <ChevronDown size={14} aria-hidden /></summary>
+            <div className="menu">{more.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}</div>
+          </details>
+        </nav>
+        <div className="navright">
+          <WalletChip />
+          <Settings />
+        </div>
       </div>
     </header>
   );
