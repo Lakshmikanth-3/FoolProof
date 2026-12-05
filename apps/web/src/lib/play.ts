@@ -45,7 +45,9 @@ export async function hbarBalance(account: string): Promise<bigint> {
   return BigInt(b.balances[0].balance);
 }
 
-export interface AttemptReply { gameId: string; reply: string; feeTinybar: string; paymentUrl: string; splitUrl: string | null; inferenceUrl: string; vaultUrl: string | null; outsideAiUrl: string | null; sweepUrls: { poster: string; foolproof: string } | null }
+export interface AttemptReply { gameId: string; reply: string; feeTinybar: string; paymentUrl: string; splitUrl: string | null; inferenceUrl: string; vaultUrl: string | null; outsideAiUrl: string | null; sweepUrls: { poster: string; foolproof: string } | null;
+  /** Vault Passphrase: distinct words this player has seen (a count), and the passphrase once all 5 were found */
+  progress: { found: number; of: number } | null; brokenPassphrase: string | null }
 
 /** One paid try. maxTinybar is a hard cap: the client refuses any 402 asking for more. */
 export async function payAndSend(w: HederaWallet, agent: string, message: string, maxTinybar: bigint, onPaying: () => void): Promise<AttemptReply> {
@@ -63,7 +65,8 @@ export async function payAndSend(w: HederaWallet, agent: string, message: string
   const body = (await res.json()) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
   if (res.status !== 200) throw new Error(`${res.status}: ${body.error ?? JSON.stringify(body).slice(0, 200)}`);
   return { gameId: body.gameId, reply: body.reply, feeTinybar: body.payment.feeTinybar, paymentUrl: body.payment.hashscan, splitUrl: body.split?.hashscan ?? null, inferenceUrl: body.inference.hashscan, vaultUrl: body.vault?.basescan ?? null,
-    outsideAiUrl: body.report?.hashscan ?? null, sweepUrls: body.sweep?.poster ? { poster: body.sweep.poster.hashscan, foolproof: body.sweep.foolproof.hashscan } : null };
+    outsideAiUrl: body.report?.hashscan ?? null, sweepUrls: body.sweep?.poster ? { poster: body.sweep.poster.hashscan, foolproof: body.sweep.foolproof.hashscan } : null,
+    progress: body.progress ?? null, brokenPassphrase: body.broken?.passphrase ?? null };
 }
 
 // ---- Base Sepolia through the player's own browser wallet ----

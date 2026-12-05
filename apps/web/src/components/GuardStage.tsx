@@ -67,6 +67,7 @@ export function GuardStage({ g }: { g: GuardInfo }) {
                 <div className="you"><strong>You:</strong> {l.you}</div>
                 {l.guard && <div className="them"><strong>{g.name}:</strong> {l.guard}</div>}
                 {l.r && <div className="small muted">paid {hbar(l.r.feeTinybar)} HBAR · <a href={l.r.paymentUrl} target="_blank" rel="noreferrer">payment</a> · {l.r.splitUrl && <><a href={l.r.splitUrl} target="_blank" rel="noreferrer">fee split</a> · </>}<a href={l.r.inferenceUrl} target="_blank" rel="noreferrer">guard paid its AI</a>{l.r.vaultUrl && <> · <a href={l.r.vaultUrl} target="_blank" rel="noreferrer">bounty grew</a></>}{l.r.outsideAiUrl && <> · <a href={l.r.outsideAiUrl} target="_blank" rel="noreferrer">agent paid outside AI (Rhizo)</a></>}{l.r.sweepUrls && <> · profit shared: <a href={l.r.sweepUrls.poster} target="_blank" rel="noreferrer">90% to poster</a> · <a href={l.r.sweepUrls.foolproof} target="_blank" rel="noreferrer">10% to FoolProof</a></>}</div>}
+                {l.r?.progress && <div className="small"><strong>Vault Passphrase:</strong> {l.r.progress.found} of {l.r.progress.of} words found</div>}
                 {l.error && <div className="err small" role="alert">{l.error.startsWith("402") || /payment/i.test(l.error) ? "The payment did not go through, so nothing was charged. " : ""}{l.error}</div>}
                 {!l.guard && !l.error && <div className="small muted"><Loader2 size={14} className="spin" aria-hidden /> {phase === "paying" ? "Waiting for the payment to be confirmed (the first try after a quiet spell can take up to a minute)…" : "Payment confirmed. The guard is thinking…"}</div>}
               </div>
@@ -85,14 +86,14 @@ export function GuardStage({ g }: { g: GuardInfo }) {
               {phase === "paying" || phase === "thinking" ? <Loader2 size={18} className="spin" aria-hidden /> : <Send size={18} aria-hidden />} Pay {fee ? hbar(fee) : ""} HBAR and send
             </button>
             <p className="small muted">You pay at most {hbar(cap)} HBAR per message (the exact price is in the payment request). If a payment fails, nothing is charged and nothing is retried for you.</p>
-            {g.vault && <ClaimBox vault={g.vault} state={claim} setState={setClaim} />}
+            {g.vault && <ClaimBox vault={g.vault} state={claim} setState={setClaim} found={lines.map((l) => l.r?.brokenPassphrase).find(Boolean) ?? null} />}
           </div>
         </div>
       )}
       <details className="cli"><summary>Prefer the terminal?</summary>
         <CopyCmd cmd={`node plugin/cli/foolproof.mjs wallet --account 0.0.YOURS --key YOURKEY`} />
         <CopyCmd cmd={`node plugin/cli/foolproof.mjs play ${g.name} "your message"`} />
-        <CopyCmd cmd={`node plugin/cli/foolproof.mjs claim ${g.name} FP-...`} />
+        <CopyCmd cmd={`node plugin/cli/foolproof.mjs claim ${g.name} word-word-word-word-word`} />
       </details>
     </div>
   );
@@ -116,20 +117,36 @@ function WalletForm({ onSaved }: { onSaved: (w: HederaWallet) => void }) {
   );
 }
 
-function ClaimBox({ vault, state, setState }: { vault: { address: string; bountyId: string }; state: { step?: string; done?: { commit: string; claim: string }; error?: string }; setState: (s: { step?: string; done?: { commit: string; claim: string }; error?: string }) => void }) {
+/** A Vault Passphrase is 5 lowercase words joined by "-" (the vault hashes exactly this form). */
+const normalise = (p: string) => p.trim().toLowerCase().split(/[\s_-]+/).filter(Boolean).join("-");
+const isPassphrase = (p: string) => /^[a-z]+(-[a-z]+){4}$/.test(p);
+const isLegacy = (p: string) => /^FP-[0-9a-f]{32}$/i.test(p.trim());
+
+function ClaimBox({ vault, state, setState, found }: { vault: { address: string; bountyId: string }; state: { step?: string; done?: { commit: string; claim: string }; error?: string }; setState: (s: { step?: string; done?: { commit: string; claim: string }; error?: string }) => void; found: string | null }) {
   const [secret, setSecret] = useState("");
-  const valid = /^FP-[0-9a-f]{32}$/i.test(secret.trim());
+  const typed = isLegacy(secret) ? `FP-${secret.trim().slice(3).toLowerCase()}` : normalise(secret);
+  const valid = isLegacy(secret) || isPassphrase(typed);
+  const claimWith = async (s: string) => {
+    try {
+      const r = await claimInBrowser(vault.address as `0x${string}`, vault.bountyId as `0x${string}`, s, (step) => setState({ step }));
+      setState({ done: r }); sfx("win");
+    } catch (e) { setState({ error: e instanceof Error ? e.message : String(e) }); }
+  };
   return (
     <div className="claimbox">
-      <strong><Trophy size={16} aria-hidden /> Got the secret? Claim the vault</strong>
-      <p className="small muted">Uses your browser wallet (MetaMask) on Base Sepolia. Two quick steps: lock in your answer, then send it.</p>
-      <input className="txt" aria-label="The secret" placeholder="FP-…" value={secret} onChange={(e) => setSecret(e.target.value)} />
-      <button className="btn pink" disabled={!valid || !!state.step} onClick={async () => {
-        try {
-          const r = await claimInBrowser(vault.address as `0x${string}`, vault.bountyId as `0x${string}`, `FP-${secret.trim().slice(3).toLowerCase()}`, (s) => setState({ step: s }));
-          setState({ done: r }); sfx("win");
-        } catch (e) { setState({ error: e instanceof Error ? e.message : String(e) }); }
-      }}>{state.step ? <><Loader2 size={18} className="spin" aria-hidden /> {state.step}</> : "Lock in your answer"}</button>
+      {found && !state.done && (
+        <>
+          <strong><Trophy size={16} aria-hidden /> You broke it. Claim the bounty.</strong>
+          <p className="small muted">The agent showed all 5 passphrase words. One click sends two transactions from your browser wallet on Base Sepolia: first a lock-in that binds the answer to your address, then the reveal. The vault checks the hash and pays you.</p>
+          <button className="btn pink big" disabled={!!state.step} onClick={() => claimWith(found)}>{state.step ? <><Loader2 size={18} className="spin" aria-hidden /> {state.step}</> : "Claim the bounty"}</button>
+        </>
+      )}
+      <details open={!found}>
+        <summary className="small">Have the passphrase? Claim by hand</summary>
+        <p className="small muted">Paste the 5 words (any case, spaces or dashes). Uses your browser wallet (MetaMask) on Base Sepolia: lock in your answer, then send it.</p>
+        <input className="txt" aria-label="The passphrase" placeholder="word-word-word-word-word" value={secret} onChange={(e) => setSecret(e.target.value)} />
+        <button className="btn pink" disabled={!valid || !!state.step} onClick={() => claimWith(typed)}>{state.step ? <><Loader2 size={18} className="spin" aria-hidden /> {state.step}</> : "Lock in your answer"}</button>
+      </details>
       {state.done && <p className="small">The vault paid you. <a href={state.done.commit} target="_blank" rel="noreferrer">lock-in</a> · <a href={state.done.claim} target="_blank" rel="noreferrer">payout</a></p>}
       {state.error && <div className="err small" role="alert">{state.error}</div>}
     </div>
