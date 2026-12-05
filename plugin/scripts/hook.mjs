@@ -1,7 +1,7 @@
 // The Claude Code hooks. Usage: node hook.mjs prompt|stop|refresh   (the hook payload arrives as JSON on stdin)
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { files, openPane, readJson, refreshCache, transition, writeJson } from "./lib.mjs";
+import { claimReminder, files, openPane, readJson, refreshCache, transition, writeJson } from "./lib.mjs";
 
 const event = process.argv[2];
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -25,6 +25,14 @@ try {
       if (how === "tmux" || how === "windows-terminal") state = { ...state, paneOpenedFor: state.sessionId };
     }
     writeJson(files.state, state);
+    if (event === "stop") {
+      const session = readJson(files.session, null);
+      const msg = claimReminder(session);
+      if (msg) {
+        writeJson(files.session, { ...session, claimNotified: true });
+        process.stdout.write(JSON.stringify({ systemMessage: msg }) + "\n");
+      }
+    }
   } else if (event === "refresh") {
     await readPayload();
     writeJson(files.cache, await refreshCache());

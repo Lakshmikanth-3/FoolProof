@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error plain JS module without types
-import { STALE_MS, clock, openPane, statusText, transition } from "../scripts/lib.mjs";
+import { STALE_MS, claimReminder, clock, openPane, statusText, transition } from "../scripts/lib.mjs";
 
 const root = path.resolve(__dirname, "..");
 const home = () => fs.mkdtempSync(path.join(os.tmpdir(), "foolproof-"));
@@ -123,6 +123,17 @@ describe("status line", () => {
     expect(statusText({ state: { thinking: true, startedAt: 0 }, cache: null, session: null }, 5000)).toBe("FoolProof · Claude 0:05 →");
   });
   it("formats the clock", () => expect(clock(125_000)).toBe("2:05"));
+  it("shows the last agent's passphrase progress, then that its bounty is ready to claim", () => {
+    const done = { thinking: false, doneAt: 5, lastElapsedMs: 1000 };
+    const playing = { ...session, agent: "vault-7ai0", progress: { found: 2, of: 5 } };
+    expect(statusText({ state: done, cache, session: playing })).toContain("vault-7ai0 passphrase 2/5");
+    expect(statusText({ state: done, cache, session: { ...playing, claimReady: true } })).toContain("vault-7ai0 broken, claim ready");
+  });
+  it("the Stop hook reminds the player to claim once, not on every turn", () => {
+    expect(claimReminder({ ...session, agent: "w", claimReady: true })).toContain("you broke w");
+    expect(claimReminder({ ...session, agent: "w", claimReady: true, claimNotified: true })).toBeNull();
+    expect(claimReminder({ ...session, agent: "w", claimReady: false })).toBeNull();
+  });
   it("the status line script prints one line from real files and ignores the stdin JSON", () => {
     const dir = home();
     fs.writeFileSync(path.join(dir, "state.json"), JSON.stringify({ thinking: false, doneAt: 1, lastElapsedMs: 42_000 }));

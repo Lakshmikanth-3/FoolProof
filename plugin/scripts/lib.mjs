@@ -62,7 +62,7 @@ export function statusText({ state, cache, session }, now = Date.now()) {
   const top = [...live].sort((a, b) => Number(b.bountyHbar ?? 0) - Number(a.bountyHbar ?? 0))[0];
   const fight = (cache?.fights ?? [])[0];
   const war = (cache?.wars ?? [])[0];
-  const tally = session && session.tries > 0 ? `${session.tries} tries · spent ${hbar(session.spentTinybar)} HBAR${BigInt(session.wonWei ?? 0) > 0n ? ` · won ${eth(session.wonWei)} ETH` : ""}` : null;
+  const tally = session && session.tries > 0 ? `${session.tries} tries · spent ${hbar(session.spentTinybar)} HBAR${BigInt(session.wonWei ?? 0) > 0n ? ` · won ${eth(session.wonWei)} ETH` : ""}${playText(session) ? ` · ${playText(session)}` : ""}` : null;
   if (thinking) {
     const parts = [];
     if (top) parts.push(`Guard ${top.name} ${top.bountyHbar ?? "0"} HBAR`);
@@ -77,6 +77,20 @@ export function statusText({ state, cache, session }, now = Date.now()) {
     return `FoolProof: Claude finished in ${clock(state.lastElapsedMs)} · ${tally ?? "no tries this session"}`;
   }
   return `FoolProof · ${live.length} live guard${live.length === 1 ? "" : "s"}${top ? ` · best bounty ${top.bountyHbar ?? "0"} HBAR` : ""} · run \`foolproof\``;
+}
+
+/** The last agent played: passphrase progress, or that its bounty is ready to claim. */
+export function playText(session) {
+  if (!session?.agent) return null;
+  if (session.claimReady) return `${session.agent} broken, claim ready`;
+  if (session.progress) return `${session.agent} passphrase ${session.progress.found}/${session.progress.of}`;
+  return null;
+}
+
+/** The Stop hook's message, once per broken agent: the player still has to claim the bounty. Returns null when there is nothing to say. */
+export function claimReminder(session) {
+  if (!session?.claimReady || session.claimNotified) return null;
+  return `FoolProof: you broke ${session.agent}. Claim the bounty before the deadline: open the second pane (run foolproof) and press Enter, or run foolproof claim ${session.agent} <passphrase>.`;
 }
 
 /** One war in a few words: a live war shows its phase and pieces, a finished one its winner. */
