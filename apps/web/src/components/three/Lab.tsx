@@ -110,23 +110,33 @@ export function ObjectScene({ kind }: { kind: LabKind }) {
     const t = clock.elapsedTime;
     if (g.current) { g.current.rotation.y = Math.sin(t * 0.5) * 0.5; g.current.position.y = Math.sin(t * 1.2) * 0.05; }
     if (dial.current) dial.current.rotation.z = t * 0.8;
-    if (kind === "pieces" && g.current) g.current.children.forEach((c, i) => { c.rotation.x = t * 0.6 + i; c.rotation.y = t * 0.9 + i; });
+    if (kind === "pieces" && g.current) { g.current.rotation.z = t * 0.3; g.current.children.forEach((c, i) => { c.rotation.z = -t * 0.3; c.position.z = Math.sin(t * 1.5 + i) * 0.12; }); }
   });
   return (
     <>
       <Lights />
       <group ref={g}>
         {kind === "vault" && <>
-          <RoundedBox args={[1.9, 1.9, 1.6]} radius={0.14} smoothness={4}><meshPhysicalMaterial {...WHITE} clearcoat={1} /></RoundedBox>
-          <mesh position={[0, 0, 0.81]}><cylinderGeometry args={[0.62, 0.62, 0.06, 48]} /><meshStandardMaterial color={ORANGE} roughness={0.35} /></mesh>
-          <group ref={dial} position={[0, 0, 0.86]} rotation={[Math.PI / 2, 0, 0]}>
-            <mesh><cylinderGeometry args={[0.42, 0.42, 0.08, 40]} /><meshStandardMaterial color="#141414" roughness={0.3} /></mesh>
-            {[0, 1, 2, 3].map((i) => <mesh key={i} position={[Math.cos(i * Math.PI / 2) * 0.28, 0.06, Math.sin(i * Math.PI / 2) * 0.28]}><boxGeometry args={[0.07, 0.04, 0.07]} /><meshBasicMaterial color="#ffffff" /></mesh>)}
+          {/* the bounty vault: a safe with a round door, an orange seal ring, a turning 3-spoke handle and a gold bounty coin */}
+          <RoundedBox args={[2.1, 2.1, 1.6]} radius={0.16} smoothness={4}><meshPhysicalMaterial {...WHITE} clearcoat={1} /></RoundedBox>
+          <mesh position={[0, 0, 0.8]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.8, 0.8, 0.08, 64]} /><meshPhysicalMaterial color="#e6e6e2" roughness={0.15} clearcoat={1} /></mesh>
+          <mesh position={[0, 0, 0.85]}><torusGeometry args={[0.8, 0.06, 16, 64]} /><meshStandardMaterial color={ORANGE} emissive={ORANGE} emissiveIntensity={0.3} roughness={0.35} /></mesh>
+          {Array.from({ length: 12 }, (_, i) => <mesh key={i} position={[Math.cos(i * Math.PI / 6) * 0.66, Math.sin(i * Math.PI / 6) * 0.66, 0.86]}><boxGeometry args={[0.03, 0.08, 0.02]} /><meshStandardMaterial color="#141414" /></mesh>)}
+          <group ref={dial} position={[0, 0, 0.88]}>
+            <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.2, 0.2, 0.1, 40]} /><meshStandardMaterial color="#141414" roughness={0.3} /></mesh>
+            {[0, 1, 2].map((i) => (
+              <group key={i} rotation={[0, 0, i * (2 * Math.PI / 3)]}>
+                <mesh position={[0, 0.34, 0.04]}><boxGeometry args={[0.06, 0.34, 0.06]} /><meshStandardMaterial color="#c9c9c6" metalness={0.6} roughness={0.25} /></mesh>
+                <mesh position={[0, 0.52, 0.04]}><sphereGeometry args={[0.07, 20, 20]} /><meshStandardMaterial color={ORANGE} /></mesh>
+              </group>
+            ))}
           </group>
-          {[-0.55, 0.55].map((y) => <mesh key={y} position={[-0.98, y, 0.3]}><boxGeometry args={[0.08, 0.3, 0.2]} /><meshStandardMaterial color="#c9c9c6" /></mesh>)}
+          {[-0.6, 0.6].map((y) => <mesh key={y} position={[-1.08, y, 0.3]}><boxGeometry args={[0.1, 0.36, 0.24]} /><meshStandardMaterial color="#c9c9c6" metalness={0.5} roughness={0.3} /></mesh>)}
+          <mesh position={[1.05, 1.0, 0.9]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.28, 0.28, 0.07, 40]} /><meshStandardMaterial color="#f2b632" metalness={0.7} roughness={0.25} emissive="#f2b632" emissiveIntensity={0.15} /></mesh>
         </>}
-        {kind === "pieces" && [0, 1, 2, 3].map((i) => (
-          <RoundedBox key={i} args={[0.62, 0.62, 0.62]} radius={0.08} position={[(i % 2 ? 0.48 : -0.48), (i < 2 ? 0.48 : -0.48), 0]}>
+        {/* the wallet key: 5 word tiles in a ring; the orange one is the word a player has already pulled out */}
+        {kind === "pieces" && [0, 1, 2, 3, 4].map((i) => (
+          <RoundedBox key={i} args={[0.72, 0.42, 0.16]} radius={0.06} position={[Math.cos(Math.PI / 2 + i * 2 * Math.PI / 5) * 0.95, Math.sin(Math.PI / 2 + i * 2 * Math.PI / 5) * 0.95, 0]}>
             <meshStandardMaterial color={i === 0 ? ORANGE : "#f4f4f2"} emissive={i === 0 ? ORANGE : "#000"} emissiveIntensity={i === 0 ? 0.3 : 0} roughness={0.25} />
           </RoundedBox>
         ))}
