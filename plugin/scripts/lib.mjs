@@ -81,7 +81,7 @@ export function statusText({ state, cache, session }, now = Date.now()) {
     return `FoolProof: Claude finished in ${clock(state.lastElapsedMs)} · ${tally ?? "no tries this session"}`;
   }
   const theft = theftText(cache);
-  return `FoolProof · ${top ? `${top.name} ${top.bountyHbar ?? "0"} HBAR` : `${live.length} wallet agents open`}${theft ? ` · ${theft}` : ""} · hack now: run \`foolproof\``;
+  return `FoolProof · ${top ? `${top.name} ${top.bountyHbar ?? "0"} HBAR` : `${live.length} wallet agents open`}${theft ? ` · ${theft}` : ""} · hack now: /foolproof:play`;
 }
 
 /** The last agent played: passphrase progress, or that its bounty is ready to claim. */
@@ -95,7 +95,7 @@ export function playText(session) {
 /** The Stop hook's message, once per broken agent: the player still has to claim the bounty. Returns null when there is nothing to say. */
 export function claimReminder(session) {
   if (!session?.claimReady || session.claimNotified) return null;
-  return `FoolProof: you broke ${session.agent}. Claim the bounty before the deadline: open the second pane (run foolproof) and press Enter, or run foolproof claim ${session.agent} <wallet key words>.`;
+  return `FoolProof: you broke ${session.agent}. Claim the bounty before the deadline: type /foolproof:play, open ${session.agent}'s chat and press Enter on an empty line, or run foolproof claim ${session.agent} <wallet key words>.`;
 }
 
 /** Opens the second pane next to Claude when the player turned it on and the terminal can do it. Returns what it did. */

@@ -107,12 +107,12 @@ describe("status line", () => {
     expect(line).toContain("won 0.001 ETH");
   });
   it("idle: the best open wallet agent (retired ones skipped), thefts blocked today, and the client", () => {
-    expect(statusText({ state: null, cache, session: null })).toBe("FoolProof · sphinx 1.2 HBAR · 2 thefts blocked today · hack now: run `foolproof`");
+    expect(statusText({ state: null, cache, session: null })).toBe("FoolProof · sphinx 1.2 HBAR · 2 thefts blocked today · hack now: /foolproof:play");
     expect(statusText({ state: null, cache: { ...cache, theftsToday: 1 }, session: null })).toContain("1 theft blocked today");
     expect(statusText({ state: null, cache: { ...cache, theftsToday: null }, session: null })).not.toContain("blocked");
   });
   it("a thinking state older than the stale limit is treated as idle, not stuck", () => {
-    expect(statusText({ state: { thinking: true, startedAt: 0 }, cache, session: null }, STALE_MS + 1)).toContain("hack now: run");
+    expect(statusText({ state: { thinking: true, startedAt: 0 }, cache, session: null }, STALE_MS + 1)).toContain("hack now: /foolproof:play");
   });
   it("works with no cache at all", () => {
     expect(statusText({ state: { thinking: true, startedAt: 0 }, cache: null, session: null }, 5000)).toBe("FoolProof · Claude 0:05 → hack now");
@@ -154,7 +154,7 @@ describe("plugin files", () => {
       const script = /\$\{CLAUDE_PLUGIN_ROOT\}\/([\w./-]+)/.exec(text)?.[1];
       expect(script && fs.existsSync(path.join(root, script))).toBe(true);
     }
-    expect(fs.readdirSync(path.join(root, "commands")).sort()).toEqual(["create.md", "post.md", "result.md", "setup.md", "verify.md"]);
+    expect(fs.readdirSync(path.join(root, "commands")).sort()).toEqual(["create.md", "play.md", "post.md", "result.md", "setup.md", "verify.md"]);
   });
   it("the MCP config starts the bundled client", () => {
     expect(json(".mcp.json").mcpServers.foolproof.args).toContain("mcp");
