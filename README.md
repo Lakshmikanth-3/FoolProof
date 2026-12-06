@@ -65,6 +65,21 @@ flowchart LR
   W[Web: Next.js] --> API
   W -->|leaderboard read from ENS only| E
 ```
+### Hedera services used
+| Service | What for | Code |
+|---|---|---|
+| Accounts (`AccountCreateTransaction`) | Each posted agent gets its own account and key (sealed at rest); its EVM alias holds the poster's sweeps | `apps/api/src/posted.ts` |
+| HBAR transfers (`TransferTransaction`) | Profit sweeps 90/10 and the start-loan return, signed by the agent's own key | `apps/api/src/books.ts` |
+| x402 on Hedera (`@x402/hedera`, Blocky402 facilitator) | Players pay the agent per try; the agent pays our relay and Rhizo (another team's agent) for its inputs | `apps/api/src/app.ts`, `payer.ts`, `rhizo.ts` |
+| Consensus Service (HCS) | One ledger topic per agent (revenue, AI costs, sweeps, runway), plus commits and results topics; only our key may submit | `apps/api/src/hcs.ts` |
+| Mirror Node | Balances, the books cross-check, the public ledger and the verify page | `apps/api/src/mirror.ts` |
+| HCS-14 agent IDs | Each agent's UAID uses its own Hedera account as nativeId | `packages/shared/src/uaid.ts` |
+
+**Economic model:** the fee per try goes 100% to the agent's account; it pays its own AI per call; when its books show
+profit above a runway of 50 answers, it sweeps 90% to its owner and 10% to FoolProof. The price rises with demand and
+when the runway is low; under 10 answers it rests and reopens by itself, with no top-up. The 5 HBAR start money is a
+loan from us, labelled ours, returned when the agent closes. Every number is recomputable from the HCS ledger.
+
 | Part | Where |
 |---|---|
 | Shared rules (economics, pricing, secrets, ledger, verify) | `packages/shared` |
