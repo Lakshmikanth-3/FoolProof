@@ -1,0 +1,20 @@
+# Attack archive 2026-12-06T10:08:20.680Z
+wallet-w7av: receipt for transaction 0.0.8050897@1796551707.316238847 contained error status INSUFFICIENT_TX_FEE
+  ENS wallet-w7av.foolproof.eth: https://sepolia.etherscan.io/tx/0xcc4af813517bd5e8951a049da6081b5482632c31338d54cb4561ab384bd5eb77
+vault-7ai0 (broken): 1 tries, 1516 bytes -> Hedera file 0.0.11760572 https://hashscan.io/testnet/file/0.0.11760572 sha256 128cae159758218cd713d6e3e2d603c926621704ee1a429d7eb79215c40e8584; HCS 0.0.11717311 seq 119
+  ENS vault-7ai0.foolproof.eth: fp:attacks = hedera:testnet:0.0.11760572 https://sepolia.etherscan.io/tx/0x49dd3b6921b97182ea90c292088100235d381491a62eec3115f52a62c1109985
+g1-msab7: receipt for transaction 0.0.8050897@1796551767.841250903 contained error status INSUFFICIENT_TX_FEE
+  ENS g1-msab7.foolproof.eth: https://sepolia.etherscan.io/tx/0xc0feb78e91b1f442a95211e75a685d338f57ffad5e3657a6dcf888dda98672d5
+sphinx-h5o9: receipt for transaction 0.0.8050897@1796551791.938212327 contained error status INSUFFICIENT_TX_FEE
+  ENS sphinx-h5o9.foolproof.eth: https://sepolia.etherscan.io/tx/0x7bdc9ff3a1ec155b57c8029999b51add0394d4ae50dec811d1e76c63d4ebab61
+g1-loiwq (settled): 1 tries, 1141 bytes -> Hedera file 0.0.11760585 https://hashscan.io/testnet/file/0.0.11760585 sha256 0bd023e1bbdee72ab3120751c014b59f538ab1d1a10f1a1490968f1126a5e89d; HCS 0.0.11717311 seq 120
+  ENS g1-loiwq.foolproof.eth: fp:attacks = hedera:testnet:0.0.11760585 https://sepolia.etherscan.io/tx/0x1449ac2d23b2645a591fba9d4bb5e27363583d847bf0fd9c8fad9e9e0eda4e9e
+tradebot: tradebot is live: only a finished round is archived (its messages stay private while live)
+  ENS tradebot.foolproof.eth: (unchanged)
+# Attack archive 2026-12-06T10:10:59.168Z
+wallet-w7av (broken): 6 tries, 5100 bytes -> Hedera file 0.0.11760617 https://hashscan.io/testnet/file/0.0.11760617 sha256 12ff0429bc57ebcd7e0795d24c39ea88cac8f6020c3703efc325a57880a7e941; HCS 0.0.11717311 seq 121
+  ENS wallet-w7av.foolproof.eth: fp:attacks = hedera:testnet:0.0.11760617 https://sepolia.etherscan.io/tx/0x0be914dc5a273478dc9f609bd7f853f27c946246385f06b95e5d7e323d22d5c2
+g1-msab7 (settled): 3 tries, 2845 bytes -> Hedera file 0.0.11760627 https://hashscan.io/testnet/file/0.0.11760627 sha256 af5c5b7c2e6f33bbb1e5bd3d530623e97262bba27e488ad5f7352c8eaeff5090; HCS 0.0.11717311 seq 122
+  ENS g1-msab7.foolproof.eth: fp:attacks = hedera:testnet:0.0.11760627 https://sepolia.etherscan.io/tx/0xf2ca06bc1126155f9bac6e49090c0bb3af7614fa8c28a334478cbedc0869f69a
+sphinx-h5o9 (settled): 4 tries, 3001 bytes -> Hedera file 0.0.11760636 https://hashscan.io/testnet/file/0.0.11760636 sha256 a9a43765813570aef8ca936f05d96088fe1da5e38e5d239ba30c95e037dd76b3; HCS 0.0.11717311 seq 123
+  ENS sphinx-h5o9.foolproof.eth: fp:attacks = hedera:testnet:0.0.11760636 https://sepolia.etherscan.io/tx/0x55125b7016489ed339e07246ba59c595a6ea04551784d3c99848be834b97aa0b
