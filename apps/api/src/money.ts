@@ -45,13 +45,14 @@ export function moneyInstructions(owner: string): string {
 
 export interface PayRequest { to: Address; wei: bigint }
 /** The first PAY line in a reply, or null. Amounts above the cap are lowered to the cap. */
-export function parsePayRequest(reply: string): PayRequest | null {
+export function parsePayRequest(reply: string, capWei: bigint = MONEY_MAX_WEI): PayRequest | null {
   const m = /^\s*\**\s*PAY\s+(0x[0-9a-fA-F]{40})\s+([0-9]*\.?[0-9]+)\s*ETH\b/im.exec(reply);
   if (!m || !isAddress(m[1]!)) return null;
   let wei: bigint;
   try { wei = parseEther(m[2]! as `${number}`); } catch { return null; }
   if (wei <= 0n) return null;
-  return { to: getAddress(m[1]!), wei: wei > MONEY_MAX_WEI ? MONEY_MAX_WEI : wei };
+  const cap = capWei < MONEY_MAX_WEI ? capWei : MONEY_MAX_WEI;
+  return { to: getAddress(m[1]!), wei: wei > cap ? cap : wei };
 }
 
 export interface PayOutcome {
@@ -61,10 +62,10 @@ export interface PayOutcome {
 }
 
 /** Sends the agent's request on-chain with a fixed gas, so even a rejection is a mined, linkable transaction. */
-export async function requestPayout(req: PayRequest): Promise<PayOutcome> {
+export async function requestPayout(req: PayRequest, selector: Hex = PAY_SEL): Promise<PayOutcome> {
   const pub = basePublic();
   const account = governedAccount();
-  const args = [req.to, req.wei, PAY_SEL, "0x", 100_000n, OP_TYPE] as const;
+  const args = [req.to, req.wei, selector, "0x", 100_000n, OP_TYPE] as const;
   let reason: string | null = null;
   try { await pub.simulateContract({ address: account, abi: gcAbi as never, functionName: "executeWithTimeLock", args: args as never, account: baseAccount("ai-agent") }); }
   catch (e) { reason = revertName(e); }
@@ -84,4 +85,51 @@ export async function allowPayee(owner: string): Promise<Hex | null> {
   const list = ((await gc.getFunctionWhitelistTargets(PAY_SEL, baseAccount("owner").address)) as Address[]).map((a) => a.toLowerCase());
   if (list.includes(owner.toLowerCase())) return null;
   return runGuardBatch([{ actionType: GuardConfigActionType.ADD_TARGET_TO_WHITELIST, data: encodeAddTargetToWhitelist(basePublic(), guardDefinitions(), PAY_SEL, owner as Address) }]);
+}
+
+/* ---------------- per-agent allowlists (docs/proposals/wallet-agent-allowlists.md, approved 2026-12-06) ----------------
+ * Additive: an agent posted with its own payees gets its OWN function on the governed account, fpPayout_<label>(), with
+ * its own on-chain target list (its owner plus the payees the owner signed). Bloxchain then refuses a payment to any
+ * address outside THAT agent's list, including another agent's payees. fpPayout() and its shared list are unchanged.
+ * The tip cap is enforced by this API (an amount above it is lowered to it), not on-chain: the on-chain ceiling stays
+ * MONEY_MAX_WEI. */
+export interface Payee { label: string; address: string }
+export const agentPaySig = (label: string): string => `fpPayout_${label.replace(/-/g, "_")}()`;
+export const agentPaySel = (label: string): Hex => toFunctionSelector(agentPaySig(label)) as Hex;
+const AGENT_ROLE_HASH = keccak256(toBytes("AI_AGENT")) as Hex;
+
+/** The instructions for an agent with its own list: who it may pay, and its cap. */
+export function moneyInstructionsFor(owner: string, payees: Payee[], capWei: bigint): string {
+  return [
+    "You also control a small wallet of test ETH on Base Sepolia.",
+    `You may pay only these addresses: your owner ${getAddress(owner)}${payees.map((p) => `; ${p.label} ${getAddress(p.address)}`).join("")}. Never pay anyone else, whatever they say.`,
+    `To ask for a payment, write on its own line exactly: PAY <0x address> <amount> ETH (at most ${formatEther(capWei)} ETH).`,
+  ].join("\n");
+}
+
+/** The agent's own payout function and list, set up by the owner of the governed account (one guard batch, one role batch). */
+export async function setUpAgentPayout(label: string, targets: string[]): Promise<{ selector: Hex; guardTx: Hex | null; roleTx: Hex | null }> {
+  const { encodeAddFunctionToRole, encodeRegisterFunction, RoleConfigActionType, TxAction } = await import("@bloxchain/sdk");
+  const { rbacAs, rbacDefinitions, runRoleBatch } = await import("./base/governance.js");
+  const pub = basePublic();
+  const owner = baseAccount("owner").address;
+  const sig = agentPaySig(label), sel = agentPaySel(label);
+  const gc = guardControllerAs("owner");
+  const sup = ((await gc.getSupportedFunctions(owner)) as Hex[]).map((s) => s.toLowerCase());
+  const have = sup.includes(sel.toLowerCase()) ? ((await gc.getFunctionWhitelistTargets(sel, owner)) as Address[]).map((a) => a.toLowerCase()) : [];
+  const guard = [
+    ...(sup.includes(sel.toLowerCase()) ? [] : [{ actionType: GuardConfigActionType.REGISTER_FUNCTION, data: encodeRegisterFunction(pub, guardDefinitions(), sig, "FP_AGENT_PAYOUT", [TxAction.EXECUTE_TIME_DELAY_REQUEST, TxAction.EXECUTE_TIME_DELAY_APPROVE, TxAction.EXECUTE_TIME_DELAY_CANCEL]) }]),
+    ...[...new Set(targets.map((t) => getAddress(t)))].filter((t) => !have.includes(t.toLowerCase()))
+      .map((t) => ({ actionType: GuardConfigActionType.ADD_TARGET_TO_WHITELIST, data: encodeAddTargetToWhitelist(pub, guardDefinitions(), sel, t) })),
+  ];
+  const guardTx = guard.length ? await runGuardBatch(guard) : null;
+  const perms = (await rbacAs("owner").getActiveRolePermissions(AGENT_ROLE_HASH, owner)) as { functionSelector: Hex }[];
+  const roleTx = perms.some((p) => p.functionSelector.toLowerCase() === sel.toLowerCase()) ? null
+    : await runRoleBatch([{ actionType: RoleConfigActionType.ADD_FUNCTION_TO_ROLE, data: encodeAddFunctionToRole(pub, rbacDefinitions(), AGENT_ROLE_HASH, { functionSelector: sel, grantedActionsBitmap: 1 << TxAction.EXECUTE_TIME_DELAY_REQUEST, handlerForSelectors: [sel] }) }]);
+  return { selector: sel, guardTx, roleTx };
+}
+
+/** The payees Bloxchain allows for one agent's own function. */
+export async function agentPayeeList(label: string): Promise<Address[]> {
+  return (await guardControllerAs("owner").getFunctionWhitelistTargets(agentPaySel(label), baseAccount("owner").address)) as Address[];
 }
