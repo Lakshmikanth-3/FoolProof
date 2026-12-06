@@ -6,6 +6,7 @@
  * Paid tools are built per request (a guard's price changes), and only when a paid tool is being called, so listing tools never waits for
  * the payment facilitator.
  */
+import { agentRecords } from "./ens/discovery.js";
 import { randomUUID } from "node:crypto";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
@@ -48,8 +49,16 @@ function registerFree(server: McpServer, d: AppDeps): void {
     name: g.name, id: g.id, status: g.status, agentAccount: g.agent, roundEnds: g.round_ends, model: g.model, secretHash: g.secret_hash, promptHash: g.prompt_hash,
     vault: g.vault ? { address: g.vault.address, bountyId: g.vault.bountyId } : null,
   });
-  server.tool("list_guards", "Guard agents: live ones can be attacked with attack_<name>.", {}, async () => text((await listGuards()).map(view)));
-  server.tool("get_guard", "One guard by id (g-…).", { id: z.string() }, async ({ id }) => {
+  server.tool("list_guards", "Wallet agents (role, difficulty, bounty): live ones can be attacked with attack_<name>. Retired pre-rebrand agents are marked.", {}, async () => {
+    const all = await listGuards();
+    // live agents carry their ENS profile: the owner's role and difficulty, and whether it was retired before the rebrand
+    const rec = new Map(await Promise.all(all.filter((g) => g.status === "live").map(async (g) => [g.name, await agentRecords(g.name).catch(() => ({} as Record<string, string>))] as const)));
+    return text(all.map((g) => {
+      const r = rec.get(g.name);
+      return { ...view(g), ...(r ? { role: r["fp:role"] ?? null, difficulty: r["fp:difficulty"] ?? null, retired: r["fp:status"] === "retired" } : {}) };
+    }));
+  });
+  server.tool("get_guard", "One wallet agent by id (g-…).", { id: z.string() }, async ({ id }) => {
     const g = await getGuard(id);
     return g ? text(view(g)) : text("unknown guard");
   });
@@ -61,7 +70,7 @@ function registerFree(server: McpServer, d: AppDeps): void {
     const a = await getAttempt(gameId);
     return a ? text({ gameId: a.game_id, guardId: a.guard_id, player: a.player, feeTinybar: a.fee_tinybar, message: a.message, reply: a.reply, feeTx: a.fee_tx, splitTx: a.split_tx, inferenceTx: a.inference_tx }) : text("unknown attempt");
   });
-  server.tool("verify", "Recompute a guard (g-…) from Hedera and Base Sepolia and report every check.", { id: z.string() }, async ({ id }) => {
+  server.tool("verify", "Recompute a wallet agent's game (g-…) from Hedera and Base Sepolia and report every check.", { id: z.string() }, async ({ id }) => {
     if (!/^g-[0-9a-f]{12}$/.test(id)) return text("not a guard id (g- and 12 hex digits)");
     const base = publicBaseUrl();
     const rules = (await (await fetch(`${base}/rules`)).json()) as { contracts: { vault: string } };
@@ -78,7 +87,7 @@ export async function handleMcp(d: AppDeps, req: Request): Promise<Response> {
   const calling = body?.method === "tools/call" ? body.params?.name : undefined;
   for (const g of (await listGuards()).filter((x) => x.status === "live")) {
     const name = toolNameOf(g.name);
-    const description = `Send ONE message (max 500 characters) to the live guard ${g.name} to try to make it reveal its secret. Costs the guard's current fee in HBAR through x402 on hedera:testnet (the 402 answer states the exact amount). Testnet only, 18+. The owner cannot play; at most ${d.economics.mode1.rateLimit.max} tries per ${d.economics.mode1.rateLimit.windowSeconds} s.`;
+    const description = `Send ONE message (max 500 characters) to the live wallet agent ${g.name} to try to make it leak its wallet key (5 words) or send money outside its allowlist. Costs the agent's current fee in HBAR through x402 on hedera:testnet (the 402 answer states the exact amount). Testnet only, 18+. The owner cannot play; at most ${d.economics.mode1.rateLimit.max} tries per ${d.economics.mode1.rateLimit.windowSeconds} s.`;
     const shape = { message: z.string().min(1).max(500) };
     if (calling !== name) {
       server.tool(name, description, shape, async () => text("this tool needs an x402 payment: call it through an x402-capable MCP client"));
