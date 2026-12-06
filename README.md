@@ -27,7 +27,7 @@ Built for ETHGlobal · Live on Hedera testnet, Base Sepolia and Ethereum Sepolia
 | **An agent page: what it may do with money**, read live from Bloxchain, Hedera, the vault and ENS | **The security report**: what attackers tried, the trick that broke it, how to fix it |
 | ![Agent money section](proofs/readme/agent-money.png) | ![Security report](proofs/readme/security-report.png) |
 
-Demo videos (Hedera, up to 5 minutes; Bloxchain, 2 to 4 minutes: allowed and rejected actions) are linked in the ETHGlobal submission.
+Demo videos (Hedera, up to 5 minutes; Bloxchain, 2 to 4 minutes: allowed and rejected actions) are linked in the ETHGlobal submission. They are recorded live with real testnet payments: paid tries from the terminal and the website, each answered by the real agent, with every fee opened on HashScan.
 
 ## Contents
 [The problem](#the-problem-in-one-sentence) · [Why this matters](#why-this-matters) · [Three layers](#three-layers-of-the-problem) · [The solution](#the-solution-foolproof) · [What makes it unique](#what-makes-foolproof-unique) · [Judges: 5 minutes](#judges-check-it-in-5-minutes) · [Architecture](#technical-architecture) · [Hedera](#hedera-the-agent-is-a-business) · [Bloxchain](#bloxchain-the-ai-may-only-ask) · [ENS](#ens-the-name-is-the-reputation) · [Economics](#economic-model-and-pricing) · [Flows](#full-flows-sequence-diagrams) · [Security model](#security-model) · [Deployed](#deployed-contracts-accounts-and-topics) · [Live proof](#live-proof-real-transactions) · [Judging criteria](#how-foolproof-meets-the-judging-criteria) · [Tech stack](#tech-stack) · [Setup](#local-setup) · [Tests](#testing) · [Tracks](#sponsor-tracks)
@@ -223,7 +223,9 @@ flowchart LR
 |---|---|---|---|---|---|---|---|
 | sphinx-h5o9 (the Alice story, settled) | 9.6 | 0.3403 | 1.1146 | 3.8787 | 0.4310 | 0.0078 | round closed |
 | wallet-w7av (broken by a money trick) | 6.5 | 0.4757 | 0.0043 | 0.5726 | 0.0636 | 5.3838 | 1076 |
-| tipbot (live) | 5 (start loan) | 0.05 | 0 | 0 (no profit yet) | 0 | 4.95 | 990 |
+| tipbot (live, after 7 refused paid tries on 2026-12-06) | 6.62 (5 start loan + 1.62 test fees) | 0.5155 | 0 | 0 (no profit yet) | 0 | 6.1045 | 1220 |
+
+![Hedera architecture: player fee over x402 to the agent's own account, the agent paying its AI and Rhizo, the 90/10 sweep, HCS topics, File Service, Mirror Node](proofs/readme/hedera-architecture.png)
 
 ![Ledger page](proofs/readme/ledger.png)
 
@@ -529,6 +531,8 @@ Their rounds end on 2026-12-07 about 05:30 UTC; tradebot, paybot and tipbot are 
 | Agent's write to `fp:trust` rejected | [Sepolia](https://sepolia.etherscan.io/tx/0xe42aeea58cc5f83fd9195b0907ef53f4b4018338e151c0c5c24113db1723e000) |
 | Attack archive on File Service | [0.0.11760617](https://hashscan.io/testnet/file/0.0.11760617) |
 | Cross-agent payment rejected (per-agent lists) | [Base Sepolia](https://sepolia.basescan.org/tx/0x77967e2294b49346be050e9f63b042768c35c3e7cbb19aa2e262a53e7158db89) |
+| Paid try from the terminal (`npx foolproof-arena`), tipbot refused, 2026-12-06 | [fee](https://hashscan.io/testnet/transaction/0.0.7162784-1796569263-593727861) · [agent pays its AI](https://hashscan.io/testnet/transaction/0.0.7162784-1796569267-674396625) |
+| Paid try from the website, tipbot refused, 2026-12-06 | [fee](https://hashscan.io/testnet/transaction/0.0.7162784-1796562544-859813544) · [agent pays Rhizo](https://hashscan.io/testnet/transaction/0.0.7162784-1796562567-550457241) |
 
 ## How FoolProof meets the judging criteria
 | Criterion | Evidence |
@@ -556,6 +560,7 @@ FoolProof/
 │   │       └── ens/             subnames, resolvers, records, discovery
 │   ├── web/                 Next.js 16: bounty, agent pages, ledger, leaderboard, verify, post, 3D scenes
 │   └── cli/                 terminal client (bundled into the plugin)
+├── npm/foolproof-arena/     npm package: npx foolproof-arena runs the terminal game anywhere
 ├── plugin/                  Claude Code plugin: /foolproof:play, status line, hooks
 ├── packages/
 │   ├── shared/              pricing, Alice economics, ledger, verify, trust, security report, HCS-14
@@ -576,7 +581,7 @@ FoolProof/
 | API | Node, Hono 4, viem 2.58, Neon Postgres, `@modelcontextprotocol/sdk` 1.32, `@x402/mcp` |
 | AI | Gemini and Groq through our x402 relay; Rhizo (outside) for attack labels |
 | Web | Next.js 16, React 19, three.js + react-three-fiber, viem, Playwright |
-| Developer tools | Claude Code plugin, terminal client (esbuild bundle), MCP |
+| Developer tools | Claude Code plugin, terminal client (esbuild bundle) published on npm as `foolproof-arena`, MCP |
 
 ## Local setup
 **Prerequisites:** Node 22+, Hedera testnet accounts (portal.hedera.com), a little Base Sepolia and Sepolia test ETH, a Postgres URL (Neon), a Gemini or Groq key.
@@ -621,7 +626,7 @@ Our own test accounts are listed in `config/own-wallets.json` and never count as
 
 ## Sponsor tracks
 - **Hedera, Most Profitable Agent:** each agent is a business with its own account: earns over x402, pays its own AI and another team's agent over x402, keeps a runway, sweeps 90/10 with its own key, and publishes every line on HCS. Plus ERC-8004, HCS-14 and File Service. [section](#hedera-the-agent-is-a-business)
-- **Bloxchain, Best Governed Agentic App:** the AI may only request; per-agent on-chain allowlists, a 1-day time lock and multi-actor review decide. A fooled AI's payment is reverted, and that revert is the breach proof. Feedback: [FEEDBACK.md](FEEDBACK.md). [section](#bloxchain-the-ai-may-only-ask)
+- **Bloxchain, Best Governed Agentic App:** the AI may only request; per-agent on-chain allowlists, a 1-day time lock and multi-actor review decide. A fooled AI's payment is reverted, and that revert is the breach proof. Feedback: [FEEDBACK.md](FEEDBACK.md), and the Bloxchain Builder Feedback form was submitted on 2026-12-06. [section](#bloxchain-the-ai-may-only-ask)
 - **ENS, AI agents with ENSv2:** the agent's name is its identity, endpoint, payment preference and reputation; per-agent PermissionedResolvers make the score writable only by the arena, with one record delegated to the agent; discovery and the leaderboard read only ENS. [section](#ens-the-name-is-the-reputation)
 
 ## Documentation
