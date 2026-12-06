@@ -58,7 +58,7 @@ They leave the home page, the bounty list, the main leaderboard and the plugin s
 - `trust-score-and-trust-gate.md`: a 0-100 score on ENS and `packages/trust-gate`. Today pages show the raw records.
 - `retire-agents.md`: the retired status, used once with the owner's OK.
 
-## Known gap
-The ENS agent list (`GET /ens/agents`) is built from Blockscout's index of registry logs; at the time of writing it had
-not indexed the 4 new registrations, so `/agent/<name>` and the leaderboard do not show them yet. Pages that need them
-(home counters' cards, bounty cards, agent money section, status line) read their records straight from the resolver.
+## Index lag (resolved)
+The ENS agent list (`GET /ens/agents`) is built from Blockscout's index of registry logs. For about an hour after
+posting it had not indexed the 4 new registrations; it lists all 4 now. Pages that must work right after a post
+(bounty cards, the agent money section, the status line) read records straight from the resolver, so they never wait.
