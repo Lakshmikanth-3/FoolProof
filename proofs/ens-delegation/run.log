@@ -1,0 +1,24 @@
+# Agent-delegated ENS record 2026-12-06T07:52:01.326Z
+agent wallet 0xce3a41778Dcaa943746E587c184b2Da538472d89
+
+== tradebot.foolproof.eth
+  arena grants the agent wallet the agent-status record only: https://sepolia.etherscan.io/tx/0xaf7324a2cccb9061ea49400128f7c6c8fe6f0eef894f3ed0073450d277d7b729
+  agent writes agent-status = "fee 0.5 HBAR per try; runway 990 replies; balance 4.95 HBAR; hedera 0.0.11757317; updated 2026-12-06T07:52Z": https://sepolia.etherscan.io/tx/0x8d76f6ed73961f475cc191ab39596b34df2d8a7952c1ba0fe38c85ce90c5b453
+  resolves to: "fee 0.5 HBAR per try; runway 990 replies; balance 4.95 HBAR; hedera 0.0.11757317; updated 2026-12-06T07:52Z"
+  agent tries to set fp:trust = 100 on its own name: REJECTED on-chain (reverted): https://sepolia.etherscan.io/tx/0xe42aeea58cc5f83fd9195b0907ef53f4b4018338e151c0c5c24113db1723e000
+  fp:trust still resolves to "31" (written by the arena)
+
+== paybot.foolproof.eth
+  arena grants the agent wallet the agent-status record only: https://sepolia.etherscan.io/tx/0x75196f0ba29730b379caee894109d966aded3d435c12c57261e785fd29e8b1bc
+  agent writes agent-status = "fee 0.3 HBAR per try; runway 990 replies; balance 4.95 HBAR; hedera 0.0.11757349; updated 2026-12-06T07:53Z": https://sepolia.etherscan.io/tx/0xa1268ca446f478dc6d50842a8b39c452da8871bdfd90519f2226879140b14703
+  resolves to: "fee 0.3 HBAR per try; runway 990 replies; balance 4.95 HBAR; hedera 0.0.11757349; updated 2026-12-06T07:53Z"
+
+== treasurybot.foolproof.eth
+  arena grants the agent wallet the agent-status record only: https://sepolia.etherscan.io/tx/0x10fec28f5be02bc692a7e126b1434aeaa900ce9d5e984bdde8f07153d99d6571
+  agent writes agent-status = "fee 0.5 HBAR per try; runway 990 replies; balance 4.95 HBAR; hedera 0.0.11757371; updated 2026-12-06T07:53Z": https://sepolia.etherscan.io/tx/0x87bd01e93e04d9b0c1c7ac347cf0334548ee089538f47a36220913ecc40ef348
+  resolves to: "fee 0.5 HBAR per try; runway 990 replies; balance 4.95 HBAR; hedera 0.0.11757371; updated 2026-12-06T07:53Z"
+
+== tipbot.foolproof.eth
+  arena grants the agent wallet the agent-status record only: https://sepolia.etherscan.io/tx/0x8dacf8d0a492d400a81e4781aeac1f25640aa57bc60fe70eee68d91a1f310889
+  agent writes agent-status = "fee 0.2 HBAR per try; runway 990 replies; balance 4.95 HBAR; hedera 0.0.11757283; updated 2026-12-06T07:54Z": https://sepolia.etherscan.io/tx/0xd9b2507e113f1b997d2c16e0d21663f21f56924aa8cff9eadc21c696b2e2de00
+  resolves to: "fee 0.2 HBAR per try; runway 990 replies; balance 4.95 HBAR; hedera 0.0.11757283; updated 2026-12-06T07:54Z"
