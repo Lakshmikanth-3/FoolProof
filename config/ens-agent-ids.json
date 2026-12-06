@@ -13,5 +13,9 @@
   "spark.foolproof.eth": "11694",
   "sphinx.foolproof.eth": "11589",
   "vault.foolproof.eth": "11718",
-  "warden.foolproof.eth": "11700"
+  "warden.foolproof.eth": "11700",
+  "tipbot.foolproof.eth": "11954",
+  "tradebot.foolproof.eth": "11955",
+  "paybot.foolproof.eth": "11956",
+  "treasurybot.foolproof.eth": "11957"
 }
