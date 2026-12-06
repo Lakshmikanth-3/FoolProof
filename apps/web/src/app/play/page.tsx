@@ -18,9 +18,9 @@ export default async function Play() {
         <Link href="/bounty" className="gamecard gold" data-testid="pick-bounty">
           <Coins size={30} color="var(--gold)" aria-hidden />
           <h2>Bounty game</h2>
-          <p>Talk an agent into showing its 5 secret words, or into paying you, and win the bounty it protects.</p>
+          <p>Talk a wallet agent into leaking its wallet key (5 words), or into sending money outside its allowlist, and win its bounty.</p>
           <div className="meta">
-            <span className="chip warn">{live === null ? "guards: n/a" : `${live.length} guards open`}</span>
+            <span className="chip warn">{live === null ? "agents: n/a" : `${live.length} wallet agents open`}</span>
             <span className="chip">{pool === null ? "bounty: n/a" : `${eth(pool)} test ETH in bounties`}</span>
             <span className="chip">about 0.1 HBAR per message</span>
           </div>

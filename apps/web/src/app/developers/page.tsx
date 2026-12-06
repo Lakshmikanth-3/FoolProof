@@ -6,7 +6,7 @@ export default function Developers() {
   return (
     <>
       <h1>Developer studio</h1>
-      <p className="lead">Play while Claude Code works, or let your own agent attack the guards.</p>
+      <p className="lead">Play while Claude Code works, or let your own agent attack the wallet agents.</p>
       <DevRoom />
       <div className="grid g2" style={{ marginTop: 16 }}>
         <div className="card">

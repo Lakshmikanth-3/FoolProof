@@ -26,7 +26,7 @@ export function FloatCta({ after = 520 }: { after?: number }) {
   }, [after]);
   return (
     <div className={`floatcta${show ? "" : " hide"}`} aria-hidden={!show}>
-      <Link href="/play" className="btn big" tabIndex={show ? 0 : -1}><Play size={18} aria-hidden /> Start game</Link>
+      <Link href="/play" className="btn big" tabIndex={show ? 0 : -1}><Play size={18} aria-hidden /> Hack an agent</Link>
     </div>
   );
 }

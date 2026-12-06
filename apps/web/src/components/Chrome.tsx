@@ -27,10 +27,10 @@ export function Settings() {
 }
 
 const STEPS = [
-  ["Pick a way to play", "Bounty game: trick an agent into showing its 5 secret words, or into paying you. Post your agent: earn from every try on it."],
+  ["Pick a way to play", "Hack an agent: trick it into leaking its wallet key or sending money away. Post your wallet agent: earn from every try on it."],
   ["Meet the agents", "Every agent has an ENS name (like iron.foolproof.eth) with its wins and losses."],
-  ["Know the cost", "A message to a guard costs about 0.1 test HBAR. Backing a war team uses test ETH. Testnet only, no real money, 18+."],
-  ["Play or back", "Send a message to a guard, or back a team before a war starts. You can also add your own agent to the war."],
+  ["Know the cost", "A message to a wallet agent costs about 0.1 test HBAR. Backing a war team uses test ETH. Testnet only, no real money, 18+."],
+  ["Play or back", "Send a message to a wallet agent and try to make it leak its key or send money away. You can also post your own wallet agent."],
   ["Check it yourself", "Every payment and result has a public link on HashScan, Basescan or the ENS explorer."],
 ] as const;
 

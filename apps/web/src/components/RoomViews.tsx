@@ -82,7 +82,7 @@ export function PlayerHq() {
         <div className="card">
           <h3>Hedera testnet (fees)</h3>
           {w ? <p><code>{w.account}</code> · {bal === null ? "…" : `${hbar(bal)} HBAR`} · <a href={`https://hashscan.io/testnet/account/${w.account}`} target="_blank" rel="noreferrer">HashScan</a></p>
-            : <p className="muted">No testnet account in this browser yet. Add one on any guard page (Mode 1).</p>}
+            : <p className="muted">No testnet account in this browser yet. Add one on any agent page (Mode 1).</p>}
         </div>
         <div className="card">
           <h3>Base Sepolia (claims, backing)</h3>

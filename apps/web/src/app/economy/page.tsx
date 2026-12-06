@@ -15,16 +15,16 @@ export default async function Economy() {
     return (
       <>
         <h1>Money factory</h1>
-        <p className="lead">Each guard robot has its own Hedera account. It earns from every failed try and pays for its own AI from those earnings.</p>
+        <p className="lead">Each wallet agent has its own Hedera account. It earns from every failed try and pays for its own AI from those earnings.</p>
         <FactoryRoom split={rules.mode1.splitBps} />
         <div className="grid g2" style={{ marginTop: 16 }}>
           <SplitCalculator split={rules.mode1.splitBps} />
           <div className="card"><h3>How a try is paid</h3><p className="muted">You pay through x402 on Hedera testnet. The split is sent on Hedera, the bounty share is added to the Base Sepolia vault (labelled rate {rules.weiPerHbar} wei per HBAR). Each AI reply costs the guard {hbar(rules.relayPriceTinybar)} HBAR, paid to the AI relay.</p></div>
         </div>
-        <h2>Real numbers per guard</h2>
+        <h2>Real numbers per agent</h2>
         <p className="muted small">From the Hedera Mirror Node. Payments from our own test wallets and faucet top-ups are shown but never counted as revenue.</p>
         <table>
-          <thead><tr><th>Guard</th><th>Outside revenue</th><th>Own wallets (excluded)</th><th>AI cost</th><th>Network fees</th><th>Profit</th><th>Balance</th><th>Runway (replies)</th><th>Ledger topic</th></tr></thead>
+          <thead><tr><th>Agent</th><th>Outside revenue</th><th>Own wallets (excluded)</th><th>AI cost</th><th>Network fees</th><th>Profit</th><th>Balance</th><th>Runway (replies)</th><th>Ledger topic</th></tr></thead>
           <tbody>{ledgers.map(({ name, l }) => (
             <tr key={l.agent}>
               <td><Link href={`/agent/${name}`}>{name}</Link><div className="small muted">{l.agent}</div></td>

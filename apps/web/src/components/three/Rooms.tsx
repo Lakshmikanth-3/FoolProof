@@ -38,18 +38,18 @@ export function FactoryScene({ split }: { split: { pool: number; agent: number; 
   const start: [number, number, number] = [-6, 1.4, 2.5];
   const hub: [number, number, number] = [0, 1.4, 1.5];
   return (
-    <Stage shot={{ pos: [0, 5.5, 11], look: [0, 1, 0] }} label="Money factory: a fee splits into bounty, guard and house bins" fallback={<p>Fee split: bounty {split.pool / 100}%, guard {split.agent / 100}%, house {split.house / 100}%.</p>} height={440}>
+    <Stage shot={{ pos: [0, 5.5, 11], look: [0, 1, 0] }} label="Money factory: a fee splits into bounty, agent and house bins" fallback={<p>Fee split: bounty {split.pool / 100}%, guard {split.agent / 100}%, house {split.house / 100}%.</p>} height={440}>
       <StudioLights /><Floor />
       <mesh position={[-3, 0.6, 2]} rotation={[0, 0.15, 0]} receiveShadow><boxGeometry args={[6.4, 0.25, 0.9]} /><meshStandardMaterial color="#211A70" /></mesh>
       <Bin x={-3.2} color="#FFE28C" label={`Bounty ${split.pool / 100}%`} h={split.pool / 4000} />
-      <Bin x={0} color="#92EAF3" label={`Guard ${split.agent / 100}%`} h={split.agent / 4000} />
+      <Bin x={0} color="#92EAF3" label={`Agent ${split.agent / 100}%`} h={split.agent / 4000} />
       <Bin x={3.2} color="#FF86D5" label={`House ${split.house / 100}%`} h={split.house / 4000} />
       {[0, 0.33, 0.66].map((o) => <Coin key={o} path={[start, hub, [-3.2, 1.4, -1]]} speed={0.25} offset={o} />)}
       {[0.1, 0.45].map((o) => <Coin key={o} path={[start, hub, [0, 1.4, -1]]} speed={0.25} offset={o} />)}
       <Coin path={[start, hub, [3.2, 1.4, -1]]} speed={0.25} offset={0.8} />
       {/* the guard pays the AI relay from its own bin */}
       <Coin path={[[0, 1.6, -1], [3.5, 1.6, 2.5], [6, 1.4, 2.5]]} speed={0.18} offset={0.2} />
-      <Robot name="iron" label="guard pays its own AI" mood="talk" position={[4.2, 0, 3.6]} rotation={-0.6} />
+      <Robot name="iron" label="agent pays its own AI" mood="talk" position={[4.2, 0, 3.6]} rotation={-0.6} />
       <RoundedBox args={[1.2, 1.6, 1]} radius={0.1} position={[6.2, 0.8, 2.5]} castShadow><meshStandardMaterial color="#8DE6BD" /></RoundedBox>
       <Label p={[6.2, 2.1, 2.5]}>AI relay (x402)</Label>
       <Robot name="host" label="fee in" mood="wave" position={[-6.4, 0, 3.6]} rotation={0.6} seed={2} />

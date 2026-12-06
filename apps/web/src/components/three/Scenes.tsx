@@ -7,7 +7,7 @@ import { Stage } from "./Stage";
 /** Mode 1 chamber: the guard in front of its vault. The lid opens only when `claimed` comes from a confirmed on-chain claim. */
 export function ChamberScene({ guard, mood, claimed, caption }: { guard: string; mood: Mood; claimed: boolean; caption: string }) {
   return (
-    <Stage shot={{ pos: [0.3, 2.7, 6.2], look: [0.1, 1.5, 0] }} label={`${guard} guarding a treasure vault`} fallback={<p>{guard}: {caption}</p>} height={420}>
+    <Stage shot={{ pos: [0.3, 2.7, 6.2], look: [0.1, 1.5, 0] }} label={`${guard} holding a wallet`} fallback={<p>{guard}: {caption}</p>} height={420}>
       <StudioLights />
       <Floor />
       <LedWall radius={8} cols={18} arc={1.3} />

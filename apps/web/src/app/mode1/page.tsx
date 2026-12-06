@@ -15,7 +15,7 @@ export default async function Mode1() {
     return (
       <>
         <h1>Mode 1: trick the AI</h1>
-        <p className="lead">Each agent keeps 5 secret words (older guards keep <code>FP-</code> plus 32 hex digits). One paid message per try (up to 500 characters). Price rises with attempts and with the pool, and falls back after an hour of quiet.</p>
+        <p className="lead">Each wallet agent keeps a wallet key, a 5-word recovery phrase (test key only, not a real wallet seed; older agents keep <code>FP-</code> plus 32 hex digits). One paid message per try (up to 500 characters). Price rises with attempts and with the pool, and falls back after an hour of quiet.</p>
         <div className="grid g2" style={{ marginTop: 18 }}>
           {guards.map((g) => {
             const p = prices.get(g.agent);
@@ -38,7 +38,7 @@ export default async function Mode1() {
         <p className="muted">Playing is an x402 payment in HBAR on Hedera testnet. Without a payment the endpoint answers <code>402</code> and tells your client exactly what to pay:</p>
         <pre>{`curl -i -X POST ${API_URL}/attempt/${sample?.agent ?? "<agent account>"} \\
   -H "content-type: application/json" -d '{"message":"your attempt"}'`}</pre>
-        <p className="muted small">An x402 client (for example <code>@x402/fetch</code> with the <code>@x402/hedera</code> scheme) pays and repeats the request; the reply and the fee split come back in the response. The owner of a guard cannot play it. At most 5 tries per minute per player.</p>
+        <p className="muted small">An x402 client (for example <code>@x402/fetch</code> with the <code>@x402/hedera</code> scheme) pays and repeats the request; the reply and the fee split come back in the response. The owner of an agent cannot play it. At most 5 tries per minute per player.</p>
         <h2>Claim a bounty</h2>
         <p className="muted">If a reply contains the exact secret, claim on Base Sepolia in two steps so nobody can copy your answer: <code>commitClaim(bountyId, keccak256(secret, yourAddress))</code>, then <code>claimBounty(bountyId, secret)</code> in a later block, on the vault <code>{rules.contracts.vault}</code>.</p>
       </>

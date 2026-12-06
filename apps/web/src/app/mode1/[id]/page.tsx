@@ -16,7 +16,7 @@ export default async function GuardPage({ params }: { params: Promise<{ id: stri
     return (
       <>
         <h1>{g.name}.foolproof.eth <Chip tone={g.status === "live" ? "live" : undefined}>{g.status}</Chip></h1>
-        <p className="muted">Guard <code>{g.id}</code> · <Link href={`/agent/${g.name}`}>ENS profile</Link> · <Link href={`/verify?id=${g.id}`}>Verify this guard</Link></p>
+        <p className="muted">Wallet agent <code>{g.id}</code> · <Link href={`/agent/${g.name}`}>ENS profile</Link> · <Link href={`/verify?id=${g.id}`}>Verify this agent</Link></p>
         <GuardStage g={{ name: g.name, agent: g.agent, live: g.status === "live", feeTinybar: price?.feeTinybar ?? null, vault: g.vault ? { address: g.vault.address, bountyId: g.vault.bountyId } : null }} />
         {g.status === "broken" && g.vault && <BreachTimeline guard={{ id: g.id, agent: g.agent, vault: { address: g.vault.address, bountyId: g.vault.bountyId, bountyTx: g.vault.bountyTx } }} topics={{ commits: rules.topics.commits, results: rules.topics.results }} />}
         <div className="card">

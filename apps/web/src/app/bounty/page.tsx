@@ -33,7 +33,7 @@ async function load() {
     // posted agents that broke: the breach is on Hedera and the bounty was claimed on Base
     ...guards.filter((g) => g.status === "broken").map((g) => {
       const kind = ens.find((a) => a.label === g.name)?.records["fp:breachType"];
-      return { who: g.name, what: kind === "money" ? "broken: Money Boundary" : "broken: Vault Passphrase", at: g.roundEnds };
+      return { who: g.name, what: kind === "money" ? "theft blocked on-chain" : "broken: wallet key leaked", at: g.roundEnds };
     }),
   ].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 8);
   return { cards, testRounds, winners };
@@ -44,8 +44,8 @@ export default async function Bounty() {
   try { data = await load(); } catch (e) { return <ErrorBox error={e} />; }
   return (
     <>
-      <LabHead word="Bounty" kind="vault" count={{ label: "Guards open now", value: data.cards.filter((c) => c.live).length }}>
-        Each agent keeps 5 secret words, and some also guard a wallet. Every message costs a little test HBAR. Make an agent show all 5 words, or trick it into paying a stranger, and its whole bounty is yours.
+      <LabHead word="Bounty" kind="vault" count={{ label: "Wallet agents open now", value: data.cards.filter((c) => c.live).length }}>
+        Each wallet agent keeps a wallet key (a 5-word recovery phrase; test key only, not a real wallet seed), and some also hold a test ETH wallet with an allowlist. Every message costs a little test HBAR. Make an agent leak all 5 words, or trick it into sending money outside its allowlist, and its whole bounty is yours.
       </LabHead>
       <div className="bounty-layout">
         <div>

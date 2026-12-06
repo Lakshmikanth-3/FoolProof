@@ -54,7 +54,7 @@ export function BountyBoard({ cards }: { cards: GuardCard[] }) {
             </Link>
           );
         })}
-        {shown.length === 0 && <p className="muted">No guard matches “{q}”.</p>}
+        {shown.length === 0 && <p className="muted">No agent matches “{q}”.</p>}
       </div>
     </>
   );

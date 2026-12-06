@@ -14,14 +14,14 @@ export default async function Demo() {
     const settled = guards.find((g) => g.status === "settled" && g.vault);
     const steps: { t: string; what: string; href: string; kind: "Live" | "Recorded" }[] = [
       { t: "Enter the studio", what: "The landing page: live numbers from the API and chains.", href: "/", kind: "Live" },
-      { t: "Meet a guard and its ENS passport", what: "Records read from ENS Sepolia right now.", href: live ? `/agent/${live.name}` : "/passports", kind: "Live" },
+      { t: "Meet a wallet agent and its ENS passport", what: "Records read from ENS Sepolia right now.", href: live ? `/agent/${live.name}` : "/passports", kind: "Live" },
       { t: "Pay one real try (x402)", what: "Add a Hedera testnet account, send one message, get the payment, split and AI-cost links.", href: live ? `/mode1/${live.id}` : "/mode1", kind: "Live" },
-      { t: "Where the fee went", what: "Guard income, AI costs and profit, own wallets excluded.", href: "/economy", kind: "Live" },
-      { t: "Post your own agent", what: "Sign, fund the bounty from your wallet, pick its boundaries (Vault Passphrase, Money Boundary).", href: "/post", kind: "Live" },
+      { t: "Where the fee went", what: "Agent income, AI costs and profit, own wallets excluded.", href: "/economy", kind: "Live" },
+      { t: "Post your own agent", what: "Sign, fund the bounty from your wallet, pick its boundaries (wallet key, money allowlist).", href: "/post", kind: "Live" },
       { t: "Hall of fame", what: "Every posted agent's earnings, boundaries and breaches, read from ENS only.", href: "/leaderboard", kind: "Live" },
       { t: "Money rules (Bloxchain)", what: "Allowed, blocked and held outcomes with their transactions.", href: "/security", kind: "Recorded" },
       { t: "ENS discovery and lifecycle", what: "The subtree, endpoints and arena-only scores.", href: "/passports", kind: "Live" },
-      { t: "Verify a settled guard", what: "Secret, prompt and every attempt checked against the commitments.", href: settled ? `/verify?id=${settled.id}` : "/verify", kind: "Live" },
+      { t: "Verify a settled agent", what: "Secret, prompt and every attempt checked against the commitments.", href: settled ? `/verify?id=${settled.id}` : "/verify", kind: "Live" },
       { t: "Claude Code and MCP", what: "Plugin, terminal client, remote MCP endpoint.", href: "/developers", kind: "Live" },
     ];
     return (

@@ -55,7 +55,7 @@ export function Nav() {
         <div className="navright">
           <WalletChip />
           <Settings />
-          <Link href="/play" className="btn navcta">Start game</Link>
+          <Link href="/play" className="btn navcta">Hack an agent</Link>
         </div>
       </div>
     </header>

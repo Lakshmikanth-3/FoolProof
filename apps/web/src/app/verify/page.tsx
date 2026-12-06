@@ -12,7 +12,7 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
       <VerifyClient initialId={id ?? ""} />
       <h2>What is checked</h2>
       <ul className="muted">
-        <li><strong>Guard:</strong> the commit written on Hedera before any attempt, the same hash in the Base Sepolia vault, the reveal after the round (keccak256 of the secret and of the defense prompt), every attempt&apos;s exact 50/40/10 split and its pool share on Base, and the round-end payout.</li>
+        <li><strong>Agent:</strong> the commit written on Hedera before any attempt, the same hash in the Base Sepolia vault, the reveal after the round (keccak256 of the secret and of the defense prompt), every attempt&apos;s exact 50/40/10 split and its pool share on Base, and the round-end payout.</li>
       </ul>
     </>
   );

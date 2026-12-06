@@ -18,7 +18,7 @@ export function VerifyClient({ initialId }: { initialId: string }) {
     setChecks(null);
     setError(null);
     if (!kind) {
-      setError("Enter a guard id: g- and 12 hex digits.");
+      setError("Enter an agent id: g- and 12 hex digits.");
       return;
     }
     setBusy(true);
@@ -41,7 +41,7 @@ export function VerifyClient({ initialId }: { initialId: string }) {
     <>
       <LabRoom status={labStatus} />
       <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
-        <input className="txt" aria-label="guard id" placeholder="guard id (g-…)" value={id} onChange={(e) => setId(e.target.value)} onKeyDown={(e) => e.key === "Enter" && run()} />
+        <input className="txt" aria-label="agent id" placeholder="agent id (g-…)" value={id} onChange={(e) => setId(e.target.value)} onKeyDown={(e) => e.key === "Enter" && run()} />
         <button className="btn" onClick={run} disabled={busy}>{busy ? "Checking…" : "Verify"}</button>
       </div>
       {error && <div className="err" role="alert" style={{ marginTop: 14 }}>{error}</div>}
