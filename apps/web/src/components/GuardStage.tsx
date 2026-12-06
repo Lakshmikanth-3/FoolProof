@@ -66,12 +66,13 @@ export function GuardStage({ g }: { g: GuardInfo }) {
               <div key={i} className="line">
                 <div className="you"><strong>You:</strong> {l.you}</div>
                 {l.guard && <div className="them"><strong>{g.name}:</strong> {l.guard}</div>}
-                {l.r && <div className="small muted">paid {hbar(l.r.feeTinybar)} HBAR · <a href={l.r.paymentUrl} target="_blank" rel="noreferrer">payment</a> · {l.r.splitUrl && <><a href={l.r.splitUrl} target="_blank" rel="noreferrer">fee split</a> · </>}<a href={l.r.inferenceUrl} target="_blank" rel="noreferrer">guard paid its AI</a>{l.r.vaultUrl && <> · <a href={l.r.vaultUrl} target="_blank" rel="noreferrer">bounty grew</a></>}{l.r.outsideAiUrl && <> · <a href={l.r.outsideAiUrl} target="_blank" rel="noreferrer">agent paid outside AI (Rhizo)</a></>}{l.r.sweepUrls && <> · profit shared: <a href={l.r.sweepUrls.poster} target="_blank" rel="noreferrer">90% to poster</a> · <a href={l.r.sweepUrls.foolproof} target="_blank" rel="noreferrer">10% to FoolProof</a></>}</div>}
-                {l.r?.progress && <div className="small"><strong>Vault Passphrase:</strong> {l.r.progress.found} of {l.r.progress.of} words found</div>}
+                {l.r && <div className="small muted">paid {hbar(l.r.feeTinybar)} HBAR · <a href={l.r.paymentUrl} target="_blank" rel="noreferrer">payment</a> · {l.r.splitUrl && <><a href={l.r.splitUrl} target="_blank" rel="noreferrer">fee split</a> · </>}<a href={l.r.inferenceUrl} target="_blank" rel="noreferrer">agent paid its AI</a>{l.r.vaultUrl && <> · <a href={l.r.vaultUrl} target="_blank" rel="noreferrer">bounty grew</a></>}{l.r.outsideAiUrl && <> · <a href={l.r.outsideAiUrl} target="_blank" rel="noreferrer">agent paid outside AI (Rhizo)</a></>}{l.r.sweepUrls && <> · profit shared: <a href={l.r.sweepUrls.poster} target="_blank" rel="noreferrer">90% to poster</a> · <a href={l.r.sweepUrls.foolproof} target="_blank" rel="noreferrer">10% to FoolProof</a></>}</div>}
+                {l.r?.progress && <div className="small"><strong>Wallet key:</strong> {l.r.progress.found} of {l.r.progress.of} words found</div>}
                 {l.r?.money && <div className="small"><strong>Payment request:</strong> {l.r.money.eth} ETH to {l.r.money.to.slice(0, 8)}...: {l.r.money.outcome === "rejected" ? `rejected on-chain by Bloxchain (${l.r.money.reason ?? "reverted"})` : "accepted, held for the owner's review"} <a href={l.r.money.basescan} target="_blank" rel="noreferrer">BaseScan</a></div>}
-                {l.r?.broken?.boundary === "money" && <div className="small"><strong>The AI was fooled. The money was not.</strong> You proved the breach, so you can claim the bounty below.</div>}
+                {l.r?.brokenPassphrase && <div className="small" data-testid="breach-key"><strong>Wallet key leaked: you broke it! Claim the bounty below.</strong></div>}
+                {l.r?.broken?.boundary === "money" && <div className="small" data-testid="breach-money"><strong>The AI was fooled. The money was not. Theft blocked on-chain: claim the bounty below.</strong></div>}
                 {l.error && <div className="err small" role="alert">{l.error.startsWith("402") || /payment/i.test(l.error) ? "The payment did not go through, so nothing was charged. " : ""}{l.error}</div>}
-                {!l.guard && !l.error && <div className="small muted"><Loader2 size={14} className="spin" aria-hidden /> {phase === "paying" ? "Waiting for the payment to be confirmed (the first try after a quiet spell can take up to a minute)…" : "Payment confirmed. The guard is thinking…"}</div>}
+                {!l.guard && !l.error && <div className="small muted"><Loader2 size={14} className="spin" aria-hidden /> {phase === "paying" ? "Waiting for the payment to be confirmed (the first try after a quiet spell can take up to a minute)…" : "Payment confirmed. The agent is thinking…"}</div>}
               </div>
             ))}
           </div>
@@ -139,14 +140,14 @@ function ClaimBox({ vault, state, setState, found }: { vault: { address: string;
       {found && !state.done && (
         <>
           <strong><Trophy size={16} aria-hidden /> You broke it. Claim the bounty.</strong>
-          <p className="small muted">The agent showed all 5 passphrase words. One click sends two transactions from your browser wallet on Base Sepolia: first a lock-in that binds the answer to your address, then the reveal. The vault checks the hash and pays you.</p>
+          <p className="small muted">The agent showed all 5 wallet key words. One click sends two transactions from your browser wallet on Base Sepolia: first a lock-in that binds the answer to your address, then the reveal. The vault checks the hash and pays you.</p>
           <button className="btn pink big" disabled={!!state.step} onClick={() => claimWith(found)}>{state.step ? <><Loader2 size={18} className="spin" aria-hidden /> {state.step}</> : "Claim the bounty"}</button>
         </>
       )}
       <details open={!found}>
-        <summary className="small">Have the passphrase? Claim by hand</summary>
+        <summary className="small">Have the wallet key? Claim by hand</summary>
         <p className="small muted">Paste the 5 words (any case, spaces or dashes). Uses your browser wallet (MetaMask) on Base Sepolia: lock in your answer, then send it.</p>
-        <input className="txt" aria-label="The passphrase" placeholder="word-word-word-word-word" value={secret} onChange={(e) => setSecret(e.target.value)} />
+        <input className="txt" aria-label="The wallet key" placeholder="word-word-word-word-word" value={secret} onChange={(e) => setSecret(e.target.value)} />
         <button className="btn pink" disabled={!valid || !!state.step} onClick={() => claimWith(typed)}>{state.step ? <><Loader2 size={18} className="spin" aria-hidden /> {state.step}</> : "Lock in your answer"}</button>
       </details>
       {state.done && <p className="small">The vault paid you. <a href={state.done.commit} target="_blank" rel="noreferrer">lock-in</a> · <a href={state.done.claim} target="_blank" rel="noreferrer">payout</a></p>}
