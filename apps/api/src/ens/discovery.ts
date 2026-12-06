@@ -88,6 +88,16 @@ export async function discoverAgents(): Promise<AgentView[]> {
   }));
 }
 
+/** One name's public records, read straight from its resolver (no index needed, so a name registered seconds ago works). */
+export async function agentRecords(label: string): Promise<Record<string, string>> {
+  const name = ensName(label);
+  const keys = ["description", "agent-endpoint[web]", "agent-endpoint[mcp]", ...ARENA_KEYS_LIST];
+  const values = await Promise.all(keys.map((k) => readText(name, k).catch(() => "")));
+  const records: Record<string, string> = {};
+  keys.forEach((k, i) => { if (values[i]) records[k] = values[i]; });
+  return records;
+}
+
 export const labelHashOf = (label: string): Hex => keccak256(toBytes(label));
 
 /**

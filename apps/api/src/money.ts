@@ -73,6 +73,11 @@ export async function requestPayout(req: PayRequest): Promise<PayOutcome> {
   return { to: req.to, wei: req.wei.toString(), eth: formatEther(req.wei), tx, basescan: basescanTx(tx), outcome: r.status === "success" ? "held" : "rejected", reason: r.status === "success" ? null : reason ?? "reverted" };
 }
 
+/** The payees Bloxchain allows for fpPayout today, read from the governed account (one list, shared by every money agent). */
+export async function payeeList(): Promise<Address[]> {
+  return (await guardControllerAs("owner").getFunctionWhitelistTargets(PAY_SEL, baseAccount("owner").address)) as Address[];
+}
+
 /** The poster's wallet joins fpPayout's list when a money agent goes live (owner-signed guard batch). */
 export async function allowPayee(owner: string): Promise<Hex | null> {
   const gc = guardControllerAs("owner");

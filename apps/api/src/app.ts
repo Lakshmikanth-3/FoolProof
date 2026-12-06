@@ -47,7 +47,8 @@ import { openSecret } from "./secretbox.js";
 import { settleRound, SettleRefused } from "./settle.js";
 import { readBounty, vaultAddress, weiPerHbar } from "./base/vault.js";
 import { basescanTx, loadBaseDeployment } from "./base/chain.js";
-import { discoverAgents, ensOwnerOf } from "./ens/discovery.js";
+import { agentRecords, discoverAgents, ensOwnerOf } from "./ens/discovery.js";
+import { MONEY_MAX_WEI, PAY_SIG, payeeList } from "./money.js";
 import { readAgentRecords, readPaymentPreference, verifyOwnedAccounts, verifyRegistryLink } from "./ens/verify.js";
 import { ens, ensName } from "./ens/chain.js";
 import { EnsRefused, pruneAgent, syncPostedRecords, syncReputation } from "./ens/arena.js";
@@ -260,6 +261,16 @@ export function buildApp(d: AppDeps): Hono<Vars> {
     }
   });
 
+  app.get("/ens/records/:label", async (c) => {
+    const label = c.req.param("label");
+    if (!/^[a-z][a-z0-9-]{1,19}$/.test(label)) return c.json({ error: "not an agent label" }, 400);
+    return c.json({ name: `${label}.foolproof.eth`, records: await agentRecords(label) });
+  });
+  app.get("/money/allowlist", async (c) => c.json({
+    function: PAY_SIG, governedAccount: loadBaseDeployment().governedAccount, maxWeiPerPayment: MONEY_MAX_WEI.toString(),
+    payees: await payeeList(),
+    note: "One Bloxchain list for every money agent: a payment to any other address is rejected on-chain (TargetNotWhitelisted).",
+  }));
   app.get("/ens/agents", async (c) => c.json({ parent: "foolproof.eth", network: "sepolia", agents: (await discoverAgents()).map((a) => ({ ...a, tokenId: a.tokenId.toString() })) }));
   app.get("/ens/verify/:label", async (c) => {
     const name = ensName(c.req.param("label"));
