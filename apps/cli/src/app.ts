@@ -22,7 +22,7 @@ export async function runEffect(e: Effect, ctx: { maxTinybar: bigint }): Promise
             const r = await api.records(g.name).catch(() => ({} as Record<string, string>));
             return [g.name, { retired: r["fp:status"] === "retired", difficulty: r["fp:difficulty"] || null, role: r["fp:role"] || null }] as const;
           })));
-          const guards = all.filter((g) => !profiles[g.name]?.retired);
+          const guards = all.filter((g) => !profiles[g.name]?.retired && g.status !== "settled"); // live agents, and broken ones as examples; finished rounds stay on the ledger and leaderboard
           const prices: Record<string, string> = {};
           await Promise.all([...new Set(guards.filter((g) => g.status === "live").map((g) => g.agent))].map(async (a) => { try { prices[a] = (await api.price(a)).feeTinybar; } catch { /* no price for this agent: its card shows none, the rest still load */ } }));
           writeCache(buildCache(all, profiles, readCache()));

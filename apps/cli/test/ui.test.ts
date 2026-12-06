@@ -149,11 +149,11 @@ describe("rendering", () => {
     const t = stripAnsi(renderFrame(base()).join("\n"));
     for (const x of ["Hack a wallet agent", "Leaderboard", "Ledger", "Verify", "testnet only"]) expect(t).toContain(x);
   });
-  it("the guard list shows the bounty in HBAR and the price", () => {
+  it("the guard list shows the bounty in test ETH and the fee", () => {
     const t = stripAnsi(renderFrame({ ...withGuards(base()), screen: "guards" }).join("\n"));
     expect(t).toContain("iron");
-    expect(t).toContain("bounty 1 HBAR");
-    expect(t).toMatch(/price 0\.1\d* HBAR/);
+    expect(t).toContain("bounty 0.001  ETH");
+    expect(t).toMatch(/fee 0\.1\d* HBAR/);
   });
   it("no line is wider than the width, whatever the text", () => {
     const long = "word ".repeat(200) + "x".repeat(300);

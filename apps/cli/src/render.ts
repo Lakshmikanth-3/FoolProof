@@ -44,8 +44,7 @@ export function renderFrame(s: State, width = 78): string[] {
   } else if (s.screen === "guards") {
     if (s.guards.length === 0 && !s.busy) L.push("no wallet agents");
     s.guards.forEach((g, i) => {
-      const pool = g.vault?.poolWei ? weiToHbar(g.vault.poolWei, g.vault.rateWeiPerHbar) : "0";
-      const row = `${i === s.cursor ? "›" : " "} ${g.name.padEnd(12)} ${(s.profiles[g.name]?.difficulty ?? "").padEnd(6)} ${g.status.padEnd(8)} bounty ${pool} HBAR  price ${s.prices[g.agent] ? hbar(s.prices[g.agent]) + " HBAR" : "n/a"}  ${g.model}`;
+      const row = `${i === s.cursor ? "›" : " "} ${g.name.padEnd(14)} ${(s.profiles[g.name]?.difficulty ?? "").padEnd(6)} ${g.status.padEnd(7)} bounty ${(g.vault?.poolWei ? eth(g.vault.poolWei) : "0").padEnd(6)} ETH  fee ${s.prices[g.agent] ? hbar(s.prices[g.agent]) + " HBAR" : "n/a"}`;
       L.push(i === s.cursor ? c.bold(row) : row);
     });
   } else if (s.screen === "agent" && s.guard) {
