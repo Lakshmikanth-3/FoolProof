@@ -102,7 +102,7 @@ export async function createAgentName(input: CreateAgentInput): Promise<CreatedA
   let found: bigint | undefined;
   for (const l of regReceipt.logs as unknown as { address: string; data: Hex; topics: [Hex, ...Hex[]] }[]) {
     if (l.address.toLowerCase() !== ens.agentRegistry.identityRegistry.toLowerCase()) continue;
-    try { const ev = decodeEventLog({ abi: identityRegistryAbi, data: l.data, topics: l.topics }); if (ev.eventName === "Registered") found = ev.args.agentId; } catch { /* other event */ }
+    try { const ev = decodeEventLog({ abi: identityRegistryAbi, data: l.data, topics: l.topics }) as { eventName: string; args: { agentId: bigint } }; if (ev.eventName === "Registered") found = ev.args.agentId; } catch { /* other event */ }
   }
   if (found === undefined) throw new Error(`no Registered event in ${etherscanTx(regHash)}`);
   agentId = found;
@@ -116,7 +116,7 @@ export async function createAgentName(input: CreateAgentInput): Promise<CreatedA
   let resolver: Address | undefined;
   for (const l of (await pub.getTransactionReceipt({ hash: depHash })).logs as unknown as { address: string; data: Hex; topics: [Hex, ...Hex[]] }[]) {
     if (l.address.toLowerCase() !== ens.contracts.verifiableFactory.toLowerCase()) continue;
-    const ev = decodeEventLog({ abi: factoryAbi, data: l.data, topics: l.topics });
+    const ev = decodeEventLog({ abi: factoryAbi, data: l.data, topics: l.topics }) as { args: { proxyAddress: Address } };
     resolver = ev.args.proxyAddress;
   }
   if (!resolver) throw new Error(`no ProxyDeployed event in ${etherscanTx(depHash)}`);
