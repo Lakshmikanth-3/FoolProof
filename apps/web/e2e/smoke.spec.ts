@@ -100,7 +100,7 @@ test.describe("every page", () => {
   test("the leaderboard is built from ENS records", async ({ page }) => {
     const problems = watch(page);
     await page.goto("/leaderboard");
-    await expect(page.getByRole("heading", { name: "Wallet agents: attacks survived" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Live agents" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Fighters: wins and losses" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "shadow.foolproof.eth" })).toHaveCount(0);
     await shot(page, "leaderboard");
@@ -192,7 +192,7 @@ test.describe("3D redesign", () => {
 test.describe("rooms", () => {
   test("money factory shows the split and real per-guard numbers", async ({ page }) => {
     await page.goto("/economy");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Money factory");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Economy");
     await expect(page.locator(".stage canvas")).toBeVisible({ timeout: 20000 });
     await expect(page.getByRole("link", { name: /^0\.0\.\d+$/ }).first()).toHaveAttribute("href", /hashscan\.io\/testnet\/topic\//);
   });

@@ -133,7 +133,7 @@ export function renderFrame(s: State, width = 78): string[] {
       L.push(`  AI inference ${hbar(l.totals.inferenceCost)}  shared out ${hbar(l.totals.splitOut)}  profit ${hbar(l.totals.profit)} HBAR`);
     }
   } else if (s.screen === "verify") {
-    L.push("Paste a guard id. The checks read Hedera and Base Sepolia directly.", c.yellow("› ") + s.input);
+    L.push("Paste an agent id (it starts with g-). The checks read Hedera and Base Sepolia directly.", c.yellow("› ") + s.input);
     for (const k of s.checks ?? []) L.push(...wrap(`${k.status === "pass" ? c.green("ok") : k.status === "fail" ? c.red("FAIL") : c.cyan("info")} ${k.label}: ${k.detail}`, width));
     if (s.checks) L.push(s.checks.some((k) => k.status === "fail") ? c.red("some checks FAILED") : c.green("all checks passed"));
   }
