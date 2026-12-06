@@ -477,3 +477,16 @@ header.nav { position: sticky; top: 0; z-index: 60; }
 /* money section: plain lists inside key/value cards */
 ul.plain { list-style: none; padding: 0; margin: 0 0 6px; }
 ul.plain li { padding: 2px 0; }
+
+/* "Bloxchain says no" strip: the four steps light up in turn, then the REVERTED stamp lands */
+.bxs-kicker { font: 700 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--orange, #ff6a1a); margin: 0 0 14px; }
+.bxs-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.bxs-step { position: relative; display: grid; gap: 6px; padding: 16px; border: 1px solid var(--line); background: var(--panel, #f4f4f2); opacity: .25; animation: bxs-on 7s infinite; }
+.bxs-step span { font-size: 14px; }
+.bxs-n { font: 800 22px var(--mono); color: var(--orange, #ff6a1a); }
+.bxs-step.s2 { animation-delay: .9s; } .bxs-step.s3 { animation-delay: 1.8s; } .bxs-step.s4 { animation-delay: 2.7s; }
+.bxs-step.no { border-color: #c62828; }
+.bxs-stamp { display: inline-block; justify-self: start; color: #c62828; border: 3px solid #c62828; padding: 2px 10px; font: 900 20px var(--mono); letter-spacing: .1em; transform: rotate(-4deg); animation: bxs-stamp 7s infinite; animation-delay: 2.7s; }
+@keyframes bxs-on { 0% { opacity: .25; } 8%, 85% { opacity: 1; } 100% { opacity: .25; } }
+@keyframes bxs-stamp { 0% { transform: rotate(-4deg) scale(2.2); opacity: 0; } 6% { transform: rotate(-4deg) scale(1); opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .bxs-step, .bxs-stamp { animation: none; opacity: 1; } }
