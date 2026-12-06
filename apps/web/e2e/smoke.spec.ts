@@ -397,7 +397,8 @@ test.describe("wallet agents rebrand", () => {
     await expect(m.getByText("Buys crypto for its users", { exact: false })).toBeVisible();
     await expect(m.getByText("Hard (the owner's own rating)")).toBeVisible();
     await expect(m.getByText("this agent's owner", { exact: false }).first()).toBeVisible();
-    await expect(m.getByTestId("trust-snippet")).toContainText('name: "tradebot.foolproof.eth"');
+    await expect(m.getByTestId("trust-snippet")).toContainText('checkTrust("tradebot.foolproof.eth"');
+    await expect(m.getByTestId("trust-score")).toContainText("/ 100 on ENS (fp:trust)");
   });
   test("bounty cards show the owner's role and difficulty", async ({ page }) => {
     await page.goto("/bounty");

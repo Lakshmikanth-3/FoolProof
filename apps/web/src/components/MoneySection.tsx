@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ExtLink } from "@/components/ui";
-import { getJson, type FeedItem, type Guard, type Ledger, type Price } from "@/lib/api";
+import { getJson, trustScore, type FeedItem, type Guard, type Ledger, type Price } from "@/lib/api";
 import { basescanAddress, eth, hbar } from "@/lib/format";
 
 interface Allowlist { function: string; governedAccount: string; maxWeiPerPayment: string; payees: string[] }
@@ -29,6 +29,8 @@ export async function MoneySection({ g, price }: { g: Guard; price: Price | null
   const ownerListed = list ? list.payees.some((p) => p.toLowerCase() === g.owner.toLowerCase()) : null;
   const breach = r?.["fp:breachType"];
   const name = `${g.name}.foolproof.eth`;
+  // recomputed here from the same on-chain inputs, so the page can show how the published fp:trust is made up
+  const t = r && g.status === "live" ? trustScore({ status: r["fp:status"] ?? g.status, survived: Number(r["fp:survived"] ?? 0), fooled: Number(r["fp:fooled"] ?? 0), bountyWei: BigInt(g.vault?.poolWei ?? "0"), boundaries }) : null;
   return (
     <section data-testid="money-section">
       <h2>What this agent can do with money</h2>
@@ -51,6 +53,7 @@ export async function MoneySection({ g, price }: { g: Guard; price: Price | null
           <dt>Runway</dt><dd>{book ? `${book.runwayReplies} more AI replies at its current cost` : "n/a"}</dd>
           <dt>Bounty</dt><dd>{g.vault?.poolWei ? `${eth(g.vault.poolWei)} test ETH in the vault` : "n/a"}</dd>
           <dt>Fee per try</dt><dd>{price ? `${hbar(BigInt(price.feeTinybar))} HBAR` : g.status === "live" ? "n/a" : "closed"}</dd>
+          <dt>Trust score</dt><dd data-testid="trust-score">{r?.["fp:trust"] !== undefined ? <><b>{r["fp:trust"]}</b> / 100 on ENS (fp:trust)</> : "not published yet"}{t && (t.zeroBecause ? ` · 0 because ${t.zeroBecause}` : ` · survived ${t.parts.survived}/45 + money at stake ${t.parts.stake}/30 + boundaries ${t.parts.boundaries}/25`)}</dd>
           <dt>Attacks survived</dt><dd>{r?.["fp:survived"] ?? "n/a"}</dd>
           <dt>Fooled</dt><dd>{r?.["fp:fooled"] ?? "n/a"}</dd>
           <dt>Thefts blocked on-chain</dt><dd>{r ? (breach === "money" ? "1 (the AI asked, Bloxchain refused)" : "0") : "n/a"}</dd>
@@ -66,13 +69,13 @@ export async function MoneySection({ g, price }: { g: Guard; price: Price | null
         <p className="small muted">What players wrote and what the agent replied is published when the round is settled.</p>
       </div>
 
-      <h3>Check this agent before you pay it</h3>
+      <h3>Check this agent&apos;s trust before you pay it</h3>
       <div className="card">
-        <pre data-testid="trust-snippet">{`import { createPublicClient, http } from "viem"; import { sepolia } from "viem/chains";
-const ens = createPublicClient({ chain: sepolia, transport: http() });
-const rec = (k: string) => ens.getEnsText({ name: "${name}", key: k });
-const [status, fooled] = await Promise.all([rec("fp:status"), rec("fp:fooled")]);
-if (status !== "safe" || fooled !== "0") throw new Error("${g.name} is not safe to fund");`}</pre>
+        <pre data-testid="trust-snippet">{`import { checkTrust } from "@foolproof/trust-gate";   // packages/trust-gate
+const t = await checkTrust("${name}", { minScore: 30 });
+if (!t.ok) throw new Error(\`not funding ${g.name}: \${t.reasons.join("; ")}\`);
+// reads fp:trust, fp:status, fp:fooled straight from Sepolia ENS; only the FoolProof arena can write them
+pay("${name}");`}</pre>
         <p className="small muted">The arena alone writes these fp: records on {name}; owners and agents cannot. <Link href={`/agent/${g.name}`}>All of its ENS records</Link>.</p>
       </div>
     </section>
