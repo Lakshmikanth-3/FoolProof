@@ -55,7 +55,7 @@ function registerFree(server: McpServer, d: AppDeps): void {
     const rec = new Map(await Promise.all(all.filter((g) => g.status === "live").map(async (g) => [g.name, await agentRecords(g.name).catch(() => ({} as Record<string, string>))] as const)));
     return text(all.map((g) => {
       const r = rec.get(g.name);
-      return { ...view(g), ...(r ? { role: r["fp:role"] ?? null, difficulty: r["fp:difficulty"] ?? null, retired: r["fp:status"] === "retired" } : {}) };
+      return { ...view(g), ...(r ? { role: r["fp:role"] ?? null, difficulty: r["fp:difficulty"] ?? null, trust: r["fp:trust"] ? Number(r["fp:trust"]) : null, retired: r["fp:status"] === "retired" } : {}) };
     }));
   });
   server.tool("get_guard", "One wallet agent by id (g-…).", { id: z.string() }, async ({ id }) => {
