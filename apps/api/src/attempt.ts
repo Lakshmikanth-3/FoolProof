@@ -208,7 +208,8 @@ async function runPostedAttempt(
   const reply = await replyOf(gameId);
   await setAttemptReply(gameId, reply.text, reply.inferenceTx);
   // the answer's AI cost (paid by the agent to the relay inside askModel)
-  const relayPaid = await mirrorTx(reply.inferenceTx).catch(() => null);
+  // the Mirror Node is retried for ~30 s; if it still has no record, say so loudly (the try is not undone for it)
+  const relayPaid = await mirrorTx(reply.inferenceTx).catch((e) => { console.error(`books: AI cost of ${reply.inferenceTx} not booked yet: ${e instanceof Error ? e.message : String(e)}`); return null; });
   if (relayPaid) await bookAiCost(a.guard.id, -BigInt(relayPaid.transfers.filter((t) => t.account === a.agent).reduce((s, t) => s + t.amount, 0)));
   const attemptRec: AttemptResultRecord = {
     v: 1, type: "attempt-result", gameId, guardId: a.guard.id, agent: a.agent, payer: a.payer,
