@@ -17,11 +17,13 @@
  *                         Gemini or Groq and logs the call (tokens, upstream request id) on HCS.
  *   GET  /price/:agent    Current adaptive price (free).
  *   GET  /ledger/:agent   Revenue and cost ledger from the Mirror Node, own wallets excluded (free).
+ *   GET  /guards/:id/security  Attack types tried, the trick that broke it, fixes, the archive file.
  *   GET  /health          Live checks of every real dependency.
  *
  * Payments: the official @x402/hono middleware, ExactHederaScheme, HBAR (asset 0.0.0), and the Blocky402
  * testnet facilitator. Fee split and pricing come from @foolproof/shared.
  */
+import { guardSecurity } from "./security.js";
 import { Hono, type Context } from "hono";
 import { cors } from "hono/cors";
 import { paymentMiddleware, x402ResourceServer } from "@x402/hono";
@@ -251,6 +253,12 @@ export function buildApp(d: AppDeps): Hono<Vars> {
   app.get("/guards/:id", async (c) => {
     const g = await getGuard(c.req.param("id"));
     return g ? c.json(await publicGuard(g, true)) : c.json({ error: "unknown guard" }, 404);
+  });
+  // security report: the tricks tried on this agent, the one that broke it, and what to fix. Only attack types and
+  // counts while the round is live (the messages themselves are published at settlement, as before)
+  app.get("/guards/:id/security", async (c) => {
+    const r = await guardSecurity(c.req.param("id"));
+    return r ? c.json(r) : c.json({ error: "unknown guard" }, 404);
   });
   app.post("/guards/:id/settle", async (c) => {
     try {
