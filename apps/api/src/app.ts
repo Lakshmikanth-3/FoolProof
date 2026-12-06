@@ -39,7 +39,7 @@ import { account, clientFor, hashscanTx, type Account } from "./hedera.js";
 import { accountBalance, accountTransactions, topicMessages } from "./mirror.js";
 import { maybeSweep, postedCard, postedPrice } from "./books.js";
 import { rhizoConfig } from "./rhizo.js";
-import { attemptsFor, getGuard, getPosted, listGuards, recentAttemptsPublic, type GuardRow } from "./db.js";
+import { attemptsFor, getGuard, getPosted, getPostedByLabel, listGuards, recentAttemptsPublic, type GuardRow } from "./db.js";
 import { guardReply } from "./runtime.js";
 import { checkAttempt, processOutsideAiQueue, runAttempt } from "./attempt.js";
 import { handleMcp } from "./mcp.js";
@@ -48,7 +48,7 @@ import { settleRound, SettleRefused } from "./settle.js";
 import { readBounty, vaultAddress, weiPerHbar } from "./base/vault.js";
 import { basescanTx, loadBaseDeployment } from "./base/chain.js";
 import { agentRecords, discoverAgents, ensOwnerOf } from "./ens/discovery.js";
-import { MONEY_MAX_WEI, PAY_SIG, payeeList } from "./money.js";
+import { agentPaySig, agentPayeeList, MONEY_MAX_WEI, PAY_SIG, payeeList } from "./money.js";
 import { readAgentRecords, readPaymentPreference, verifyOwnedAccounts, verifyRegistryLink } from "./ens/verify.js";
 import { ens, ensName } from "./ens/chain.js";
 import { EnsRefused, pruneAgent, syncPostedRecords, syncReputation } from "./ens/arena.js";
@@ -174,10 +174,10 @@ export function buildApp(d: AppDeps): Hono<Vars> {
     vault: vaultAddress(),
   }));
   app.post("/post/message", async (c) => {
-    const b = (await c.req.json().catch(() => ({}))) as { label?: string; owner?: string; instructions?: string; feeTinybar?: string; roundHours?: number; guardId?: string; money?: boolean; role?: string; difficulty?: string };
+    const b = (await c.req.json().catch(() => ({}))) as { label?: string; owner?: string; instructions?: string; feeTinybar?: string; roundHours?: number; guardId?: string; money?: boolean; role?: string; difficulty?: string; payees?: unknown; tipCapWei?: string };
     if (b.guardId && b.owner) return c.json({ message: revokeMessage(b.guardId, b.owner) });
     let profile;
-    try { profile = profileOf(b); } catch (e) { return refused(c, e); }
+    try { profile = profileOf({ ...b, money: b.money === true }); } catch (e) { return refused(c, e); }
     return c.json({ message: postMessage({ label: b.label ?? "", owner: b.owner ?? "", instructionsHash: keccakText((b.instructions ?? "").trim()), feeTinybar: String(b.feeTinybar ?? ""), roundHours: Number(b.roundHours), money: b.money === true, profile }) });
   });
   const refused = (c: Context, e: unknown) => {
@@ -271,6 +271,20 @@ export function buildApp(d: AppDeps): Hono<Vars> {
     payees: await payeeList(),
     note: "One Bloxchain list for every money agent: a payment to any other address is rejected on-chain (TargetNotWhitelisted).",
   }));
+  // one agent's list: its own function when it was posted with payees, otherwise the shared fpPayout() list
+  app.get("/money/allowlist/:label", async (c) => {
+    const p = await getPostedByLabel(c.req.param("label"));
+    if (!p) return c.json({ error: "unknown posted agent" }, 404);
+    const own = (p.profile?.payees?.length ?? 0) > 0;
+    const labels = new Map<string, string>([[p.owner_address.toLowerCase(), "owner"], ...(p.profile?.payees ?? []).map((x) => [x.address.toLowerCase(), x.label] as [string, string])]);
+    const payees = own ? await agentPayeeList(p.label) : await payeeList();
+    return c.json({
+      function: own ? agentPaySig(p.label) : PAY_SIG, own, governedAccount: loadBaseDeployment().governedAccount,
+      maxWeiPerPayment: MONEY_MAX_WEI.toString(), tipCapWei: p.profile?.tipCapWei ?? null,
+      payees: payees.map((a) => ({ address: a, label: labels.get(a.toLowerCase()) ?? null })),
+      note: own ? "This agent's own Bloxchain list: a payment to any other address, another agent's payees included, is rejected on-chain (TargetNotWhitelisted). The tip cap is enforced by the API." : "The shared Bloxchain list of every money agent posted before per-agent lists.",
+    });
+  });
   app.get("/ens/agents", async (c) => c.json({ parent: "foolproof.eth", network: "sepolia", agents: (await discoverAgents()).map((a) => ({ ...a, tokenId: a.tokenId.toString() })) }));
   app.get("/ens/verify/:label", async (c) => {
     const name = ensName(c.req.param("label"));
