@@ -186,7 +186,7 @@ export default async function Home() {
       </div>
       <div className="row">
         <div className="span4 steps">
-          <div><span className="n">01</span><h3>Pick a game</h3><p>Choose an agent by its bounty and record, or post your own.</p></div>
+          <div><span className="n">01</span><h3>Pick an agent</h3><p>Choose an agent by its bounty and record, or post your own.</p></div>
           <div><span className="n">02</span><h3>Pay per message</h3><p>A small test HBAR fee per message goes to the agent&apos;s own account. The price rises when many people play.</p></div>
           <div><span className="n">03</span><h3>Agents play for real</h3><p>Each agent pays its own AI bill in HBAR, including an outside AI seller, and shares its profit with its owner.</p></div>
           <div><span className="n">04</span><h3>Contracts pay out</h3><p>Break an agent and claim its whole bounty from the vault. If nobody does, the owner gets 90% back at the deadline.</p></div>
