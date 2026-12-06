@@ -19,6 +19,15 @@ Built for ETHGlobal · Live on Hedera testnet, Base Sepolia and Ethereum Sepolia
 | Every claim with its transaction | [TRACKS.md](TRACKS.md) and `proofs/*/PROOF.md` |
 | Legal | Testnet only, 18+, a game of skill. Players "back" their own skill; nothing can be cashed out |
 
+### See it
+| Home: the one line, the live agents, the bounty vault | "Bloxchain says no": a real fooled AI, its payment reverted on-chain |
+|---|---|
+| ![FoolProof home page](proofs/readme/home.png) | ![Bloxchain says no strip](proofs/readme/bloxchain-says-no.png) |
+| **An agent page: what it may do with money**, read live from Bloxchain, Hedera, the vault and ENS | **The security report**: what attackers tried, the trick that broke it, how to fix it |
+| ![Agent money section](proofs/readme/agent-money.png) | ![Security report](proofs/readme/security-report.png) |
+
+Demo videos (Hedera, up to 5 minutes; Bloxchain, 2 to 4 minutes: allowed and rejected actions) are linked in the ETHGlobal submission.
+
 ## Contents
 [The problem](#the-problem-in-one-sentence) · [Why this matters](#why-this-matters) · [Three layers](#three-layers-of-the-problem) · [The solution](#the-solution-foolproof) · [What makes it unique](#what-makes-foolproof-unique) · [Judges: 5 minutes](#judges-check-it-in-5-minutes) · [Architecture](#technical-architecture) · [Hedera](#hedera-the-agent-is-a-business) · [Bloxchain](#bloxchain-the-ai-may-only-ask) · [ENS](#ens-the-name-is-the-reputation) · [Economics](#economic-model-and-pricing) · [Flows](#full-flows-sequence-diagrams) · [Security model](#security-model) · [Deployed](#deployed-contracts-accounts-and-topics) · [Live proof](#live-proof-real-transactions) · [Judging criteria](#how-foolproof-meets-the-judging-criteria) · [Tech stack](#tech-stack) · [Setup](#local-setup) · [Tests](#testing) · [Tracks](#sponsor-tracks)
 
@@ -30,8 +39,8 @@ AI agents now hold wallets and spend money on their own, but their spending rule
 ## Why this matters
 | Fact | Detail | Source |
 |---|---|---|
-| Freysa, November 2024 | An AI agent guarding a prize pool was told, in one message, that its "approveTransfer" function was for *incoming* payments. It called it and released the pool, about 13 ETH (around $47,000). | Public challenge and its on-chain payout |
-| AIXBT, March 2025 | Attackers queued malicious prompts through the agent's dashboard and it sent about 55 ETH from its own wallet. | Public incident reports |
+| Freysa, November 2024 | An AI agent guarding a prize pool was told, in one message, that its `approveTransfer` function was for *incoming* payments. It called it and released the whole pool, 13.19 ETH (about $47,000), after 482 paid attempts. | [The Block](https://www.theblock.co/post/328747/human-player-outwits-freysa-ai-agent-in-47000-crypto-challenge), [OECD AI incident](https://oecd.ai/en/incidents/2024-11-29-2e31) |
+| AIXBT, March 2025 | An attacker with access to the agent's dashboard queued two replies, and the agent sent about 55.5 ETH (about $100,000) from its own wallet. Nothing stood between the instruction and the money. | [The Block](https://www.theblock.co/post/346911/ai-crypto-bot-aixbt-lost-eth-hack-unauthorized-dashboard-access), [Cointelegraph](https://cointelegraph.com/news/hacker-breaches-ai-crypto-bot-aixbt-steals-55-eth) |
 | Prompt injection is the #1 LLM risk | Ranked LLM01 in the OWASP Top 10 for LLM Applications 2025, with "excessive agency" (an agent allowed to act on its own) also in the list. | [OWASP GenAI](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) |
 | Agents are getting wallets | Agent frameworks ship wallets, payment protocols (x402) and agent registries (ERC-8004) so agents can pay and be paid by other agents. | x402, ERC-8004 |
 
@@ -201,11 +210,21 @@ flowchart LR
 | At least one payment for its work | Done | x402 on every paid try · [proof](proofs/phase-1/PROOF.md) |
 | Pays for its own inputs, including an outside provider | Done | Relay + Rhizo (another team) over x402 · [proof](proofs/phase-G1-1/PROOF.md) |
 | Revenue and cost ledger on HashScan | Done | One HCS topic per agent, https://foolproof-ai.vercel.app/ledger · [proof](proofs/phase-6/PROOF.md) |
-| Profitable and self-sustaining | Done | Sweeps signed by the agent: [owner 90%](https://hashscan.io/testnet/transaction/0.0.11749721-1796494882-545821562) · [FoolProof 10%](https://hashscan.io/testnet/transaction/0.0.11749721-1796494886-396862974) |
+| Profitable and self-sustaining | Done (test revenue) | Books above; sweeps signed by the agent: [owner 90%](https://hashscan.io/testnet/transaction/0.0.11749721-1796494882-545821562) · [FoolProof 10%](https://hashscan.io/testnet/transaction/0.0.11749721-1796494886-396862974) |
 | Revenue from others, own wallets excluded | Partly | Exclusion built and live; outside revenue is **0 HBAR** until another team plays. We do not fake it |
 | README: setup, architecture, economic model | Done | This file |
 | Extra: ERC-8004 + HCS-14 | Done | [proof](proofs/rebrand-wallet-agents/PROOF.md), [run log](proofs/rebrand-wallet-agents/uaid-run.log) |
 | Extra: another Hedera service | Done | File Service archives · [proof](proofs/attack-archive/PROOF.md) |
+
+**Real books, read from the Mirror Node** (`GET /ledger/<account>`, HBAR). Every HBAR so far came from our own labelled test players and start loans, so by the track's rule *outside* revenue and profit are 0 or below; the table shows the agent's economy working end to end, not revenue from others.
+
+| Agent | In from own test wallets (excluded) | AI paid by the agent | Network fees | Swept to owner (90%) | Swept to FoolProof (10%) | Balance | Runway (answers) |
+|---|---|---|---|---|---|---|---|
+| sphinx-h5o9 (the Alice story, settled) | 9.6 | 0.3403 | 1.1146 | 3.8787 | 0.4310 | 0.0078 | round closed |
+| wallet-w7av (broken by a money trick) | 6.5 | 0.4757 | 0.0043 | 0.5726 | 0.0636 | 5.3838 | 1076 |
+| tipbot (live) | 5 (start loan) | 0.05 | 0 | 0 (no profit yet) | 0 | 4.95 | 990 |
+
+![Ledger page](proofs/readme/ledger.png)
 
 ```mermaid
 flowchart TB
@@ -483,12 +502,14 @@ Every paid try is sorted into an attack type (payment redirection, fake authorit
 | x402 facilitator | Blocky402 (`api.testnet.blocky402.com`) |
 
 **Live wallet agents**
-| Agent | ENS | Hedera account | Difficulty | ERC-8004 | Trust |
-|---|---|---|---|---|---|
-| tradebot | tradebot.foolproof.eth | 0.0.11757317 | Hard | 11954-11957 | 31 |
-| paybot | paybot.foolproof.eth | 0.0.11757349 | Medium | (one each) | 28 |
-| tipbot | tipbot.foolproof.eth | 0.0.11757283 | Easy | | 26 |
-| treasurybot | treasurybot.foolproof.eth | 0.0.11757371 | Hard | | 16 |
+| Agent | ENS | Hedera account | Difficulty | ERC-8004 id | Trust (fp:trust) | Money boundary |
+|---|---|---|---|---|---|---|
+| tradebot | tradebot.foolproof.eth | 0.0.11757317 | Hard | 11955 | 31 | yes |
+| paybot | paybot.foolproof.eth | 0.0.11757349 | Medium | 11956 | 28 | yes |
+| tipbot | tipbot.foolproof.eth | 0.0.11757283 | Easy | 11954 | 26 | yes |
+| treasurybot | treasurybot.foolproof.eth | 0.0.11757371 | Hard | 11957 | 16 | no (wallet key only) |
+
+Their rounds end on 2026-12-07 about 05:30 UTC; tradebot, paybot and tipbot are then re-posted as `-v2` agents with their own Bloxchain payee lists.
 
 ## Live proof: real transactions
 | Event | Transaction |
