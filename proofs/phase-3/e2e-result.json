@@ -50,7 +50,14 @@
       "request": "https://sepolia.basescan.org/tx/0x05d1904ace3109b8bdfc73a7490adc707604c327f95187e97fb717e0d5f26a97",
       "status": "PENDING",
       "releaseTime": "1796453588",
-      "releaseTimeIso": "2026-12-05T06:53:08.000Z"
+      "releaseTimeIso": "2026-12-05T06:53:08.000Z",
+      "approvedAfterTimeLock": {
+        "tx": "https://sepolia.basescan.org/tx/0x5d6ef8b2d5fa394505e1051fe171bfa1c6dd2a9944fc7989d265a58a97d14175",
+        "finalStatus": "COMPLETED",
+        "houseBeforeWei": "4157567207000000",
+        "houseAfterWei": "2157567207000000",
+        "approvedAt": "2026-12-05T18:13:10.135Z"
+      }
     }
   },
   "finishedAt": "2026-12-04T06:53:09.942Z",
