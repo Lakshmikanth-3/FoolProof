@@ -6,6 +6,7 @@
  * Paid tools are built per request (a guard's price changes), and only when a paid tool is being called, so listing tools never waits for
  * the payment facilitator.
  */
+import { guardSecurity } from "./security.js";
 import { agentRecords } from "./ens/discovery.js";
 import { randomUUID } from "node:crypto";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -61,6 +62,10 @@ function registerFree(server: McpServer, d: AppDeps): void {
   server.tool("get_guard", "One wallet agent by id (g-…).", { id: z.string() }, async ({ id }) => {
     const g = await getGuard(id);
     return g ? text(view(g)) : text("unknown guard");
+  });
+  server.tool("security_report", "What attackers tried on one wallet agent (g-...): attack types, the trick that broke it, suggested fixes for its instructions, and its public attack archive on Hedera File Service.", { id: z.string() }, async ({ id }) => {
+    const r = await guardSecurity(id);
+    return r ? text(r) : text("unknown guard");
   });
   server.tool("leaderboard", "Reputation read from the foolproof.eth subtree on ENS (fp:* records, written by the arena only).", {}, async () =>
     text((await discoverAgents()).map((a) => ({ name: a.name, records: Object.fromEntries(Object.entries(a.records).filter(([k]) => k.startsWith("fp:"))) }))));
