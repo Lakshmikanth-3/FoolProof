@@ -173,7 +173,7 @@ test.describe("3D redesign", () => {
   test("the landing has the 3D agent, both ways to play, and Start game goes to the game choice", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator(".hero3d canvas")).toBeVisible({ timeout: 20000 });
-    await expect(page.getByRole("link", { name: "Hack an agent" }).first()).toHaveAttribute("href", "/play");
+    await expect(page.locator(".navcta")).toHaveAttribute("href", "/play");
     await expect(page.getByRole("link", { name: "Hack an agent →" })).toHaveAttribute("href", "/bounty");
     await expect(page.getByRole("link", { name: "Post your wallet agent →" })).toHaveAttribute("href", "/post");
     await page.evaluate(() => window.scrollTo(0, 1600));
