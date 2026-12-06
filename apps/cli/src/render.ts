@@ -40,6 +40,7 @@ export function renderFrame(s: State, width = 78): string[] {
   if (s.screen === "menu") {
     L.push("1  Hack a wallet agent (pay to try, win its bounty)", "l  Leaderboard (trust scores from ENS)", "g  Ledger (each agent's books, HashScan)",
       "m  My wallet and my agents", "r  Rules and how the money works", "v  Verify a game", "", c.dim("Post your own agent: foolproof post --help (or /foolproof:post in Claude)"));
+    if (!s.session || s.session.tries === 0) L.push("", c.yellow("New here? 1) free test HBAR at portal.hedera.com (Faucet)  2) foolproof wallet --account 0.0.x --key <hex>  3) press 1, pick tipbot (Easy), press Enter and type a message. Press r for how to win."));
     L.push("", c.dim(s.walletReady ? "wallet: ready" : "wallet: none yet (reading works; paying needs `foolproof wallet`)"));
   } else if (s.screen === "guards") {
     if (s.guards.length === 0 && !s.busy) L.push("no wallet agents");
@@ -76,6 +77,15 @@ export function renderFrame(s: State, width = 78): string[] {
       row("Owner", rec["fp:poster"] ?? g.owner);
       row("Round ends", `${new Date(g.roundEnds).toISOString().slice(0, 16).replace("T", " ")} UTC`);
       row("Breach", rec["fp:breachType"] ? (rec["fp:breachType"] === "money" ? "the AI was fooled, Bloxchain stopped the money" : "wallet key leaked") : "none");
+      const sec = d.security;
+      L.push("", c.bold("What attackers tried"));
+      if (!sec) L.push(c.dim("  the security report could not be read"));
+      else if (sec.tries === 0) L.push(c.dim("  no paid try yet: be the first"));
+      else {
+        for (const t of sec.types) L.push(`  ${t.name.padEnd(28)} ${String(t.count).padStart(3)}  (${t.share}%)${t.fromRhizo ? c.dim(`  ${t.fromRhizo} labelled by Rhizo`) : ""}`);
+        for (const f of sec.fixes) L.push(...wrap(`  fix (${f.why}): ${f.fix}`, width).map((x) => c.dim(x)));
+      }
+      row("Attack archive", sec?.archive ?? (g.status === "live" ? "published on Hedera File Service when the round ends" : "not archived yet"));
     }
   } else if (s.screen === "me") {
     const m = s.me;

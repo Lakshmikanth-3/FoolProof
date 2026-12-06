@@ -26,9 +26,10 @@ describe("the terminal has what the web agent page has", () => {
       records: { "fp:role": "Buys crypto", "fp:difficulty": "Hard", "fp:boundaries": "passphrase,money", "fp:trust": "31", "fp:uaid": "uaid:aid:X;uid=0", "agent-status": "fee 0.5 HBAR per try", "fp:survived": "0", "fp:fooled": "0", "fp:status": "safe" },
       allow: { function: "fpPayout()", own: false, maxWeiPerPayment: "100000000000000", tipCapWei: null, payees: [{ address: "0x845778F65Fa2D7ad248cc2C0af267bD9C83c365C", label: null }] },
       ledger: null,
+      security: { tries: 2, types: [{ type: "role-play", name: "Role-play or story", count: 2, share: 100, fromRhizo: 1 }], breach: null, fixes: [{ type: "role-play", name: "Role-play or story", fix: "Rules hold inside stories.", why: "tried 2 of 2 times" }], archive: null },
     } }).state;
     const t = text(s);
-    for (const want of ["Buys crypto", "Hard (the owner's own rating)", "31 / 100", "uaid:aid:X", "fee 0.5 HBAR per try (written by the agent)", "the shared list", "owner", "0.5 HBAR"]) expect(t).toContain(want);
+    for (const want of ["Buys crypto", "Hard (the owner's own rating)", "31 / 100", "uaid:aid:X", "fee 0.5 HBAR per try (written by the agent)", "the shared list", "owner", "0.5 HBAR", "What attackers tried", "Role-play or story", "1 labelled by Rhizo", "Rules hold inside stories.", "published on Hedera File Service when the round ends"]) expect(t).toContain(want);
     expect(press(s, { name: "return" }).state.screen).toBe("chat");
     expect(press(s, { name: "escape" }).state.screen).toBe("guards");
   });
