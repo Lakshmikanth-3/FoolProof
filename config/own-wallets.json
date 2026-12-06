@@ -36,6 +36,14 @@
     {
       "id": "0.0.11743109",
       "role": "agent6"
+    },
+    {
+      "id": "0.0.11749714",
+      "role": "test hacker (e2e-alice-story, boundary runs; made and funded by us)"
+    },
+    {
+      "id": "0.0.11717094",
+      "role": "test player (made by us, faucet-funded)"
     }
   ],
   "baseSepolia": [],
