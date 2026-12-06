@@ -9,6 +9,8 @@ import { API_URL, type FeedItem } from "@/lib/api";
 export interface GuardCard {
   id: string; name: string; ens: string | null; live: boolean; bountyEth: string; bountyHbar: string | null; priceHbar: string | null;
   tries: number | null; survived: number; fooled: number; endsAt: string; model: string;
+  /** from ENS: the owner's one-line role and own difficulty rating (fp:role, fp:difficulty), and whether it was retired */
+  role: string | null; difficulty: string | null; retired: boolean;
 }
 
 export function BountyBoard({ cards }: { cards: GuardCard[] }) {
@@ -30,7 +32,7 @@ export function BountyBoard({ cards }: { cards: GuardCard[] }) {
           <Search size={18} aria-hidden />
           <input className="txt" placeholder="Find an agent by ENS name, for example iron.foolproof.eth" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Find an agent by ENS name" />
         </label>
-        <span className="chip">{shown.length} of {cards.length} guards</span>
+        <span className="chip">{shown.length} of {cards.length} agents</span>
       </div>
       <div className="cards">
         {shown.map((c) => {
@@ -38,11 +40,12 @@ export function BountyBoard({ cards }: { cards: GuardCard[] }) {
           return (
             <Link key={c.id} href={`/mode1/${c.id}`} className="acard" aria-label={`${c.name}: bounty ${c.bountyEth} test ETH`}>
               <div className="top">
-                <span className={`chip ${c.live ? "live" : ""}`}>{c.live ? "open now" : "round ended"}</span>
+                <span className={`chip ${c.live ? "live" : ""}`}>{c.retired ? "retired (pre-rebrand)" : c.live ? "open now" : "round ended"}</span>
+                {c.difficulty && <span className="chip" data-testid="difficulty">{c.difficulty}</span>}
                 <Avatar name={c.name} size={110} />
               </div>
               <div className="body">
-                <div><div className="name">{c.name}</div><div className="ens">{c.ens ?? "no ENS name"}</div></div>
+                <div><div className="name">{c.name}</div><div className="ens">{c.ens ?? "no ENS name"}</div>{c.role && <div className="small muted">{c.role}</div>}</div>
                 <div className="prize"><div><b>{c.bountyEth}</b> <span>test ETH</span></div><span>bounty{c.bountyHbar ? `, ENS says ${c.bountyHbar}` : ""}</span></div>
                 <div className="wl">
                   <div><b>{c.tries ?? "n/a"}</b>tries</div>

@@ -26,7 +26,10 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
     }, new Map<string, { poster: string; agents: number; survived: number; profit: number; broken: number }>()).values()]
       .sort((a, b) => b.survived - a.survived || b.profit - a.profit);
     const short = (p: string) => (p.startsWith("0x") ? `${p.slice(0, 6)}…${p.slice(-4)}` : p);
-    const guards = agents.filter((a) => a.records["fp:survived"] !== undefined && a.records["fp:poster"] === undefined).sort((a, b) => n(b, "fp:survived") - n(a, "fp:survived"));
+    const older = agents.filter((a) => a.records["fp:survived"] !== undefined && a.records["fp:poster"] === undefined).sort((a, b) => n(b, "fp:survived") - n(a, "fp:survived"));
+    // agents from before the wallet-agent rebrand: fp:status = retired on their ENS names, kept as history, off the main table
+    const retired = older.filter((a) => a.records["fp:status"] === "retired");
+    const guards = older.filter((a) => a.records["fp:status"] !== "retired");
     return (
       <>
         <LabHead word="Fame" kind="agent" count={{ label: "Agents ranked", value: posted.length + guards.length }}>Hall of fame, read only from the ENS records of <code>foolproof.eth</code>.</LabHead>
@@ -54,6 +57,14 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
           <tbody>{guards.map((a, i) => <tr key={a.name}><td>{i + 1}</td><td><Link href={`/agent/${a.label}`}>{a.name}</Link></td><td>{a.records["fp:survived"]}</td><td>{a.records["fp:fooled"] ?? "0"}</td><td>{a.records["fp:bounty"] ?? "n/a"}</td></tr>)}
             {guards.length === 0 && <tr><td colSpan={5} className="muted">No agent has records yet.</td></tr>}</tbody>
         </table></div>
+        {retired.length > 0 && <>
+          <h2>Retired (pre-rebrand)</h2>
+          <p className="small muted">Agents from before FoolProof was about wallet agents. Their names, records and on-chain history stay; ENS fp:status says retired.</p>
+          <div className="card" data-testid="retired"><table>
+            <thead><tr><th>Agent</th><th>Survived</th><th>Fooled</th><th>Status</th></tr></thead>
+            <tbody>{retired.map((a) => <tr key={a.name} className="muted"><td><Link href={`/agent/${a.label}`}>{a.name}</Link></td><td>{a.records["fp:survived"]}</td><td>{a.records["fp:fooled"] ?? "0"}</td><td>retired (pre-rebrand)</td></tr>)}</tbody>
+          </table></div>
+        </>}
       </>
     );
   } catch (e) {

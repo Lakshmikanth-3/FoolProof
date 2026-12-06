@@ -19,7 +19,9 @@ async function load() {
   const ok = <T,>(r: PromiseSettledResult<T>) => (r.status === "fulfilled" ? r.value : null);
   const all = ok(g)?.guards ?? null;
   const agents = ok(ens)?.agents ?? null;
-  const guards = all?.filter((x) => x.status === "live") ?? null;
+  // retired agents (fp:status = retired on ENS, from before the wallet-agent rebrand) are history, not open to hack
+  const retired = new Set((agents ?? []).filter((a) => a.records["fp:status"] === "retired").map((a) => a.label));
+  const guards = all?.filter((x) => x.status === "live" && !retired.has(x.name)) ?? null;
   return {
     guards,
     bountyWei: guards ? guards.reduce((s, x) => s + BigInt(x.vault?.poolWei ?? "0"), 0n) : null,

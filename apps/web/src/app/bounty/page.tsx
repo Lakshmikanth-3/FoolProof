@@ -21,8 +21,10 @@ async function load() {
   }));
   const cards: GuardCard[] = detail.map(({ g, tries, price }) => {
     const e = ens.find((a) => a.label === g.name);
+    const retired = e?.records["fp:status"] === "retired";
     return {
-      id: g.id, name: g.name, ens: e?.name ?? null, live: g.status === "live", bountyEth: eth(BigInt(g.vault?.poolWei ?? "0")), bountyHbar: e?.records["fp:bounty"] ?? null,
+      role: e?.records["fp:role"] || null, difficulty: e?.records["fp:difficulty"] || null, retired,
+      id: g.id, name: g.name, ens: e?.name ?? null, live: g.status === "live" && !retired, bountyEth: eth(BigInt(g.vault?.poolWei ?? "0")), bountyHbar: e?.records["fp:bounty"] ?? null,
       priceHbar: price ? hbar(BigInt(price.feeTinybar)) : null, tries, survived: Number(e?.records["fp:survived"] ?? 0), fooled: Number(e?.records["fp:fooled"] ?? 0),
       endsAt: g.roundEnds, model: g.model,
     };
