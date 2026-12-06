@@ -5,7 +5,7 @@
  */
 import { poolShareIsConsistent, poolVaultMatchesShare, type PoolShareRecord, type PoolVaultRecord } from "./records.js";
 import { keccakText, secretHash } from "./secret.js";
-import { keccak256, toBytes, type Hex } from "viem";
+import { formatEther, keccak256, toBytes, type Hex } from "viem";
 import type { Guard, Rules } from "./api-types.js";
 
 export interface Check { id: string; label: string; status: "pass" | "fail" | "info"; detail: string; link?: string }
@@ -49,7 +49,7 @@ export async function verifyGuard(guardId: string, io: VerifyIO): Promise<Check[
     const bountyKey = keccak256(toBytes(guardId));
     checks.push(ok(eq(b.secretHash, commit.secretHash), "vault-hash", "The Base Sepolia vault holds the same secret hash", `bounty ${bountyKey.slice(0, 10)}… on the vault has secretHash ${b.secretHash.slice(0, 10)}…, equal to the Hedera commit`, `vault secretHash ${b.secretHash} differs from the Hedera commit ${commit.secretHash}`, `https://sepolia.basescan.org/address/${g.vault.address}`));
     checks.push(ok(b.deadline === BigInt(Math.floor(new Date(commit.roundEnds).getTime() / 1000)), "vault-deadline", "The vault deadline is the committed round end", `deadline ${new Date(Number(b.deadline) * 1000).toISOString()}`, `vault deadline ${b.deadline} differs from the committed round end ${commit.roundEnds}`));
-    checks.push(info("vault-pool", "Vault pool now", `${b.poolWei} wei${b.settled ? " (settled)" : ""}`));
+    checks.push(info("vault-pool", "Vault pool now", `${formatEther(BigInt(b.poolWei))} test ETH${b.settled ? " (settled)" : ""}`));
   } else checks.push(info("vault", "Vault bounty", "this guard has no vault bounty"));
 
   // 3. the reveal, only possible once the round is settled
