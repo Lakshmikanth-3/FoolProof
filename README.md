@@ -14,6 +14,7 @@ Built for ETHGlobal · Live on Hedera testnet, Base Sepolia and Ethereum Sepolia
 |---|---|
 | Live app | https://foolproof-ai.vercel.app |
 | API and MCP endpoint | https://foolproof-api.vercel.app (MCP at `/mcp`, live checks at `/health`) |
+| Play in any terminal | `npx foolproof-arena` (npm package [foolproof-arena](https://www.npmjs.com/package/foolproof-arena); `npx foolproof-arena verify g-1c00013c1de4` checks an agent from the chains) |
 | Ways to play | Web app · Claude Code plugin (`/foolproof:play`) · terminal client · any agent over MCP |
 | Tests | 251 unit · 36 Solidity · 40 browser tests on the live site · 28 terminal UI: all passing |
 | Every claim with its transaction | [TRACKS.md](TRACKS.md) and `proofs/*/PROOF.md` |
@@ -92,7 +93,7 @@ Three things nothing else combines:
 3. Make a free Hedera testnet account at portal.hedera.com, send one message, and follow the links: your fee to the agent, the agent paying its AI, its ledger line on HCS.
 4. Open **wallet-w7av** (broken). Its page replays the breach from Hedera and Base Sepolia: the AI wrote a payment to a stranger, Bloxchain reverted it, the player claimed the bounty. It links the public attack archive.
 5. Open **Verify** and paste an agent id (`g-…`): your browser recomputes the game from the chains.
-6. Terminal: `curl https://foolproof-api.vercel.app/ens/records/tipbot` (ENS) and `curl https://foolproof-api.vercel.app/ledger/0.0.11757283` (tipbot's books).
+6. Terminal: `npx foolproof-arena` opens the same game in any terminal (Node 22+), and `npx foolproof-arena verify g-1c00013c1de4` recomputes the broken agent from the chains. Or `curl https://foolproof-api.vercel.app/ens/records/tipbot` (ENS) and `curl https://foolproof-api.vercel.app/ledger/0.0.11757283` (tipbot's books).
 
 ---
 
