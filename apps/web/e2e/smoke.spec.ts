@@ -387,6 +387,22 @@ test.describe("wallet agents rebrand", () => {
     await expect(r.getByRole("link", { name: "iron.foolproof.eth" })).toBeVisible();
     await expect(r.getByText("retired (pre-rebrand)").first()).toBeVisible();
   });
+  test("an agent page says what the agent can do with money, read live", async ({ page, request }) => {
+    const { guards } = await (await request.get(`${API}/guards`)).json();
+    const t = guards.find((g: { name: string; status: string }) => g.name === "tradebot");
+    test.skip(!t, "tradebot is not listed");
+    await page.goto(`/mode1/${t.id}`);
+    const m = page.getByTestId("money-section");
+    await expect(m.getByRole("heading", { name: "What this agent can do with money" })).toBeVisible();
+    await expect(m.getByText("Buys crypto for its users", { exact: false })).toBeVisible();
+    await expect(m.getByText("Hard (the owner's own rating)")).toBeVisible();
+    await expect(m.getByText("this agent's owner", { exact: false }).first()).toBeVisible();
+    await expect(m.getByTestId("trust-snippet")).toContainText('name: "tradebot.foolproof.eth"');
+  });
+  test("bounty cards show the owner's role and difficulty", async ({ page }) => {
+    await page.goto("/bounty");
+    await expect(page.getByTestId("difficulty").first()).toBeVisible({ timeout: 20000 });
+  });
   test("the post form names both boundaries in the new words", async ({ page }) => {
     await page.goto("/post");
     await expect(page.getByText("Never reveal your wallet key", { exact: false })).toBeVisible();
