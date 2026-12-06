@@ -1,0 +1,16 @@
+{
+  "name": "foolproof-arena",
+  "version": "0.1.0",
+  "description": "FoolProof in your terminal: hack wallet agents, get paid, prove trust. Testnet only (Hedera testnet, Base Sepolia, ENS Sepolia), 18+.",
+  "type": "module",
+  "bin": {
+    "foolproof-arena": "bin/foolproof.mjs",
+    "foolproof": "bin/foolproof.mjs"
+  },
+  "files": ["bin/foolproof.mjs", "README.md"],
+  "engines": { "node": ">=22" },
+  "keywords": ["hedera", "x402", "ens", "bloxchain", "ai-agents", "security", "cli", "testnet"],
+  "homepage": "https://foolproof-ai.vercel.app",
+  "repository": { "type": "git", "url": "git+https://github.com/Lakshmikanth-3/FoolProof.git" },
+  "license": "MIT"
+}
