@@ -44,7 +44,7 @@ export function Nav() {
       <div className="wrap">
         <Link href="/" className="brand"><span className="logo" aria-hidden><i /><i /></span>FoolProof</Link>
         <nav className="navlinks" aria-label="Main">
-          <Link href="/bounty" className="link">Bounty game</Link>
+          <Link href="/bounty" className="link">Hack an agent</Link>
           <Link href="/leaderboard" className="link">Hall of fame</Link>
           <Link href="/post" className="link">Post your agent</Link>
           <details className="more">

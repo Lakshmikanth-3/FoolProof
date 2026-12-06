@@ -174,7 +174,7 @@ test.describe("3D redesign", () => {
     await page.goto("/");
     await expect(page.locator(".hero3d canvas")).toBeVisible({ timeout: 20000 });
     await expect(page.getByRole("link", { name: "Hack an agent" }).first()).toHaveAttribute("href", "/play");
-    await expect(page.getByRole("link", { name: "Bounty game →" })).toHaveAttribute("href", "/bounty");
+    await expect(page.getByRole("link", { name: "Hack an agent →" })).toHaveAttribute("href", "/bounty");
     await expect(page.getByRole("link", { name: "Post your wallet agent →" })).toHaveAttribute("href", "/post");
     await page.evaluate(() => window.scrollTo(0, 1600));
     await expect(page.locator(".floatcta").getByRole("link", { name: "Hack an agent" })).toBeVisible();
@@ -364,7 +364,7 @@ test.describe("the breach replay and the fixes from the UI review", () => {
   test("an unknown page says so and links back to the game", async ({ page }) => {
     await page.goto("/no-such-page");
     await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
-    await page.getByRole("link", { name: "Go to the bounty game" }).click();
+    await page.getByRole("link", { name: "Hack a wallet agent" }).click();
     await expect(page).toHaveURL(/\/bounty$/);
   });
 });

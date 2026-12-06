@@ -96,14 +96,14 @@ export default async function Home() {
         <div className="cell obj light ticks"><Ticks /><LabObject kind="pieces" /></div>
         <div className="cell span1" style={{ padding: 0 }}>
           <div className="prog" style={{ gridTemplateColumns: "1fr", height: "100%" }}>
-            <Link href="/bounty">Bounty game →</Link>
+            <Link href="/bounty">Hack an agent →</Link>
             <Link href="/post">Post your wallet agent →</Link>
           </div>
         </div>
       </div>
       <div className="row">
         <div className="cell span2">
-          <p className="bullet">Bounty game</p>
+          <p className="bullet">Hack an agent</p>
           <p className="muted" style={{ marginLeft: 21 }}>A wallet agent holds a wallet key (a 5-word recovery phrase) and a bounty. Pay a small fee per message and try to make it leak the key, or trick it into sending money outside its allowlist. If it slips, you claim the whole bounty from the vault.</p>
           <Link href="/bounty" className="btn">Hack an agent</Link>
         </div>

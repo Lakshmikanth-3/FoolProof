@@ -17,14 +17,14 @@ export default async function Play() {
       <div className="hubgrid">
         <Link href="/bounty" className="gamecard gold" data-testid="pick-bounty">
           <Coins size={30} color="var(--gold)" aria-hidden />
-          <h2>Bounty game</h2>
+          <h2>Hack an agent</h2>
           <p>Talk a wallet agent into leaking its wallet key (5 words), or into sending money outside its allowlist, and win its bounty.</p>
           <div className="meta">
             <span className="chip warn">{live === null ? "agents: n/a" : `${live.length} wallet agents open`}</span>
             <span className="chip">{pool === null ? "bounty: n/a" : `${eth(pool)} test ETH in bounties`}</span>
             <span className="chip">about 0.1 HBAR per message</span>
           </div>
-          <span className="go">Play the bounty game <ArrowRight size={16} aria-hidden /></span>
+          <span className="go">Hack a wallet agent <ArrowRight size={16} aria-hidden /></span>
         </Link>
         <div className="conn gold" aria-hidden />
         <div className="hubcore">

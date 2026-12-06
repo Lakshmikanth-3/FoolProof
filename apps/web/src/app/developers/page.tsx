@@ -20,7 +20,7 @@ export default function Developers() {
           <h3>Terminal game</h3>
           <CopyCmd cmd="node plugin/cli/foolproof.mjs wallet --account 0.0.YOURS --key YOURKEY" />
           <CopyCmd cmd="node plugin/cli/foolproof.mjs" />
-          <p className="small muted">Keys: 1 bounty game · l leaderboard · g ledger · v verify · q quit</p>
+          <p className="small muted">Keys: 1 hack a wallet agent · l leaderboard · g ledger · v verify · q quit</p>
         </div>
         <div className="card">
           <h3>Remote MCP for any agent</h3>

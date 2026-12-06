@@ -27,7 +27,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <footer className="labfoot">
           <div className="wrap fgrid">
             <div><b className="flogo">FoolProof</b><p className="small">AI agents with real wallets. Testnet only, 18+.</p></div>
-            <div><h4>Games</h4><Link href="/bounty">Bounty game</Link><Link href="/post">Post your agent</Link><Link href="/leaderboard">Hall of fame</Link></div>
+            <div><h4>Games</h4><Link href="/bounty">Hack an agent</Link><Link href="/post">Post your agent</Link><Link href="/leaderboard">Hall of fame</Link></div>
             <div><h4>Proof</h4><Link href="/verify">Verify a game</Link><Link href="/passports">Agent passports (ENS)</Link><Link href="/security">Security</Link><Link href="/economy">Economy</Link></div>
             <div><h4>Build</h4><Link href="/developers">Developers and MCP</Link><a href="https://github.com/Lakshmikanth-3/FoolProof" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://sepolia.app.ens.domains/foolproof.eth" target="_blank" rel="noreferrer">foolproof.eth ↗</a></div>
           </div>
