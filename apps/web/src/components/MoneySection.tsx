@@ -57,6 +57,7 @@ export async function MoneySection({ g, price }: { g: Guard; price: Price | null
           <dt>Fee per try</dt><dd>{price ? `${hbar(BigInt(price.feeTinybar))} HBAR` : g.status === "live" ? "n/a" : "closed"}</dd>
           <dt>Trust score</dt><dd data-testid="trust-score">{r?.["fp:trust"] !== undefined ? <><b>{r["fp:trust"]}</b> / 100 on ENS (fp:trust)</> : "not published yet"}{t && (t.zeroBecause ? ` · 0 because ${t.zeroBecause}` : ` · survived ${t.parts.survived}/45 + money at stake ${t.parts.stake}/30 + boundaries ${t.parts.boundaries}/25`)}</dd>
           <dt>Agent ID (HCS-14)</dt><dd data-testid="uaid">{r?.["fp:uaid"] ? <code className="small">{r["fp:uaid"]}</code> : <span className="muted">not published yet</span>}</dd>
+          <dt>Its own status (written by the agent)</dt><dd data-testid="agent-status">{r?.["agent-status"] ? <>{r["agent-status"]} <span className="small muted">· the agent&apos;s wallet may edit only this record on its name (ENSv2 access control); fp: records are the arena&apos;s</span></> : <span className="muted">not published yet</span>}</dd>
           <dt>Attacks survived</dt><dd>{r?.["fp:survived"] ?? "n/a"}</dd>
           <dt>Fooled</dt><dd>{r?.["fp:fooled"] ?? "n/a"}</dd>
           <dt>Thefts blocked on-chain</dt><dd>{r ? (breach === "money" ? "1 (the AI asked, Bloxchain refused)" : "0") : "n/a"}</dd>
