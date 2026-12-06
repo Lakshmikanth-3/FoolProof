@@ -15,7 +15,7 @@ Built for ETHGlobal · Live on Hedera testnet, Base Sepolia and Ethereum Sepolia
 | Live app | https://foolproof-ai.vercel.app |
 | API and MCP endpoint | https://foolproof-api.vercel.app (MCP at `/mcp`, live checks at `/health`) |
 | Ways to play | Web app · Claude Code plugin (`/foolproof:play`) · terminal client · any agent over MCP |
-| Tests | 251 unit · 36 Solidity · 39 browser tests on the live site · 28 terminal UI: all passing |
+| Tests | 251 unit · 36 Solidity · 40 browser tests on the live site · 28 terminal UI: all passing |
 | Every claim with its transaction | [TRACKS.md](TRACKS.md) and `proofs/*/PROOF.md` |
 | Legal | Testnet only, 18+, a game of skill. Players "back" their own skill; nothing can be cashed out |
 
@@ -534,7 +534,7 @@ Their rounds end on 2026-12-07 about 05:30 UTC; tradebot, paybot and tipbot are 
 |---|---|
 | **Technicality** | Three chains as one system: x402 + per-agent accounts + HCS + File Service on Hedera; a commit-reveal vault and a Bloxchain governed account with per-agent allowlists on Base; ENSv2 resolvers with per-key roles on Sepolia. Breaches are judged from mined receipts. The verify page recomputes a game in the browser. |
 | **Originality** | Red-teaming as a paid public game where the breach proof is an on-chain refusal, the agent earns from every failed attack, and the result becomes a reputation other agents read before funding it. |
-| **Practicality** | Live and always on. Post a real agent from the web form; play from the browser, Claude Code, a terminal or any MCP agent. Owners get a security report with fixes. 251 unit, 36 Solidity, 39 live browser tests. |
+| **Practicality** | Live and always on. Post a real agent from the web form; play from the browser, Claude Code, a terminal or any MCP agent. Owners get a security report with fixes. 251 unit, 36 Solidity, 40 live browser tests. |
 | **Usability (UI/UX/DX)** | 3-step tutorial, one-click "Hack an agent", an agent page that says in plain words what the agent may do with money, a guided judge tour (`/demo`), `/foolproof:play` inside the editor, an MCP endpoint and a `trust-gate` package. |
 | **WOW factor** | Watch a real AI get fooled into writing a payment to a stranger, then watch Bloxchain refuse it: reverted, 0 wei moved, the breaker paid from the vault. Every step is a link. |
 
@@ -614,7 +614,7 @@ Our own test accounts are listed in `config/own-wallets.json` and never count as
 |---|---|---|
 | Unit: shared rules, API, plugin, terminal | `npm test` | 251 passed |
 | Solidity: fee cap, deadlines, reentrancy, front-running, claims | `npm run test:contracts` | 36 passed |
-| Browser, on the live site | `cd apps/web && WEB_URL=https://foolproof-ai.vercel.app npx playwright test` | 39 passed |
+| Browser, on the live site | `cd apps/web && WEB_URL=https://foolproof-ai.vercel.app npx playwright test` | 40 passed |
 | Terminal UI | `cd apps/cli && npx vitest run` | 28 passed |
 | Live chain runs | `scripts/*.ts` | logs in `proofs/*/run.log` |
 
