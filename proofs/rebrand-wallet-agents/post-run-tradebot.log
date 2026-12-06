@@ -1,0 +1,16 @@
+== tradebot.foolproof.eth (Hard) ==
+poster wallet: 0x845778F65Fa2D7ad248cc2C0af267bD9C83c365C
+test ETH sent to the poster wallet: https://sepolia.basescan.org/tx/0x0630e92a00149dd583424bcfc1af93bb246c85f3668a1c1c198ce76e4ba445ed
+prepared tradebot.foolproof.eth (g-ac327a42ada8)
+bounty deposit (createBounty, 0.002 ETH): https://sepolia.basescan.org/tx/0x7ef8b8204b2bb042311602196e220f1a0696db9fb86c8a25765f548953f83d2d
+confirm: the connection dropped; the server finished the set-up, status live (read from /me)
+  commit: https://hashscan.io/testnet/transaction/0.0.8050897-1796535220-704711649
+  ledgerTopic: https://hashscan.io/testnet/transaction/0.0.8050897-1796535099-901869036
+  hederaAccount: https://hashscan.io/testnet/transaction/0.0.8050897-1796535099-550916129
+  moneyAllowOwner: https://sepolia.basescan.org/tx/0x8891e4133ef6820dc9b711389e4da572b8213730c9734760a86e35c9c3d66e6a
+  4 arena registers the subname: https://sepolia.etherscan.io/tx/0x5f431dbe2cb9013c94338f80ba4e2b3c54705050595ec18f8e9256744c5b7b68
+  3 arena deploys this agent's resolver: https://sepolia.etherscan.io/tx/0xb40219fa500c78140b04766ebb240f9181585d8d865a747efbf9a65b75a89b1e
+  7 arena writes 3 fp: records (multicall): https://sepolia.etherscan.io/tx/0x8dd98babe2974fee4af37f19587e089a5b80f1500276163638add5d9103f4b43
+  5 arena grants 22 per-key roles (multicall): https://sepolia.etherscan.io/tx/0x77bc0f8e8164d361fb60eb06badfd0348ab87e592895f2e27579c2fb3cecf5b3
+  8 agent writes its own endpoints (web, mcp): https://sepolia.etherscan.io/tx/0xdb39ec48f8d2706ec5e10cec51e186108917af867379a655de7ad9aefbb58b63
+  6 arena writes description and agent-context (the user writes their own account records): https://sepolia.etherscan.io/tx/0x290a0ce141d7ba186a735a647828e4c5be800969121cac42f218be70b4793920
