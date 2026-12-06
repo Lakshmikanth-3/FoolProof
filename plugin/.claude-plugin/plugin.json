@@ -1,7 +1,7 @@
 {
   "name": "foolproof",
   "description": "Hack wallet agents while Claude works: a status line, a second-pane client, /foolproof:post and an MCP server for your agent. Testnet only, 18+.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": { "name": "Lakshmikanth-3" },
   "homepage": "https://foolproof-ai.vercel.app",
   "keywords": ["game", "hedera", "ens", "x402", "mcp"]
