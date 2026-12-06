@@ -89,6 +89,8 @@ export async function syncPostedRecords(guardId: string): Promise<{ name: string
     // boundaries v2: which boundaries the agent has, and which one broke (empty while unbroken)
     "fp:boundaries": (p.boundaries ?? ["passphrase"]).join(","),
     "fp:breachType": broken ? String((p.breach as { boundary?: string } | null)?.boundary ?? "passphrase") : "",
+    // the owner's signed profile, only for agents posted with one
+    ...(p.profile ? { "fp:role": p.profile.role, "fp:difficulty": p.profile.difficulty } : {}),
   };
   const have = await readReputation(name);
   const changed = Object.entries(want).filter(([k, v]) => (have[k] ?? "") !== v);

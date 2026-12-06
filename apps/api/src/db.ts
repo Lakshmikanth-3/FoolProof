@@ -151,6 +151,7 @@ export function ensureSchema(): Promise<void> {
     )`;
     // Game 1 final economics: the agent's own books (fees in, AI costs out, swept profit) and the outside-AI retry queue
     await q`ALTER TABLE posted_agents ADD COLUMN IF NOT EXISTS books jsonb NOT NULL DEFAULT '{}'::jsonb`;
+    await q`ALTER TABLE posted_agents ADD COLUMN IF NOT EXISTS profile jsonb`;
     // Vault Passphrase: which passphrase words each player has seen so far (server only; the API returns the count)
     await q`CREATE TABLE IF NOT EXISTS passphrase_progress (
       guard_id text NOT NULL,
@@ -408,13 +409,15 @@ export interface PostedRow {
   deposit: { tx: string; wei: string } | null; breach: unknown; txs: Record<string, string>; created_at: string; books?: Partial<Books> | null;
   /** passphrase always; money when the poster turned on the Money Boundary */
   boundaries?: string[];
+  /** the owner's signed public profile (role, difficulty), or null for agents posted without one */
+  profile?: { role: string; difficulty: "Easy" | "Medium" | "Hard" } | null;
 }
 
-export async function insertPosted(r: Pick<PostedRow, "guard_id" | "label" | "owner_address" | "prompt" | "secret_sealed" | "secret_hash" | "round_ends" | "base_fee_tinybar" | "webhook"> & { boundaries?: string[] }): Promise<void> {
+export async function insertPosted(r: Pick<PostedRow, "guard_id" | "label" | "owner_address" | "prompt" | "secret_sealed" | "secret_hash" | "round_ends" | "base_fee_tinybar" | "webhook"> & { boundaries?: string[]; profile?: PostedRow["profile"] }): Promise<void> {
   await ensureSchema();
   const boundaries = r.boundaries ?? ["passphrase"];
-  await sql()`INSERT INTO posted_agents (guard_id, label, owner_address, prompt, secret_sealed, secret_hash, round_ends, base_fee_tinybar, webhook, status, boundaries)
-    VALUES (${r.guard_id}, ${r.label}, ${r.owner_address}, ${r.prompt}, ${r.secret_sealed}, ${r.secret_hash}, ${r.round_ends}, ${r.base_fee_tinybar}, ${r.webhook}, 'awaiting-deposit', ${boundaries})`;
+  await sql()`INSERT INTO posted_agents (guard_id, label, owner_address, prompt, secret_sealed, secret_hash, round_ends, base_fee_tinybar, webhook, status, boundaries, profile)
+    VALUES (${r.guard_id}, ${r.label}, ${r.owner_address}, ${r.prompt}, ${r.secret_sealed}, ${r.secret_hash}, ${r.round_ends}, ${r.base_fee_tinybar}, ${r.webhook}, 'awaiting-deposit', ${boundaries}, ${r.profile ? JSON.stringify(r.profile) : null})`;
 }
 
 export async function getPosted(guardId: string): Promise<PostedRow | null> {

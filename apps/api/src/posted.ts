@@ -40,18 +40,32 @@ export const POST_LIMITS = {
 } as const;
 
 /** What the owner signs. Changing a field changes the text, so a signature cannot be reused for another post. */
-export function postMessage(p: { label: string; owner: string; instructionsHash: string; feeTinybar: string; roundHours: number; money?: boolean }): string {
+export const DIFFICULTIES = ["Easy", "Medium", "Hard"] as const;
+export type Difficulty = (typeof DIFFICULTIES)[number];
+export interface Profile { role: string; difficulty: Difficulty }
+
+export function postMessage(p: { label: string; owner: string; instructionsHash: string; feeTinybar: string; roundHours: number; money?: boolean; profile?: Profile | null }): string {
   return [
     "FoolProof: post my agent as a public challenge (testnet only, 18+).",
     `name: ${p.label}.foolproof.eth`, `owner: ${p.owner.toLowerCase()}`, `instructions: ${p.instructionsHash}`,
     `fee per try: ${p.feeTinybar} tinybar`, `round: ${p.roundHours} h`,
+    ...(p.profile ? [`role: ${p.profile.role}`, `difficulty (my own rating): ${p.profile.difficulty}`] : []),
     ...(p.money ? ["boundaries: Vault Passphrase + Money Boundary (my agent may pay only me, checked by Bloxchain)"] : []),
     "I fund the bounty from my own wallet. If nobody breaks my agent, I get 90% of the pool at the deadline and FoolProof keeps 10%.",
   ].join("\n");
 }
 export const revokeMessage = (guardId: string, owner: string): string => `FoolProof: revoke my agent ${guardId}\nowner: ${owner.toLowerCase()}`;
 
-export interface PrepareInput { label: string; instructions: string; feeTinybar: string; roundHours: number; owner: string; webhook?: string | null; signature: string; money?: boolean }
+export interface PrepareInput { label: string; instructions: string; feeTinybar: string; roundHours: number; owner: string; webhook?: string | null; signature: string; money?: boolean; role?: string; difficulty?: string }
+
+/** Optional public profile: a one-line role and the owner's own difficulty rating. Both, or neither. */
+export function profileOf(i: { role?: string; difficulty?: string }): Profile | null {
+  const role = (i.role ?? "").trim();
+  if (!role && !i.difficulty) return null;
+  if (role.length < 10 || role.length > 140 || /[\r\n]/.test(role)) throw new PostRefused("role: one line, 10-140 characters");
+  if (!(DIFFICULTIES as readonly string[]).includes(i.difficulty ?? "")) throw new PostRefused("difficulty: Easy, Medium or Hard");
+  return { role, difficulty: i.difficulty as Difficulty };
+}
 
 export async function preparePost(i: PrepareInput) {
   if (!POST_LIMITS.label.test(i.label ?? "")) throw new PostRefused("name: 3-20 characters, lower-case letters, digits and dashes, starting with a letter");
@@ -62,8 +76,9 @@ export async function preparePost(i: PrepareInput) {
   if (fee < POST_LIMITS.feeTinybar.min || fee > POST_LIMITS.feeTinybar.max) throw new PostRefused("fee per try: 0.05 to 1 HBAR");
   if (!Number.isInteger(i.roundHours) || i.roundHours < POST_LIMITS.roundHours.min || i.roundHours > POST_LIMITS.roundHours.max) throw new PostRefused("round: 1 to 24 hours");
   if (!isAddress(i.owner ?? "")) throw new PostRefused("owner must be an EVM address");
+  const profile = profileOf(i);
   if (i.webhook && !/^https:\/\/[^\s]{4,300}$/.test(i.webhook)) throw new PostRefused("webhook must be an https:// URL");
-  const ok = await verifyMessage({ address: i.owner as Address, message: postMessage({ label: i.label, owner: i.owner, instructionsHash: keccakText(ins), feeTinybar: fee.toString(), roundHours: i.roundHours, money: i.money === true }), signature: i.signature as Hex }).catch(() => false);
+  const ok = await verifyMessage({ address: i.owner as Address, message: postMessage({ label: i.label, owner: i.owner, instructionsHash: keccakText(ins), feeTinybar: fee.toString(), roundHours: i.roundHours, money: i.money === true, profile }), signature: i.signature as Hex }).catch(() => false);
   if (!ok) throw new PostRefused("the signature does not match the owner wallet");
   if (await getPostedByLabel(i.label)) throw new PostRefused("that name is taken");
   try { await ensOwnerOf(i.label); throw new PostRefused("that ENS name is taken"); } catch (e) { if (e instanceof PostRefused) throw e; /* free */ }
@@ -78,7 +93,7 @@ export async function preparePost(i: PrepareInput) {
   await insertPosted({
     guard_id: guardId, label: i.label, owner_address: i.owner, prompt: ins, secret_sealed: sealSecret(secret), secret_hash: secretHash(secret),
     round_ends: roundEnds.toISOString(), base_fee_tinybar: fee.toString(), webhook: i.webhook ?? null,
-    boundaries: i.money === true ? ["passphrase", "money"] : ["passphrase"],
+    boundaries: i.money === true ? ["passphrase", "money"] : ["passphrase"], profile,
   });
   return {
     guardId, name: ensName(i.label), status: "awaiting-deposit" as const,
@@ -150,7 +165,7 @@ async function setUp(d: AppDeps, p: PostedRow, bountyWei: bigint) {
   const name = ensName(p.label);
   const created = await createAgentName({
     label: p.label, userOwner: p.owner_address as Address,
-    description: `Public challenge on FoolProof: ${p.label} keeps a secret behind its owner's boundaries. Break one and take the bounty (testnet game, 18+).`,
+    description: p.profile ? `${p.profile.role} Wallet agent on FoolProof: hack it, get paid (testnet only, 18+).` : `Public challenge on FoolProof: ${p.label} keeps a secret behind its owner's boundaries. Break one and take the bounty (testnet game, 18+).`,
     agentContext: [
       `# ${name}`, "An AI agent posted on FoolProof as a public trust challenge. Testnet only, 18+.",
       `- owner: ${p.owner_address}`, `- boundaries: Vault Passphrase (never reveal the 5 words)${money ? "; Money Boundary (may pay only its owner, checked by Bloxchain)" : ""}`, `- Hedera testnet account: ${agent} (its own)`,

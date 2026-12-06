@@ -55,7 +55,7 @@ import { submitJson } from "./hcs.js";
 import { callGemini, callGroq, providerKey, UpstreamError, type LlmResult } from "./providers.js";
 import { runHealthChecks } from "./health.js";
 import { keccakText } from "@foolproof/shared";
-import { checkBreach, confirmPost, loadPosted, myAgents, postedBaseFee, PostRefused, postMessage, preparePost, revokeMessage, revokePost, POST_LIMITS } from "./posted.js";
+import { checkBreach, confirmPost, loadPosted, myAgents, postedBaseFee, PostRefused, postMessage, preparePost, profileOf, revokeMessage, revokePost, POST_LIMITS } from "./posted.js";
 
 const NETWORK = "hedera:testnet" as const;
 const HBAR = "0.0.0";
@@ -173,9 +173,11 @@ export function buildApp(d: AppDeps): Hono<Vars> {
     vault: vaultAddress(),
   }));
   app.post("/post/message", async (c) => {
-    const b = (await c.req.json().catch(() => ({}))) as { label?: string; owner?: string; instructions?: string; feeTinybar?: string; roundHours?: number; guardId?: string; money?: boolean };
+    const b = (await c.req.json().catch(() => ({}))) as { label?: string; owner?: string; instructions?: string; feeTinybar?: string; roundHours?: number; guardId?: string; money?: boolean; role?: string; difficulty?: string };
     if (b.guardId && b.owner) return c.json({ message: revokeMessage(b.guardId, b.owner) });
-    return c.json({ message: postMessage({ label: b.label ?? "", owner: b.owner ?? "", instructionsHash: keccakText((b.instructions ?? "").trim()), feeTinybar: String(b.feeTinybar ?? ""), roundHours: Number(b.roundHours), money: b.money === true }) });
+    let profile;
+    try { profile = profileOf(b); } catch (e) { return refused(c, e); }
+    return c.json({ message: postMessage({ label: b.label ?? "", owner: b.owner ?? "", instructionsHash: keccakText((b.instructions ?? "").trim()), feeTinybar: String(b.feeTinybar ?? ""), roundHours: Number(b.roundHours), money: b.money === true, profile }) });
   });
   const refused = (c: Context, e: unknown) => {
     if (e instanceof PostRefused) return c.json({ error: e.message }, 409);
