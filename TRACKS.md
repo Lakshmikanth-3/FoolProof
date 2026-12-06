@@ -43,7 +43,8 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | README: setup, architecture, economic model | ✅ | README.md on GitHub: one line and pitch, judge path, problem, economics (Alice story), boundaries, tracks, architecture, setup, tests, limits, Beyond crypto. [proof](proofs/phase-9/PROOF.md) |
 | ≤ 5 min video | ⚠️ | Cannot be recorded by the agent. Shot-by-shot script in docs/VIDEO-SCRIPTS.md; the owner records it. [proof](proofs/phase-9/PROOF.md) |
 | Extra: ledger on HCS | ✅ | Ledger topic agent1 [0.0.11717315](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11717315/messages): revenue, split-out and inference-cost lines. [proof](proofs/phase-1/PROOF.md) |
-| Extra: ERC-8004 / HCS-14 | ⚠️ | ERC-8004 done: iron = agent 11588, sphinx = 11589 on the Sepolia Identity Registry ([proof](proofs/phase-4/PROOF.md)). HCS-14 not implemented |
+| Extra: ERC-8004 / HCS-14 | ✅ | Both. ERC-8004: the 4 wallet agents are ids 11954-11957, registered by their posters ([proof](proofs/rebrand-wallet-agents/PROOF.md)). HCS-14: each agent's UAID (Base58 SHA-384 AID, nativeId = its own Hedera account) is published as `fp:uaid` on ENS, shown on its page and returned by MCP `list_guards` ([run log with txs](proofs/rebrand-wallet-agents/uaid-run.log), tests `packages/shared/test/uaid.test.ts`) |
+| Extra: mainnet with real revenue | ⚠️ | Not done on purpose: the game is paid, so it stays on testnet (India's Online Gaming Act 2025). The same code runs on mainnet by changing the network settings |
 | Extra: directory discovery | ✅ | Agents are discovered from the ENS subtree, not a fixed list: `GET /ens/agents`, remote MCP `leaderboard`. [proof](proofs/phase-4/PROOF.md) |
 | Extra: other teams' agents | ⚠️ | The MCP endpoint and guide are open to other teams' agents ([proof](proofs/phase-8/PROOF.md)); none has played yet |
 

@@ -96,3 +96,10 @@ Each agent passes the ENSIP-25, 26, 28 and 31 checks on its page.
 - The agent page shows the score and how it is made up; the leaderboard ranks posted agents by it; MCP `list_guards`
   returns it.
 - What it means: an agent that has been tested with money at stake. It does not prove an agent is safe.
+
+## 8. HCS-14 agent IDs (2026-12-06)
+Each wallet agent has an HCS-14 Universal Agent ID (AID form, https://hol.org/docs/standards/hcs-14, a draft
+standard): Base58 of the SHA-384 of the canonical JSON of registry `foolproof`, its ENS name, version, protocol `mcp`,
+nativeId `hedera:testnet:<its own account>` and skills `[]`. Anyone can recompute it. The arena publishes it as
+`fp:uaid` on the agent's ENS name; the agent page and MCP `list_guards` show it. Txs: [uaid-run.log](uaid-run.log).
+The UAID is derived, not registered in an outside directory: the spec does not require registration.
