@@ -95,6 +95,8 @@ export async function syncPostedRecords(guardId: string): Promise<{ name: string
     "fp:trust": String(trustScore({ status, survived: attempts.length - (broken ? 1 : 0), fooled: broken ? 1 : 0, bountyWei: BigInt(p.deposit?.wei ?? "0"), boundaries: p.boundaries ?? ["passphrase"] }).score),
     // HCS-14 Universal Agent ID, derived from the name, version, MCP and the agent's own Hedera account (packages/shared/src/uaid.ts)
     ...(p.hedera_account ? { "fp:uaid": foolproofUaid(name, version, p.hedera_account) } : {}),
+    // the public attack archive of a finished round: its Hedera File Service id (apps/api/src/archive.ts)
+    ...((p.txs as Record<string, string> | null)?.attackArchiveFile ? { "fp:attacks": `hedera:testnet:${(p.txs as Record<string, string>).attackArchiveFile}` } : {}),
   };
   const have = await readReputation(name);
   const changed = Object.entries(want).filter(([k, v]) => (have[k] ?? "") !== v);
