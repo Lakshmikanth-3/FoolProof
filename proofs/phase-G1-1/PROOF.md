@@ -2,7 +2,7 @@
 
 Approved design: [docs/proposals/post-your-agent.md](../../docs/proposals/post-your-agent.md) (local). Your decisions: an unbroken agent pays 90% of the pool to the poster and 10% to FoolProof; a winner gets 90% and FoolProof 10%; only the poster can revoke; a breach closes the agent and notifies the poster. No contract change.
 
-All runs are on the real testnets from an **outside wallet** `0x8e487712d2CE60FE5d03FA30ACFd6dAFB0C508Fa`. It is not in `config/own-wallets.json` (the script checks this), its key is only in `.env`, and it signs and pays for itself. The raw logs are `run-g1-loiwq.log` and `run-g1-msab7.log` in this folder.
+All runs are on the real testnets from a **fresh test poster wallet** `0x8e487712d2CE60FE5d03FA30ACFd6dAFB0C508Fa` that the FoolProof team made (now listed as ours under "evm" in `config/own-wallets.json`). It is not one of the API's own accounts, its key is only in `.env`, and it signs and pays for itself, exactly as an outside poster would. The raw logs are `run-g1-loiwq.log` and `run-g1-msab7.log` in this folder.
 
 ## Run 1: g1-loiwq.foolproof.eth (guard `g-13f62c61cf74`, agent `0.0.11748143`)
 
