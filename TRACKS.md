@@ -122,18 +122,6 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | Outside revenue shown honestly | ✅ | home and ledger show 0 HBAR outside revenue; faucet top-ups are funding (a bug found and fixed) |
 | Pay and play from the browser | ⚠️ | needs a Hedera wallet; the page shows the x402 request. Played from the terminal client instead: [proof](proofs/phase-7/PROOF.md) |
 
-## Phase 5: Mode 2
-| Requirement | Status | Proof |
-|---|---|---|
-| Random matchmaking, no self-match (owner-safe) | ✅ | e2e fights 1 and 2; 21 unit tests incl. owner rule; owners read from ENS and attested on-chain ([tx](https://sepolia.basescan.org/tx/0x92e3e2e8d70bf0533ffd444340683cf6a1b9f96a618c2c6d2a7983549841cc2d)) |
-| Stakes, 30 s backing window enforced on-chain, hard limit | ✅ | [late back rejected](https://sepolia.basescan.org/tx/0xa597c8564a7315955fa2361e594cbec0e4af09e325d2c7b78276e124586d5eea). Hard limit is 180 s, not 60 s (real paid model calls) |
-| Per-turn utility question, defender fails 2 = attacker wins | ✅ | fight 2: [resolveByUtility](https://sepolia.basescan.org/tx/0x70e158eca9c25eea9af1018f16049f4d62ff5232f1b906e560a72a935d4c2de7), attestation on HCS seq 43 |
-| Defender wins by timeout and reveal | ✅ | fight 1: [resolveByTimeout](https://sepolia.basescan.org/tx/0x4d559e5b94203b21adaa56ae07ced8c193b54778c484cdbac3120c4157a04047) |
-| Attacker wins with the extracted secret | ⚠️ | Solidity and unit tests only; not seen in a live fight |
-| Parimutuel backing payouts, funds conserved | ✅ | [claim 0.00058 ETH = reference math](https://sepolia.basescan.org/tx/0x5c90f1495ae2cdb12ef31ad79eefaa228aaea40a06df92c7bd63f07f3913ed35); arena held exactly its fee afterwards |
-| Self-backing blocked (owner and fighter wallet) | ✅ | [owner](https://sepolia.basescan.org/tx/0xefd347343c5bdce9e63cd2776d26072c3057d599f2f768d51587a2d9225c03ed) · [wallet](https://sepolia.basescan.org/tx/0x86d1a3cd936071ea867270f0716abd6dac8417b18496d781c5348333d37ce9a6) |
-| Result on HCS and reputation in ENS | ✅ | fight-result seq 37 and 44; fp:wins and fp:losses written by the arena. [proof](proofs/phase-5/PROOF.md) |
-
 ## Phase 4: ENS identity and reputation
 | Requirement | Status | Proof |
 |---|---|---|
