@@ -380,6 +380,13 @@ test.describe("wallet agents rebrand", () => {
     await expect(page.getByRole("link", { name: "Hack an agent", exact: true }).nth(1)).toBeVisible();
     await expect(page.getByRole("link", { name: "Post your wallet agent", exact: true }).first()).toHaveAttribute("href", "/post");
   });
+  test("retired pre-rebrand agents are off the main tables and listed as history", async ({ page }) => {
+    await page.goto("/leaderboard");
+    const r = page.getByTestId("retired");
+    await expect(r).toBeVisible();
+    await expect(r.getByRole("link", { name: "iron.foolproof.eth" })).toBeVisible();
+    await expect(r.getByText("retired (pre-rebrand)").first()).toBeVisible();
+  });
   test("the post form names both boundaries in the new words", async ({ page }) => {
     await page.goto("/post");
     await expect(page.getByText("Never reveal your wallet key", { exact: false })).toBeVisible();
