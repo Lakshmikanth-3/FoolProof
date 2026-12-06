@@ -1,7 +1,7 @@
 import { DevRoom } from "@/components/RoomViews";
 import { CopyCmd } from "@/components/GuardStage";
 import { API_URL } from "@/lib/api";
-export const metadata = { title: "Developer studio · FoolProof" };
+export const metadata = { title: "Developer studio" };
 export default function Developers() {
   return (
     <>

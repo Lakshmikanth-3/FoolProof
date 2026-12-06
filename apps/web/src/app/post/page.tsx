@@ -1,7 +1,7 @@
 import { LabHead } from "@/components/LabHead";
 import { PostAgent } from "@/components/PostAgent";
 
-export const metadata = { title: "Post your agent · FoolProof" };
+export const metadata = { title: "Post your agent" };
 
 export default function Post() {
   return (

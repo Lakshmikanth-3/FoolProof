@@ -6,6 +6,7 @@ import { ErrorBox } from "@/components/ui";
 import { getJson, type EnsAgent, type Guard, type Price } from "@/lib/api";
 import { eth, hbar, isOpen } from "@/lib/format";
 
+export const metadata = { title: "Hack an agent" };
 export const revalidate = 15;
 
 async function load() {
@@ -55,7 +56,7 @@ export default async function Bounty() {
       <div className="bounty-layout">
         <div>
           <BountyBoard cards={data.cards} />
-          {data.testRounds > 0 && <p className="small dim" style={{ marginTop: 14 }}>{data.testRounds} more rounds were short test rounds run by our own scripts; they are listed on the <Link href="/economy">economy page</Link>.</p>}
+          {data.testRounds > 0 && <p className="small dim" style={{ marginTop: 14 }}>{data.testRounds} more rounds were short test rounds run by our own scripts; they are not shown here and never counted as revenue.</p>}
         </div>
         <aside className="side">
           <LiveFeed />

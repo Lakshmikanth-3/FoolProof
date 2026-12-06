@@ -4,7 +4,7 @@ import { getJson, type Rules } from "@/lib/api";
 import { basescanAddress } from "@/lib/format";
 
 export const revalidate = 300;
-export const metadata = { title: "Security checkpoint · FoolProof" };
+export const metadata = { title: "Security checkpoint" };
 const tx = (h: string) => `https://sepolia.basescan.org/tx/${h}`;
 
 /** Recorded outcomes from the live Phase 3 run on Base Sepolia (proofs/phase-3/PROOF.md). Shown as evidence, never replayed as live. */

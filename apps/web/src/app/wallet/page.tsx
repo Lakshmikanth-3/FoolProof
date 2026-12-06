@@ -1,5 +1,5 @@
 import { PlayerHq } from "@/components/RoomViews";
-export const metadata = { title: "Treasure room · FoolProof" };
+export const metadata = { title: "Treasure room" };
 export default function WalletPage() {
   return (
     <>

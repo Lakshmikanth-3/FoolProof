@@ -12,7 +12,7 @@ const ui = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], va
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  title: "FoolProof: can you outsmart the AI?",
+  title: { default: "FoolProof · Hack wallet agents. Get paid. Prove trust.", template: "%s · FoolProof" },
   description: "Before you give an AI agent a wallet, prove it can't be talked out of it. Hack wallet agents, get paid, prove trust. Testnet only, logged on Hedera, Base Sepolia and ENS.",
 };
 

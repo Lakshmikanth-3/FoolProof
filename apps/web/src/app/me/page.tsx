@@ -1,7 +1,7 @@
 import { LabHead } from "@/components/LabHead";
 import { MyAgents } from "@/components/MyAgents";
 
-export const metadata = { title: "My agents · FoolProof" };
+export const metadata = { title: "My agents" };
 
 export default function Me() {
   return (

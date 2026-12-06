@@ -2,6 +2,7 @@ import { Chip, ErrorBox, ExtLink, Stat } from "@/components/ui";
 import { getJson, type Guard, type Ledger } from "@/lib/api";
 import { hbar, hashscanAccount } from "@/lib/format";
 
+export const metadata = { title: "Ledger" };
 export const revalidate = 15;
 
 const KIND: Record<string, string> = {
@@ -65,7 +66,7 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
                   ))}
                 </tbody>
               </table>
-              <p className="muted small">Showing the latest 40 of {l.lines.length} lines.</p>
+              <p className="muted small">Showing {l.lines.length > 40 ? `the latest 40 of ${l.lines.length}` : `all ${l.lines.length}`} lines.</p>
             </div>
           </section>
         ))}

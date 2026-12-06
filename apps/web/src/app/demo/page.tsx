@@ -4,7 +4,7 @@ import { getJson, type Guard, type Rules } from "@/lib/api";
 import { basescanAddress } from "@/lib/format";
 
 export const revalidate = 30;
-export const metadata = { title: "Judge tour · FoolProof" };
+export const metadata = { title: "Judge tour" };
 const REPO = "https://github.com/Lakshmikanth-3/FoolProof/blob/main";
 
 export default async function Demo() {
