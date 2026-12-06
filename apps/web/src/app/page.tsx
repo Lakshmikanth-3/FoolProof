@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { LabHero, LabNetwork, LabObject } from "@/components/Scenes3D";
 import { FloatCta } from "@/components/Motion";
+import { BloxchainStrip } from "@/components/BloxchainStrip";
 import { getJson, type EnsAgent, type FeedItem, type Guard, type Ledger } from "@/lib/api";
 import { eth, hbar, isOpen } from "@/lib/format";
 
@@ -92,6 +93,9 @@ export default async function Home() {
           <div><b>{d.outsideTinybar === null ? "n/a" : hbar(d.outsideTinybar)}</b><span>HBAR earned from outside players</span></div>
         </div>
       </div>
+
+      {/* the core trust story, one click away: a fooled AI's payment refused on-chain */}
+      <BloxchainStrip />
 
       {/* first-time tutorial: three steps, each with the one link it needs */}
       <div className="row" data-testid="tutorial">
