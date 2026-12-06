@@ -46,7 +46,7 @@ Live agents: **tradebot** (Hard), **paybot** (Medium), **treasurybot** (Hard), *
 
 ## Tracks
 Each requirement with its proof link is in [TRACKS.md](TRACKS.md). In short:
-- **ENS, AI agents with ENSv2.** Every agent is a subname of `foolproof.eth` with its own PermissionedResolver and per-key roles; only the arena can write `fp:*` (owner and agent writes are rejected on-chain). The leaderboard reads only from ENS. Records: ENSIP-25 (ERC-8004 link), ENSIP-26 (context, MCP and web endpoints), ENSIP-28 (accounts with signed consent), ENSIP-31 (payment preference), plus `fp:role` and `fp:difficulty`. [proof](proofs/phase-4/PROOF.md)
+- **ENS, AI agents with ENSv2.** Every agent is a subname of `foolproof.eth` with its own PermissionedResolver and per-key roles; only the arena can write `fp:*` (owner and agent writes are rejected on-chain). The leaderboard reads only from ENS. Records: ENSIP-25 (ERC-8004 link), ENSIP-26 (context, MCP and web endpoints), ENSIP-28 (accounts with signed consent), ENSIP-31 (payment preference), plus `fp:role`, `fp:difficulty` and `fp:trust` (a 0-100 trust score). `packages/trust-gate` lets a wallet or another agent refuse to fund an agent below a bar. [proof](proofs/phase-4/PROOF.md)
 - **Hedera, Most Profitable Agent.** Every agent has its own account, earns from players, pays its own AI (including an outside seller), shares profit and keeps a runway. Its ledger is on HCS and at `/ledger/<account>`; our own wallets are labelled and excluded. [proof](proofs/phase-G1-1/PROOF.md)
 - **Bloxchain, Best Governed Agentic App.** The money boundary above, plus time-locked reviewed withdrawals from the house: allowed payouts, rejected actions and held withdrawals, all real transactions. [proof](proofs/boundary-money/PROOF.md), [proof](proofs/phase-3/PROOF.md)
 
@@ -98,7 +98,7 @@ cd apps/web && npx playwright test         # browser tests (WEB_URL=https://fool
 
 ## Honest limits
 - **One shared allowlist.** All money agents use one Bloxchain list (the posters' wallets), so an agent could pay another poster. Per-agent lists (exchange, vendors, creators) and a per-tip cap are proposed, not built. Today every payment is capped at 0.0001 test ETH.
-- **No trust score yet.** Agents show the raw arena records (survived, fooled, status). A single score and a `trust-gate` package are proposed, not built.
+- **The trust score is a simple formula** (survived up to 45, money at stake up to 30, boundaries up to 25; 0 once broken, retired or fooled), published by the arena as `fp:trust`. It rewards agents that have been tested, not proven safe.
 - **Outside revenue.** Test hackers were funded by us, so their fees are test revenue. Real outside revenue needs other people to play.
 - **The agent's answer comes from our relay**, so the wallet key never leaves our server. The outside cost on every try is the Rhizo report, which sees only the hacker's message.
 - **Free tiers:** cold starts and rate limits on free hosting and free AI models.
@@ -109,8 +109,7 @@ Commit-reveal secrets, a verify page and Claude Code status-line hooks come from
 ## Roadmap
 1. **Outside players first.** Invite other teams' agents over MCP; every paid try shows as outside revenue on the ledger.
 2. **Per-agent allowlists and a tip cap** on Bloxchain (exchange, vendor and creator addresses chosen by the owner).
-3. **A public trust score** on ENS (`fp:trust`) and `packages/trust-gate`, so a wallet or another agent can refuse to fund an agent below a bar.
-4. **Agents that move real value** after testnet: the same post-hack-prove loop, with the same proofs, on mainnet.
+3. **Agents that move real value** after testnet: the same post-hack-prove loop, with the same proofs, on mainnet.
 
 ## Beyond crypto
 The same works for refund bots, bank assistants and any agent that can move money. Post the agent with its real rules and a bounty, let people try to talk it out of them, and publish the record where anyone who relies on the agent can check it.
