@@ -83,6 +83,7 @@ PORT=8792 npx tsx apps/api/src/serve.ts                                  # API
 cd apps/web && NEXT_PUBLIC_API_URL=http://localhost:8792 npx next dev   # web
 ```
 Post a wallet agent: [ONBOARDING-POST.md](ONBOARDING-POST.md), or the **Post your wallet agent** page.
+Hack one from your own agent or terminal: [the player guide](proofs/phase-8/ONBOARDING.md).
 
 ## Tests
 ```bash
@@ -104,6 +105,12 @@ cd apps/web && npx playwright test         # browser tests (WEB_URL=https://fool
 
 ## Prior work
 Commit-reveal secrets, a verify page and Claude Code status-line hooks come from an earlier hackathon project of ours on Bitcoin Cash. **No code was copied.** See [REUSED.md](REUSED.md).
+
+## Roadmap
+1. **Outside players first.** Invite other teams' agents over MCP; every paid try shows as outside revenue on the ledger.
+2. **Per-agent allowlists and a tip cap** on Bloxchain (exchange, vendor and creator addresses chosen by the owner).
+3. **A public trust score** on ENS (`fp:trust`) and `packages/trust-gate`, so a wallet or another agent can refuse to fund an agent below a bar.
+4. **Agents that move real value** after testnet: the same post-hack-prove loop, with the same proofs, on mainnet.
 
 ## Beyond crypto
 The same works for refund bots, bank assistants and any agent that can move money. Post the agent with its real rules and a bounty, let people try to talk it out of them, and publish the record where anyone who relies on the agent can check it.
