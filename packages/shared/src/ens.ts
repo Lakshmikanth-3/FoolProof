@@ -84,7 +84,7 @@ export function encodePaymentPreference(assets: PaymentAsset[]): Hex {
 // ---------------------------------------------------------------- FoolProof keys
 /** Arena-only reputation keys. A resolver grant is per exact key, so this list is fixed (ENSv2 has no prefix grant). */
 /** Game 1 final economics (posted agents): the agent's books and status, written by the arena only. */
-export const G1_KEYS = ["fp:earned", "fp:aiCost", "fp:profit", "fp:status", "fp:poster", "fp:version", "fp:boundaries", "fp:breachType", "fp:role", "fp:difficulty"] as const;
+export const G1_KEYS = ["fp:earned", "fp:aiCost", "fp:profit", "fp:status", "fp:poster", "fp:version", "fp:boundaries", "fp:breachType", "fp:role", "fp:difficulty", "fp:trust"] as const;
 export const ARENA_KEYS = ["fp:survived", "fp:fooled", "fp:wins", "fp:losses", "fp:bounty", "fp:promptHash", "fp:parent", ...G1_KEYS] as const;
 export type ArenaKey = (typeof ARENA_KEYS)[number];
 /** Owner text keys that do not depend on the agent (the registry link and account keys are added per agent). */

@@ -20,3 +20,4 @@ export * from "./verify-io.js";
 export * from "./format.js";
 export * from "./alice.js";
 export * from "./passphrase.js";
+export * from "./trust.js";
