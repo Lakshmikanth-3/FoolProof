@@ -40,8 +40,11 @@
 
 The reverts are real mined transactions (status `reverted`): they were sent with explicit gas, and the reason was read from a pre-flight `eth_call` of the same call just before.
 
-### Held withdrawal: approval after the time lock (open)
-After 2026-12-05 06:53:08 UTC run `npx tsx scripts/base-approve-held.ts`. It refuses to run early, approves request 4 as the owner, asserts the inner status is `COMPLETED` and that the house balance fell by exactly 0.002 ETH, then writes the approval tx into [e2e-result.json](e2e-result.json). Until then the approval row is **not claimed**.
+### Held withdrawal: approved after the time lock (done 2026-12-05 18:13 UTC)
+`scripts/base-approve-held.ts` approved request 4 as the owner after its release time: inner status `COMPLETED`, the
+house balance fell by exactly 0.002 ETH (4157567207000000 to 2157567207000000 wei). [tx](https://sepolia.basescan.org/tx/0x5d6ef8b2d5fa394505e1051fe171bfa1c6dd2a9944fc7989d265a58a97d14175), recorded in
+[e2e-result.json](e2e-result.json). The full review-before-settle cycle is on-chain: request, early approve rejected,
+cancel, request again, held, approved after the time lock.
 
 ## Governed-account setup (official SDK, owner signs, relayer broadcasts)
 - Guard batch (register `withdrawLarge(address,uint256)`, whitelist the vault as its only target): [tx](https://sepolia.basescan.org/tx/0x21cb4b72837feed7576f93e3db509be491959e6599dbf5482e20efda5f16b2dc), inner status COMPLETED.
