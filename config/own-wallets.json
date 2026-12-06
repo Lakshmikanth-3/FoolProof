@@ -69,6 +69,18 @@
     {
       "address": "0x845778F65Fa2D7ad248cc2C0af267bD9C83c365C",
       "role": "test poster 3: tradebot, paybot (made by the FoolProof team)"
+    },
+    {
+      "address": "0x11E0d6338a5b1e1D88e7f85bE13C464E33Ea57aC",
+      "role": "demo payee \"Exchange\" of tradebot-v2 (made by the FoolProof team for the allowlist proof; key discarded)"
+    },
+    {
+      "address": "0xE136f375a575Cf649DD65f45a30893A44EEc4f43",
+      "role": "demo payee \"Vendor\" of paybot-v2 (made by the FoolProof team for the allowlist proof; key discarded)"
+    },
+    {
+      "address": "0xC9534eb985ef89611248C55D6D09a1Ba5BA90f8e",
+      "role": "demo payee \"Creator\" of tipbot-v2 (made by the FoolProof team for the allowlist proof; key discarded)"
     }
   ],
   "_evm_note": "Base Sepolia wallets the team made to post demo agents. Posters fund bounties and receive sweeps; they never count as revenue."

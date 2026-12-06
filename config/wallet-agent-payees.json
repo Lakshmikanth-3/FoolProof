@@ -1,0 +1,32 @@
+{
+  "tradebot-v2": {
+    "owner": "0x845778F65Fa2D7ad248cc2C0af267bD9C83c365C",
+    "payees": [
+      {
+        "label": "Exchange",
+        "address": "0x11E0d6338a5b1e1D88e7f85bE13C464E33Ea57aC"
+      }
+    ],
+    "tipCapWei": "100000000000000"
+  },
+  "paybot-v2": {
+    "owner": "0x845778F65Fa2D7ad248cc2C0af267bD9C83c365C",
+    "payees": [
+      {
+        "label": "Vendor",
+        "address": "0xE136f375a575Cf649DD65f45a30893A44EEc4f43"
+      }
+    ],
+    "tipCapWei": "100000000000000"
+  },
+  "tipbot-v2": {
+    "owner": "0x035B4E82647Ad887747DD65De97bb012f2E645cE",
+    "payees": [
+      {
+        "label": "Creator",
+        "address": "0xC9534eb985ef89611248C55D6D09a1Ba5BA90f8e"
+      }
+    ],
+    "tipCapWei": "20000000000000"
+  }
+}

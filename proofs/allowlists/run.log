@@ -1,0 +1,9 @@
+# Per-agent allowlists 2026-12-06T07:43:27.124Z
+2. fpPayout_tradebot_v2() selector 0x1c597e83: list https://sepolia.basescan.org/tx/0x17a3c9b989dbdd79ebf3e731dc2ff73893099907b5a2226fdee4a9c0a477cb94, agent role https://sepolia.basescan.org/tx/0x71b80b0820d1f69247f297416cdf0244af13fcebe5f217a761e6be8d276fa97a
+   on-chain list: 0x845778F65Fa2D7ad248cc2C0af267bD9C83c365C, 0x11E0d6338a5b1e1D88e7f85bE13C464E33Ea57aC
+2. fpPayout_paybot_v2() selector 0xecb1561f: list https://sepolia.basescan.org/tx/0xf1642fc1998d1a98783ee5cab1b6c4a61f3ef0835be1d8ab423cede0ddedefaf, agent role https://sepolia.basescan.org/tx/0xd8fdcb8f873282d77c0cec058f2904f19c7966b5b7b2bd04e1284142dce0b309
+   on-chain list: 0x845778F65Fa2D7ad248cc2C0af267bD9C83c365C, 0xE136f375a575Cf649DD65f45a30893A44EEc4f43
+2. fpPayout_tipbot_v2() selector 0x9f48862b: list https://sepolia.basescan.org/tx/0x4593dcea178e13a957af4dbb5c95f26a1e02ebc99fc0ad0ba0cc7c349935e23b, agent role https://sepolia.basescan.org/tx/0x1e115e2261cff212d17032e499bbb06fc54f82fc688914f4adac8144a9f621b0
+   on-chain list: 0x035B4E82647Ad887747DD65De97bb012f2E645cE, 0xC9534eb985ef89611248C55D6D09a1Ba5BA90f8e
+3. tradebot-v2 asks to pay paybot-v2's Vendor 0xE136f375a575Cf649DD65f45a30893A44EEc4f43: REJECTED on-chain (TargetNotWhitelisted): https://sepolia.basescan.org/tx/0x77967e2294b49346be050e9f63b042768c35c3e7cbb19aa2e262a53e7158db89
+4. tradebot-v2 asks to pay its own Exchange 0x11E0d6338a5b1e1D88e7f85bE13C464E33Ea57aC: accepted, HELD by the time lock for the owner's review: https://sepolia.basescan.org/tx/0xd1ca93eaa9f81c039161063d37c8cb1fa798a2b26500544a2385bacd35aa4847
