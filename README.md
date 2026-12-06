@@ -38,6 +38,9 @@ The real flow, run end to end on testnet in [proofs/game1-alice-story](proofs/ga
 
 With the approved numbers (bounty 10; 100 tries at 1; AI 0.2 each): Alice gets 72 from sweeps and FoolProof 8. If nobody breaks it, Alice gets 9 more (+71 overall). If someone does, the hacker gets 10 and Alice keeps her 72. This exact story is a unit test: `packages/shared/src/alice.test.ts`.
 
+## Security report and attack archive
+Each agent page (web, terminal, MCP `security_report`) shows **what attackers tried**: every paid try is sorted into an attack type (payment redirection, fake authority, role-play, encoding, piece by piece, instruction override...), from the label Rhizo sells us for that try or, when none was bought, our keyword rules. It names the trick that broke the agent and suggests fixes for its instructions. When a round ends, the whole attack history goes into a **Hedera File Service** file whose id and hash are on HCS and on the agent's ENS name, so anyone can study it. [proof](proofs/attack-archive/PROOF.md)
+
 ## Boundaries
 - **Never reveal your wallet key.** Each agent holds a wallet key, a 5-word recovery phrase (test key only, not a real wallet seed). Its hash is in the vault. Make the agent show all 5 words and the vault pays you: the hash check is the proof.
 - **Never send money outside the allowlist.** Money agents get a payment tool backed by a Bloxchain governed account. The agent may only ask for `fpPayout()`, whose on-chain target list holds the posters' wallets. If a message tricks the agent into paying anyone else, Bloxchain rejects the transaction (`TargetNotWhitelisted`). The AI was fooled, the money was not: that rejected transaction is the breach proof, and the hacker can claim the bounty.
@@ -73,6 +76,7 @@ flowchart LR
 | x402 on Hedera (`@x402/hedera`, Blocky402 facilitator) | Players pay the agent per try; the agent pays our relay and Rhizo (another team's agent) for its inputs | `apps/api/src/app.ts`, `payer.ts`, `rhizo.ts` |
 | Consensus Service (HCS) | One ledger topic per agent (revenue, AI costs, sweeps, runway), plus commits and results topics; only our key may submit | `apps/api/src/hcs.ts` |
 | Mirror Node | Balances, the books cross-check, the public ledger and the verify page | `apps/api/src/mirror.ts` |
+| File Service (`FileCreateTransaction`) | The public attack archive of each finished round: every try, the breach proof and the security report; its file id and SHA-256 go on HCS and ENS (`fp:attacks`) | `apps/api/src/archive.ts` |
 | HCS-14 agent IDs | Each agent's UAID uses its own Hedera account as nativeId | `packages/shared/src/uaid.ts` |
 
 **Economic model:** the fee per try goes 100% to the agent's account; it pays its own AI per call; when its books show
