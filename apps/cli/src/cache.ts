@@ -6,14 +6,27 @@ import { files } from "./paths.js";
 
 export interface Cache {
   at: string;
-  guards: { name: string; status: string; bountyHbar: string | null; roundEnds: string }[];
+  /** money breaches since UTC midnight, from the results topic (written by the plugin's refresh; kept here) */
+  theftsToday?: number | null;
+  guards: { name: string; status: string; bountyHbar: string | null; roundEnds: string; retired?: boolean; difficulty?: string | null }[];
 }
 
-export function buildCache(guards: Guard[]): Cache {
+/** Per agent, from its ENS records: retired (fp:status) and the owner's difficulty rating (fp:difficulty). */
+export type Profiles = Record<string, { retired: boolean; difficulty: string | null; role: string | null }>;
+
+export function buildCache(guards: Guard[], profiles: Profiles = {}, prev: Cache | null = null): Cache {
   return {
     at: new Date().toISOString(),
-    guards: guards.map((g) => ({ name: g.name, status: g.status, bountyHbar: g.vault?.poolWei ? weiToHbar(g.vault.poolWei, g.vault.rateWeiPerHbar) : null, roundEnds: g.roundEnds })),
+    theftsToday: prev?.theftsToday ?? null,
+    guards: guards.map((g) => ({
+      name: g.name, status: g.status, bountyHbar: g.vault?.poolWei ? weiToHbar(g.vault.poolWei, g.vault.rateWeiPerHbar) : null, roundEnds: g.roundEnds,
+      retired: profiles[g.name]?.retired ?? false, difficulty: profiles[g.name]?.difficulty ?? null,
+    })),
   };
+}
+
+export function readCache(): Cache | null {
+  try { return JSON.parse(fs.readFileSync(files.cache, "utf8")) as Cache; } catch { return null; }
 }
 
 export function writeCache(c: Cache): void {

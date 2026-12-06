@@ -4,6 +4,7 @@
  * Keys: 1 bounty game · l leaderboard · g ledger · v verify · q quit · esc back.
  */
 import { extractSecret, type Check, type EnsAgent, type Guard, type Ledger } from "@foolproof/shared";
+import type { Profiles } from "./cache.js";
 import type { AttemptResult } from "./game.js";
 import type { Session } from "./session.js";
 
@@ -13,7 +14,7 @@ export interface Key { name?: string; ch?: string; ctrl?: boolean }
 export interface Turn { you: string; reply: string; feeTinybar: string; url: string }
 export interface State {
   screen: Screen; cursor: number; input: string; busy: string | null; error: string | null; notice: string | null;
-  guards: Guard[]; prices: Record<string, string>; agents: EnsAgent[]; ledgers: Ledger[];
+  guards: Guard[]; prices: Record<string, string>; agents: EnsAgent[]; ledgers: Ledger[]; profiles: Profiles;
   guard: Guard | null; turns: Turn[]; claimable: string | null; checks: Check[] | null; session: Session | null;
   walletReady: boolean; maxTinybar: bigint;
 }
@@ -28,7 +29,7 @@ export type Effect =
 
 export type Msg =
   | { type: "key"; key: Key }
-  | { type: "loaded"; what: "guards"; data: { guards: Guard[]; prices: Record<string, string> } }
+  | { type: "loaded"; what: "guards"; data: { guards: Guard[]; prices: Record<string, string>; profiles?: Profiles } }
   | { type: "loaded"; what: "agents"; data: EnsAgent[] }
   | { type: "loaded"; what: "ledgers"; data: Ledger[] }
   | { type: "attempted"; guard: Guard; text: string; result: AttemptResult; session: Session }
@@ -40,7 +41,7 @@ export const MAX_MESSAGE = 500;
 
 export function initialState(o: { walletReady: boolean; maxTinybar: bigint; session: Session | null }): State {
   return {
-    screen: "menu", cursor: 0, input: "", busy: null, error: null, notice: null, guards: [], prices: {}, agents: [], ledgers: [],
+    screen: "menu", cursor: 0, input: "", busy: null, error: null, notice: null, guards: [], prices: {}, agents: [], ledgers: [], profiles: {},
     guard: null, turns: [], claimable: null, checks: null, session: o.session, walletReady: o.walletReady, maxTinybar: o.maxTinybar,
   };
 }
@@ -97,7 +98,7 @@ export function update(s: State, m: Msg): { state: State; effect: Effect | null 
   switch (m.type) {
     case "key": return onKey(s, m.key);
     case "loaded":
-      if (m.what === "guards") return stay(s, { guards: [...m.data.guards].sort((a, b) => Number(b.status === "live") - Number(a.status === "live")), prices: m.data.prices, busy: null });
+      if (m.what === "guards") return stay(s, { guards: [...m.data.guards].sort((a, b) => Number(b.status === "live") - Number(a.status === "live")), prices: m.data.prices, profiles: m.data.profiles ?? {}, busy: null });
       if (m.what === "agents") return stay(s, { agents: m.data, busy: null });
       return stay(s, { ledgers: m.data, busy: null });
     case "attempted": {

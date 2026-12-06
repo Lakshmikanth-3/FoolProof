@@ -15,4 +15,5 @@ export const api = {
   agents: async () => (await getJson<{ agents: EnsAgent[] }>("/ens/agents")).agents,
   ledger: (agent: string) => getJson<Ledger>(`/ledger/${agent}`),
   rules: () => getJson<Rules>("/rules"),
+  records: async (label: string) => (await getJson<{ records: Record<string, string> }>(`/ens/records/${label}`)).records,
 };

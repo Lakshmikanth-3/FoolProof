@@ -147,7 +147,7 @@ describe("failures", () => {
 describe("rendering", () => {
   it("the menu frame shows every key and the testnet line", () => {
     const t = stripAnsi(renderFrame(base()).join("\n"));
-    for (const x of ["Bounty game", "Leaderboard", "Ledger", "Verify", "testnet only"]) expect(t).toContain(x);
+    for (const x of ["Hack a wallet agent", "Leaderboard", "Ledger", "Verify", "testnet only"]) expect(t).toContain(x);
   });
   it("the guard list shows the bounty in HBAR and the price", () => {
     const t = stripAnsi(renderFrame({ ...withGuards(base()), screen: "guards" }).join("\n"));

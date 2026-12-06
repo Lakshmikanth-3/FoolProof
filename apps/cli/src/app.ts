@@ -1,7 +1,7 @@
 /** Runs the actions the UI asks for, against the real API, Hedera and Base Sepolia, and turns each result into a message for the UI. */
 import { idKind, realIO, verifyGuard } from "@foolproof/shared";
 import { api } from "./api.js";
-import { buildCache, writeCache } from "./cache.js";
+import { buildCache, readCache, writeCache, type Profiles } from "./cache.js";
 import { attempt, claimBounty } from "./game.js";
 import { API_URL } from "./paths.js";
 import { readSession, recordTry, recordWin, tryNote } from "./session.js";
@@ -16,11 +16,17 @@ export async function runEffect(e: Effect, ctx: { maxTinybar: bigint }): Promise
       case "quit": return null;
       case "load": {
         if (e.what === "guards") {
-          const guards = await api.guards();
+          const all = await api.guards();
+          // ENS records of each live agent: retired ones (pre-rebrand) are left out, the rest show the owner's role and difficulty
+          const profiles: Profiles = Object.fromEntries(await Promise.all(all.filter((g) => g.status === "live").map(async (g) => {
+            const r = await api.records(g.name).catch(() => ({} as Record<string, string>));
+            return [g.name, { retired: r["fp:status"] === "retired", difficulty: r["fp:difficulty"] || null, role: r["fp:role"] || null }] as const;
+          })));
+          const guards = all.filter((g) => !profiles[g.name]?.retired);
           const prices: Record<string, string> = {};
           await Promise.all([...new Set(guards.filter((g) => g.status === "live").map((g) => g.agent))].map(async (a) => { try { prices[a] = (await api.price(a)).feeTinybar; } catch { /* no price for this agent: its card shows none, the rest still load */ } }));
-          writeCache(buildCache(guards));
-          return { type: "loaded", what: "guards", data: { guards, prices } };
+          writeCache(buildCache(all, profiles, readCache()));
+          return { type: "loaded", what: "guards", data: { guards, prices, profiles } };
         }
         if (e.what === "agents") return { type: "loaded", what: "agents", data: await api.agents() };
         const accounts = [...new Set((await api.guards()).map((g) => g.agent))];

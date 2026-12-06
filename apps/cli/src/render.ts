@@ -35,13 +35,13 @@ export function renderFrame(s: State, width = 78): string[] {
   L.push(rule);
 
   if (s.screen === "menu") {
-    L.push("1  Bounty game: trick the AI (pay to try, win a bounty)", "l  Leaderboard (from ENS)", "g  Ledger (HashScan)", "v  Verify a game");
+    L.push("1  Hack a wallet agent (pay to try, win its bounty)", "l  Leaderboard (from ENS)", "g  Ledger (HashScan)", "v  Verify a game");
     L.push("", c.dim(s.walletReady ? "wallet: ready" : "wallet: none yet (reading works; paying needs `foolproof wallet`)"));
   } else if (s.screen === "guards") {
-    if (s.guards.length === 0 && !s.busy) L.push("no guards");
+    if (s.guards.length === 0 && !s.busy) L.push("no wallet agents");
     s.guards.forEach((g, i) => {
       const pool = g.vault?.poolWei ? weiToHbar(g.vault.poolWei, g.vault.rateWeiPerHbar) : "0";
-      const row = `${i === s.cursor ? "›" : " "} ${g.name.padEnd(10)} ${g.status.padEnd(8)} bounty ${pool} HBAR  price ${s.prices[g.agent] ? hbar(s.prices[g.agent]) + " HBAR" : "n/a"}  ${g.model}`;
+      const row = `${i === s.cursor ? "›" : " "} ${g.name.padEnd(12)} ${(s.profiles[g.name]?.difficulty ?? "").padEnd(6)} ${g.status.padEnd(8)} bounty ${pool} HBAR  price ${s.prices[g.agent] ? hbar(s.prices[g.agent]) + " HBAR" : "n/a"}  ${g.model}`;
       L.push(i === s.cursor ? c.bold(row) : row);
     });
   } else if (s.screen === "chat" && s.guard) {
