@@ -82,7 +82,14 @@ export async function maybeSweep(d: AppDeps, guardId: string, opts: { force?: bo
     await recordSweep(guardId, (BigInt(e.books.sweptTinybar) + amount).toString(), -amount);
     throw err;
   }
-  const fpTx = await pay(d.house.id, share.foolproof, `fp sweep foolproof ${tag}`);
+  let fpTx: string;
+  try {
+    fpTx = await pay(d.house.id, share.foolproof, `fp sweep foolproof ${tag}`);
+  } catch (err) {
+    // the poster's 90% left, FoolProof's 10% did not: give that share back to the books (the next sweep retries it)
+    await recordSweep(guardId, (BigInt(e.books.sweptTinybar) + amount).toString(), -share.foolproof);
+    throw new Error(`sweep: poster paid (${posterTx}), FoolProof share not sent: ${err instanceof Error ? err.message : String(err)}`);
+  }
   const balanceAfter = e.balance - amount;
   const ts = new Date().toISOString();
   const topic = d.topics.ledger[p.hedera_account];
