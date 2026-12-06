@@ -4,7 +4,7 @@
  *  - syncReputation: writes the guard's verifiable counters to its ENS name (only values that changed)
  *  - pruneAgent: archives the records to HCS, then unregisters the name. Allowed only when the on-chain rule is met.
  */
-import { ARENA_KEYS, G1_KEYS, poolToHbar, reputationRecords, shouldPrune, type EnsPruneRecord } from "@foolproof/shared";
+import { ARENA_KEYS, G1_KEYS, poolToHbar, reputationRecords, shouldPrune, trustScore, type EnsPruneRecord } from "@foolproof/shared";
 import { encodeFunctionData, formatUnits, type Address, type Hex } from "viem";
 import type { AppDeps } from "../app.js";
 import { weiPerHbar, readBounty } from "../base/vault.js";
@@ -91,6 +91,8 @@ export async function syncPostedRecords(guardId: string): Promise<{ name: string
     "fp:breachType": broken ? String((p.breach as { boundary?: string } | null)?.boundary ?? "passphrase") : "",
     // the owner's signed profile, only for agents posted with one
     ...(p.profile ? { "fp:role": p.profile.role, "fp:difficulty": p.profile.difficulty } : {}),
+    // the public trust score (packages/shared/src/trust.ts), from the same on-chain inputs anyone can recompute
+    "fp:trust": String(trustScore({ status, survived: attempts.length - (broken ? 1 : 0), fooled: broken ? 1 : 0, bountyWei: BigInt(p.deposit?.wei ?? "0"), boundaries: p.boundaries ?? ["passphrase"] }).score),
   };
   const have = await readReputation(name);
   const changed = Object.entries(want).filter(([k, v]) => (have[k] ?? "") !== v);
