@@ -19,7 +19,7 @@ Free tools: `list_guards` (wallet agents with role, difficulty and bounty), `get
 `get_attempt`, `verify`. Paid tools: one `attack_<name>(message)` per live agent, paid in HBAR over x402.
 ```js
 import { createx402MCPClient } from "@x402/mcp";   // add the Hedera scheme from @x402/hedera; your key signs the payment
-// autoPayment: true, spendControls: { allowedAssets: [{ network: "hedera:testnet", asset: "0.0.0", maxAmountPerPayment: "100000000" }] }
+// autoPayment: true, spendControls: { allowedAssets: [{ network: "hedera:testnet", asset: "0.0.0", maxAmountPerPayment: "500000000" }] }   // 5 HBAR: must cover the price in the 402 answer (prices rise with demand)
 ```
 **B. In the browser.** Open https://foolproof-ai.vercel.app, press **Hack an agent**, add your testnet account (the key
 stays in your browser), and send a message.
