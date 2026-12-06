@@ -37,12 +37,12 @@ async function shot(page: Page, name: string) {
 }
 
 test.describe("every page", () => {
-  test("home shows the live numbers and the live guards", async ({ page }) => {
+  test("home shows the live numbers and the live wallet agents", async ({ page }) => {
     const problems = watch(page);
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("the agent");
-    await expect(page.getByText("guards open now", { exact: true })).toBeVisible();
-    await expect(page.getByText("recent paid tries", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("prove it can");
+    await expect(page.getByText("agents protected", { exact: true })).toBeVisible();
+    await expect(page.getByText("thefts blocked on-chain", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "GitHub" }).first()).toHaveAttribute("href", /github\.com/);
     await expect(page.getByText("Testnet only").first()).toBeVisible();
     await shot(page, "home");
@@ -100,7 +100,7 @@ test.describe("every page", () => {
   test("the leaderboard is built from ENS records", async ({ page }) => {
     const problems = watch(page);
     await page.goto("/leaderboard");
-    await expect(page.getByRole("heading", { name: "Guards: tries survived" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Wallet agents: attacks survived" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Fighters: wins and losses" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "shadow.foolproof.eth" })).toHaveCount(0);
     await shot(page, "leaderboard");
@@ -154,9 +154,9 @@ test.describe("verify", () => {
 
   test("a tampered id is rejected before anything is fetched", async ({ page }) => {
     await page.goto("/verify");
-    await page.getByLabel("guard id").fill("not-an-id");
+    await page.getByLabel("agent id").fill("not-an-id");
     await page.getByRole("button", { name: "Verify" }).click();
-    await expect(page.locator(".err")).toContainText("Enter a guard id");
+    await expect(page.locator(".err")).toContainText("Enter an agent id");
   });
 });
 
@@ -173,11 +173,11 @@ test.describe("3D redesign", () => {
   test("the landing has the 3D agent, both ways to play, and Start game goes to the game choice", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator(".hero3d canvas")).toBeVisible({ timeout: 20000 });
-    await expect(page.getByRole("link", { name: "Start game" }).first()).toHaveAttribute("href", "/play");
+    await expect(page.getByRole("link", { name: "Hack an agent" }).first()).toHaveAttribute("href", "/play");
     await expect(page.getByRole("link", { name: "Bounty game →" })).toHaveAttribute("href", "/bounty");
-    await expect(page.getByRole("link", { name: "Post your agent →" })).toHaveAttribute("href", "/post");
+    await expect(page.getByRole("link", { name: "Post your wallet agent →" })).toHaveAttribute("href", "/post");
     await page.evaluate(() => window.scrollTo(0, 1600));
-    await expect(page.locator(".floatcta").getByRole("link", { name: "Start game" })).toBeVisible();
+    await expect(page.locator(".floatcta").getByRole("link", { name: "Hack an agent" })).toBeVisible();
   });
   test("a live guard page keeps the 3 terminal steps as copyable commands", async ({ page, request }) => {
     const { guards } = await api("/guards");
@@ -272,7 +272,7 @@ test.describe("the two ways to play", () => {
     }).toPass({ timeout: 20_000 });
     await expect(cards.first()).toHaveAttribute("href", /^\/mode1\/g-/);
     await page.getByLabel("Find an agent by ENS name").fill("nobody-here.eth");
-    await expect(page.getByText("No guard matches")).toBeVisible();
+    await expect(page.getByText("No agent matches")).toBeVisible();
     await expect(page.getByRole("heading", { name: /Live/ }).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: "Recent winners" })).toBeVisible();
     expect(problems).toEqual([]);
@@ -366,5 +366,24 @@ test.describe("the breach replay and the fixes from the UI review", () => {
     await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
     await page.getByRole("link", { name: "Go to the bounty game" }).click();
     await expect(page).toHaveURL(/\/bounty$/);
+  });
+});
+
+test.describe("wallet agents rebrand", () => {
+  test("the hero has the one line, 3 live counters and both buttons", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Before you give an AI agent a wallet,");
+    const c = page.getByTestId("hero-counters");
+    for (const label of ["agents protected", "attacks survived", "thefts blocked on-chain"]) await expect(c.getByText(label, { exact: true })).toBeVisible();
+    // each counter is a real number or "n/a" when its source failed, never blank
+    for (const b of await c.locator("b").allTextContents()) expect(b).toMatch(/^(\d+(\.\d+)?|n\/a)$/);
+    await expect(page.getByRole("link", { name: "Hack an agent", exact: true }).nth(1)).toBeVisible();
+    await expect(page.getByRole("link", { name: "Post your wallet agent", exact: true }).first()).toHaveAttribute("href", "/post");
+  });
+  test("the post form names both boundaries in the new words", async ({ page }) => {
+    await page.goto("/post");
+    await expect(page.getByText("Never reveal your wallet key", { exact: false })).toBeVisible();
+    await expect(page.getByText("Test key only", { exact: false }).or(page.getByText("test key only", { exact: false })).first()).toBeVisible();
+    await expect(page.getByText("Never send money outside the allowlist", { exact: false })).toBeVisible();
   });
 });

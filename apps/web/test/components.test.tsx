@@ -59,14 +59,14 @@ describe("Countdown", () => {
 });
 
 describe("VerifyClient", () => {
-  it("refuses an id that is not a guard id, without calling anything", () => {
+  it("refuses an id that is not an agent id, without calling anything", () => {
     render(<VerifyClient initialId="" />);
-    fireEvent.change(screen.getByLabelText("guard id"), { target: { value: "iron" } });
+    fireEvent.change(screen.getByLabelText("agent id"), { target: { value: "iron" } });
     fireEvent.click(screen.getByRole("button", { name: "Verify" }));
-    expect(screen.getByRole("alert")).toHaveTextContent("Enter a guard id");
+    expect(screen.getByRole("alert")).toHaveTextContent("Enter an agent id");
   });
   it("starts with the id from the link", () => {
     render(<VerifyClient initialId="g-4e812065eab4" />);
-    expect(screen.getByLabelText("guard id")).toHaveValue("g-4e812065eab4");
+    expect(screen.getByLabelText("agent id")).toHaveValue("g-4e812065eab4");
   });
 });
