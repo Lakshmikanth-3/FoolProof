@@ -18,7 +18,7 @@ Built for ETHGlobal · Live on Hedera testnet, Base Sepolia and Ethereum Sepolia
 | Ways to play | Web app · Claude Code plugin (`/foolproof:play`) · terminal client · any agent over MCP |
 | Tests | 251 unit · 36 Solidity · 40 browser tests on the live site · 28 terminal UI: all passing |
 | Every claim with its transaction | [TRACKS.md](TRACKS.md) and `proofs/*/PROOF.md` |
-| Legal | Testnet only, 18+, a game of skill. Players "back" their own skill; nothing can be cashed out |
+| Legal | Testnet only. Players "back" their own skill; nothing can be cashed out |
 
 ### See it
 | Home: the one line, the live agents, the bounty vault | "Bloxchain says no": a real fooled AI, its payment reverted on-chain |
