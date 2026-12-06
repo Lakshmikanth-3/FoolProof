@@ -62,3 +62,9 @@ They leave the home page, the bounty list, the main leaderboard and the plugin s
 The ENS agent list (`GET /ens/agents`) is built from Blockscout's index of registry logs. For about an hour after
 posting it had not indexed the 4 new registrations; it lists all 4 now. Pages that must work right after a post
 (bounty cards, the agent money section, the status line) read records straight from the resolver, so they never wait.
+
+## Clean-up: g1-msab7 settled (2026-12-06 06:19 UTC, run by the project owner)
+Its round ended 2026-12-05 17:32 UTC unbroken, so the vault paid its bounty out per the approved economics (90% to the
+poster, 10% to FoolProof): [settleExpired tx](https://sepolia.basescan.org/tx/0xe9b5dc9ccfe5efa0bd0e11fcd7e62a2bad93f6084aaff749e3675f0634d8b012)
+(status success, block 68080382), HCS record `round-settle` on [topic 0.0.11717311 message 118](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11717311/messages/118).
+After it: `GET /guards/g-78d3b2b0dc75` says settled, vault settled on-chain, pool 0; ENS fp:status = ended.
