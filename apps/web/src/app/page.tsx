@@ -2,8 +2,8 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { LabHero, LabNetwork, LabObject } from "@/components/Scenes3D";
 import { FloatCta } from "@/components/Motion";
-import { getJson, type EnsAgent, type FeedItem, type Guard } from "@/lib/api";
-import { eth } from "@/lib/format";
+import { getJson, type EnsAgent, type FeedItem, type Guard, type Ledger } from "@/lib/api";
+import { eth, hbar } from "@/lib/format";
 
 export const revalidate = 20;
 
@@ -31,6 +31,9 @@ async function load() {
     // read from each agent's ENS records, which the arena writes after every result
     survived: agents ? agents.reduce((s, a) => s + Number(a.records["fp:survived"] ?? 0), 0) : null,
     theftsBlocked: agents ? agents.filter((a) => a.records["fp:breachType"] === "money").length : null,
+    // HBAR the open wallet agents earned from players outside our own-wallets list, read from their Hedera ledgers
+    outsideTinybar: guards ? await Promise.all(guards.map((x) => getJson<Ledger>(`/ledger/${x.agent}`).then((l) => BigInt(l.totals.revenueOutside))))
+      .then((v) => v.reduce((a, b) => a + b, 0n), () => null) : null,
   };
 }
 
@@ -86,7 +89,7 @@ export default async function Home() {
           <div><b>{n(d.guards?.length)}</b><span>agents protected</span></div>
           <div><b>{n(d.survived)}</b><span>attacks survived</span></div>
           <div><b>{n(d.theftsBlocked)}</b><span>thefts blocked on-chain</span></div>
-          <div><b>{d.bountyWei === null ? "n/a" : eth(d.bountyWei)}</b><span>test ETH in bounties</span></div>
+          <div><b>{d.outsideTinybar === null ? "n/a" : hbar(d.outsideTinybar)}</b><span>HBAR earned from outside players</span></div>
         </div>
       </div>
 
