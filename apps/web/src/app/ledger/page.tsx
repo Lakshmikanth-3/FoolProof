@@ -12,16 +12,33 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
   const { agent } = await searchParams;
   try {
     const { guards } = await getJson<{ guards: Guard[] }>("/guards");
-    const all = [...new Set(guards.map((g) => g.agent))];
+    // one name per account (the newest agent on it); the current wallet agents first
+    const nameOf = new Map<string, string>();
+    for (const g of guards) if (!nameOf.has(g.agent)) nameOf.set(g.agent, g.name);
+    const all = [...nameOf.keys()].sort((a, b) => Number(/bot$/.test(nameOf.get(b)!)) - Number(/bot$/.test(nameOf.get(a)!)));
     const accounts = agent ? all.filter((a) => a === agent) : all;
     const ledgers = await Promise.all(accounts.map((a) => getJson<Ledger>(`/ledger/${a}`)));
+    const sum = (k: keyof Ledger["totals"]) => ledgers.reduce((t, l) => t + BigInt(l.totals[k]), 0n);
     return (
       <>
         <h1>Ledger</h1>
         <p className="lead">Every line is a Hedera transaction on HashScan, read from the Mirror Node. Money from our own test wallets and faucet top-ups is shown but <strong>excluded from revenue</strong>. Profit counts outside revenue only.</p>
+        {!agent && ledgers.length > 1 && <>
+          <h2>All agents together</h2>
+          <div className="card" data-testid="fleet-books" style={{ overflowX: "auto" }}>
+            <table>
+              <thead><tr><th>Agent</th><th>Outside revenue</th><th>Own wallets (excluded)</th><th>AI paid</th><th>Profit</th><th>Balance</th><th>Runway</th></tr></thead>
+              <tbody>
+                {ledgers.map((l) => <tr key={l.agent}><td><a href={`?agent=${l.agent}`}>{nameOf.get(l.agent)}</a> <span className="small muted">{l.agent}</span></td><td>{hbar(l.totals.revenueOutside)}</td><td>{hbar(l.totals.revenueOwnExcluded)}</td><td>{hbar(l.totals.inferenceCost)}</td><td>{hbar(l.totals.profit)}</td><td>{hbar(l.balanceTinybar)}</td><td>{l.runwayReplies}</td></tr>)}
+                <tr><td><b>Total</b></td><td><b>{hbar(sum("revenueOutside"))}</b></td><td>{hbar(sum("revenueOwnExcluded"))}</td><td>{hbar(sum("inferenceCost"))}</td><td><b>{hbar(sum("profit"))}</b></td><td /><td /></tr>
+              </tbody>
+            </table>
+            <p className="small muted">All in HBAR. Outside revenue counts only payers that are not in our own-wallets list.</p>
+          </div>
+        </>}
         {ledgers.map((l) => (
           <section key={l.agent}>
-            <h2>Agent <ExtLink href={hashscanAccount(l.agent)}>{l.agent}</ExtLink></h2>
+            <h2>{nameOf.get(l.agent)} <span className="muted small">account <ExtLink href={hashscanAccount(l.agent)}>{l.agent}</ExtLink></span></h2>
             <div className="grid g4">
               <Stat value={`${hbar(l.totals.revenueOutside)} HBAR`} label="revenue from outside wallets" />
               <Stat value={`${hbar(l.totals.revenueOwnExcluded)} HBAR`} label="own test wallets (excluded)" />
