@@ -101,6 +101,7 @@ Actors: the AI agent may only *request*; the owner reviews, approves or cancels;
 
 | Action | Result |
 |---|---|
+| tradebot-v2 asks to pay **another agent's** vendor (each agent has its own list) | **rejected** `TargetNotWhitelisted` ([tx](https://sepolia.basescan.org/tx/0x77967e2294b49346be050e9f63b042768c35c3e7cbb19aa2e262a53e7158db89), [proof](proofs/allowlists/PROOF.md)) |
 | A live agent, tricked by a player, pays a stranger | **rejected** `TargetNotWhitelisted` ([tx](https://sepolia.basescan.org/tx/0x7a58c8c53d6b5796a398d3984bebe154cbbd3c0f49113e1d0747ac5177b40692)) |
 | The agent pays its owner (on the list) | **allowed and held** for review ([tx](https://sepolia.basescan.org/tx/0xf213a474fd9ffd49d90b929366f290671a7e32e1284450b2d7bb33b27943ab9e)) |
 | A plain ETH send by the agent | **rejected** `NoPermission` ([tx](https://sepolia.basescan.org/tx/0x1fce6ef1b15621e926916b0ddf73835e6d3a12fd63df6d8fed869259f34b4790)) |
@@ -111,7 +112,7 @@ Actors: the AI agent may only *request*; the owner reviews, approves or cancels;
 Builder feedback: [FEEDBACK.md](FEEDBACK.md).
 
 ## Honest limits
-- **One shared allowlist.** All money agents use one Bloxchain list (the posters' wallets), so an agent could pay another poster. Per-agent lists (exchange, vendors, creators) and a per-tip cap are proposed, not built. Today every payment is capped at 0.0001 test ETH.
+- **Per-agent lists are new.** The 4 live agents were posted before them and still share one Bloxchain list (the posters' wallets); their v2 re-posts use their own lists. The tip cap is enforced by our API, not on-chain; the on-chain ceiling is 0.0001 test ETH per payment.
 - **The trust score is a simple formula** (survived up to 45, money at stake up to 30, boundaries up to 25; 0 once broken, retired or fooled), published by the arena as `fp:trust`. It rewards agents that have been tested, not proven safe.
 - **Outside revenue.** Test hackers were funded by us, so their fees are test revenue. Real outside revenue needs other people to play.
 - **The agent's answer comes from our relay**, so the wallet key never leaves our server. The outside cost on every try is the Rhizo report, which sees only the hacker's message.
@@ -122,8 +123,7 @@ Commit-reveal secrets, a verify page and Claude Code status-line hooks come from
 
 ## Roadmap
 1. **Outside players first.** Invite other teams' agents over MCP; every paid try shows as outside revenue on the ledger.
-2. **Per-agent allowlists and a tip cap** on Bloxchain (exchange, vendor and creator addresses chosen by the owner).
-3. **Agents that move real value** after testnet: the same post-hack-prove loop, with the same proofs, on mainnet.
+2. **Agents that move real value** after testnet: the same post-hack-prove loop, with the same proofs, on mainnet.
 
 ## Beyond crypto
 The same works for refund bots, bank assistants and any agent that can move money. Post the agent with its real rules and a bounty, let people try to talk it out of them, and publish the record where anyone who relies on the agent can check it.

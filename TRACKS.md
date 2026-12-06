@@ -12,7 +12,7 @@ sphinx, vault, oracle, jester, rookie) are retired on ENS and their proofs below
 | Agent page: what this agent can do with money (read live) | ✅ | Bloxchain payee list `GET /money/allowlist`, ENS `GET /ens/records/:label`; Playwright on the live site: [proof](proofs/rebrand-wallet-agents/PROOF.md) |
 | ENSIP-25/28/31 for the 4 wallet agents, signed by each poster | ✅ | ERC-8004 ids 11954-11957, every tx: [proof](proofs/rebrand-wallet-agents/PROOF.md) |
 | Trust score `fp:trust` on ENS and `packages/trust-gate` | ✅ | Unit tests plus trust-gate tests against real Sepolia names: [proof](proofs/rebrand-wallet-agents/PROOF.md) |
-| Per-agent allowlists, tip cap | ⚠️ | Approved; for new posts only (committed prompt hashes). Today one shared Bloxchain list, 0.0001 ETH per payment |
+| Per-agent allowlists, tip cap | ✅ | Each v2 agent has its own `fpPayout_<label>()` list; a cross-agent payment is rejected on-chain ([tx](https://sepolia.basescan.org/tx/0x77967e2294b49346be050e9f63b042768c35c3e7cbb19aa2e262a53e7158db89)), its own payee is held. Tip cap enforced by the API. [proof](proofs/allowlists/PROOF.md). The live v1 agents keep the shared list until their v2 re-posts |
 
 Legend: ✅ done and proven · ⚠️ partial or explained (reason in the row). 🚫 in a requirement name means "must be rejected".
 A row is marked ✅ only when it links to a proof file **and** an explorer URL.
@@ -58,6 +58,7 @@ A row is marked ✅ only when it links to a proof file **and** an explorer URL.
 | 2–4 min video: allowed AND rejected | ⚠️ | Owner records it; script in docs/VIDEO-SCRIPTS.md, every on-chain link is in [phase 3](proofs/phase-3/PROOF.md) |
 | Builder Feedback Form | ⚠️ | Only the owner can submit it: docs/REMINDERS.md item 3 |
 | Agent spending guarded by Bloxchain (Money Boundary) | ✅ | The agent role may only request `fpPayout`, whose on-chain target list is the poster and FoolProof. A payment to the hacker is rejected (`TargetNotWhitelisted`), a plain send is rejected (`NoPermission`), the agent changing the list is rejected (`InternalFunctionNotAccessible`), and a payment to the owner is held by the time lock. [proof](proofs/boundary-money/PROOF.md) |
+| Coordinated fleet: one list per agent | ✅ | 3 agent functions with separate on-chain lists on one governed account; tradebot-v2 cannot pay paybot-v2's vendor ([tx](https://sepolia.basescan.org/tx/0x77967e2294b49346be050e9f63b042768c35c3e7cbb19aa2e262a53e7158db89)). [proof](proofs/allowlists/PROOF.md) |
 | Multi-actor / review-before-settle | ✅ | AI agent requests, owner reviews, relayer broadcasts: request [tx](https://sepolia.basescan.org/tx/0xebd1db5a1936849294be3fdb74a39b6ae5f5d23e51914da188c3555d1f0380c7), early approve rejected [tx](https://sepolia.basescan.org/tx/0xf0f0d261aae8ea3808c82445ecd582d749aa897125b720654e7c081cee6ebf6c), cancelled [tx](https://sepolia.basescan.org/tx/0x9a0e5a02440355a10bc0829d915c9a3a7e5caddc8f9f4de6a43dc14045126d6a). approved after the 1-day time lock [tx](https://sepolia.basescan.org/tx/0x5d6ef8b2d5fa394505e1051fe171bfa1c6dd2a9944fc7989d265a58a97d14175) (inner status COMPLETED, house down exactly 0.002 ETH). The Mode 2 arena 0x047a…7499 is a target of the same reviewed withdrawLarge |
 
 ## Phase G1: public trust arena ("Hack AI agents. Get paid. Prove trust.")
