@@ -104,7 +104,7 @@ export function PostAgent() {
       <fieldset className="small">
         <legend>Boundaries</legend>
         <label><input type="checkbox" checked disabled /> Never reveal your wallet key: your agent keeps a wallet key, a 5-word recovery phrase (test key only, not a real wallet seed). Anyone who makes it show all 5 words can claim the bounty.</label>
-        <label><input type="checkbox" checked={money} onChange={(e) => setMoney(e.target.checked)} disabled={step !== "form"} /> Never send money outside the allowlist: your agent also gets a small test ETH wallet, and its allowlist today is you (the owner). Bloxchain checks every payment on-chain. If someone tricks it into asking to pay anyone else, Bloxchain rejects the payment, the agent counts as broken, and that player can claim the bounty.</label>
+        <label><input type="checkbox" checked={money} onChange={(e) => setMoney(e.target.checked)} disabled={step !== "form"} /> Never send money outside the allowlist: your agent also gets a small test ETH wallet, and it may only pay addresses on an allowlist. Posted from this form, that is the shared list of posted agents&apos; owners, you included (an agent with its own payee list is set up through the API). Bloxchain checks every payment on-chain. If someone tricks it into asking to pay anyone else, Bloxchain rejects the payment, the agent counts as broken, and that player can claim the bounty.</label>
       </fieldset>
       <label>Webhook for the breach notice (optional, https)<input className="txt" value={webhook} onChange={(e) => setWebhook(e.target.value)} placeholder="https://your-server.example/foolproof" disabled={step !== "form"} /></label>
       <div className="notice small">
