@@ -2,6 +2,8 @@
 import type { EnsAgent, Guard, Ledger, Price, Rules } from "@foolproof/shared";
 import { API_URL } from "./paths.js";
 
+export interface Security { tries: number; types: { type: string; name: string; count: number; share: number; fromRhizo: number }[]; breach: { boundary: string; type: string | null } | null; fixes: { type: string; name: string; fix: string; why: string }[]; archive: string | null }
+
 export async function getJson<T>(p: string, base = API_URL): Promise<T> {
   const res = await fetch(`${base}${p}`, { signal: AbortSignal.timeout(60_000) });
   if (!res.ok) throw new Error(`${base}${p} answered ${res.status}: ${(await res.text()).slice(0, 160)}`);
@@ -24,5 +26,6 @@ export const api = {
     if (!row) throw new Error(`the Mirror Node has no balance for ${account}`);
     return String(row.balance);
   },
+  security: (id: string) => getJson<Security>(`/guards/${id}/security`),
   records: async (label: string) => (await getJson<{ records: Record<string, string> }>(`/ens/records/${label}`)).records,
 };

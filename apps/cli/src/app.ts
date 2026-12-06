@@ -46,12 +46,13 @@ export async function runEffect(e: Effect, ctx: { maxTinybar: bigint }): Promise
       }
       case "detail": {
         // the same live reads as the web agent page; a part that cannot be read stays empty and says so
-        const [records, allow, ledger] = await Promise.all([
+        const [records, allow, ledger, security] = await Promise.all([
           api.records(e.guard.name),
           api.allowlist(e.guard.name).catch(() => null),
           api.ledger(e.guard.agent).catch(() => null),
+          api.security(e.guard.id).catch(() => null),
         ]);
-        return { type: "detailed", detail: { records, allow, ledger } };
+        return { type: "detailed", detail: { records, allow, ledger, security } };
       }
       case "attempt": {
         const w = loadWallet();

@@ -4,6 +4,7 @@
  * Keys: 1 hack an agent · i agent details · l leaderboard · g ledger · m my wallet and agents · r rules · v verify · q quit · esc back.
  */
 import { extractSecret, type Check, type EnsAgent, type Guard, type Ledger } from "@foolproof/shared";
+import type { Security } from "./api.js";
 import type { Profiles } from "./cache.js";
 import type { AttemptResult } from "./game.js";
 import type { Session } from "./session.js";
@@ -15,6 +16,7 @@ export interface AgentDetail {
   records: Record<string, string>;
   allow: { function: string; own: boolean; maxWeiPerPayment: string; tipCapWei: string | null; payees: { address: string; label: string | null }[] } | null;
   ledger: Ledger | null;
+  security: Security | null;
 }
 /** The player's own view: their Hedera account and balance, and the agents they posted (by their EVM key). */
 export interface MeView { account: string | null; balanceTinybar: string | null; evm: string | null; agents: { name: string; status: string; poolWei: string | null; roundEnds: string }[] }
