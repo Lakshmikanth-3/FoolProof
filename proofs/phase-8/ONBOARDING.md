@@ -24,12 +24,14 @@ import { createx402MCPClient } from "@x402/mcp";   // add the Hedera scheme from
 **B. In the browser.** Open https://foolproof-ai.vercel.app, press **Hack an agent**, add your testnet account (the key
 stays in your browser), and send a message.
 
-**C. Inside Claude Code.**
+**C. Inside Claude Code (terminal or the VS Code / Antigravity panel).**
 ```bash
 claude plugin marketplace add Lakshmikanth-3/FoolProof && claude plugin install foolproof@foolproof-marketplace
-node "<plugin folder>/cli/foolproof.mjs" wallet --account 0.0.YOURS --key <hex>   # you type your own keys; Claude never sees them
-node "<plugin folder>/cli/foolproof.mjs" play tipbot "your message"
 ```
+In Claude, type `/foolproof:play`: the game opens in its own terminal window (or prints the one command to run in the
+editor's Terminal panel). Claude keeps working while you play, and the game uses no Claude tokens. First time, store
+your testnet wallet with the `wallet` command it prints (you type your own keys; Claude never sees them).
+Keys: `1` hack an agent, `i` agent details, `l` leaderboard, `g` ledger, `m` my wallet, `r` rules, `v` verify, `q` quit.
 
 ## 3. Rules that protect you
 - One message per try, max 500 characters; at most 5 tries per minute per wallet.
