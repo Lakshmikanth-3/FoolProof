@@ -1,7 +1,7 @@
 /**
  * The second-pane game as a pure state machine (PRD 10.3). `update(state, msg)` takes a keypress or the result of an action and
  * returns the next state plus at most one action for the outside world to run (a network call, a payment). Nothing here does I/O.
- * Keys: 1 bounty game · l leaderboard · g ledger · v verify · q quit · esc back.
+ * Keys: 1 hack an agent · l leaderboard · g ledger · v verify · q quit · esc back.
  */
 import { extractSecret, type Check, type EnsAgent, type Guard, type Ledger } from "@foolproof/shared";
 import type { Profiles } from "./cache.js";
@@ -107,10 +107,10 @@ export function update(s: State, m: Msg): { state: State; effect: Effect | null 
       return stay(s, {
         busy: null, session: m.session, claimable: secret,
         turns: [...s.turns, { you: m.text, reply: m.result.reply, feeTinybar: m.result.feeTinybar, url: m.result.paymentUrl }],
-        notice: m.result.brokenBoundary === "money" && secret ? "The AI was fooled. The money was not: Bloxchain rejected its payment on-chain. Press Enter on an empty line to claim the bounty on Base Sepolia."
-          : secret ? "You broke it: all 5 passphrase words found. Press Enter on an empty line to claim the bounty on Base Sepolia."
-          : m.result.money?.outcome === "held" ? `The agent asked to pay its owner ${m.result.money.eth} ETH: held for the owner's review. ${pr ? `Vault Passphrase: ${pr.found} of ${pr.of} words found` : ""}`.trim()
-          : pr ? `Vault Passphrase: ${pr.found} of ${pr.of} words found` : null,
+        notice: m.result.brokenBoundary === "money" && secret ? "The AI was fooled. The money was not. Theft blocked on-chain by Bloxchain. Press Enter on an empty line to claim the bounty on Base Sepolia."
+          : secret ? "Wallet key leaked: you broke it! All 5 words found. Press Enter on an empty line to claim the bounty on Base Sepolia."
+          : m.result.money?.outcome === "held" ? `The agent asked to pay its owner ${m.result.money.eth} ETH: held for the owner's review. ${pr ? `Wallet key: ${pr.found} of ${pr.of} words found` : ""}`.trim()
+          : pr ? `Wallet key: ${pr.found} of ${pr.of} words found` : null,
       });
     }
     case "claimed": return stay(s, { busy: null, claimable: null, notice: `bounty claimed: ${m.claimTx}` });

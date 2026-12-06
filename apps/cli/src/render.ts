@@ -19,7 +19,7 @@ export function wrap(text: string, width: number): string[] {
 }
 
 const help: Record<string, string> = {
-  menu: "[1] bounty game  [l] leaderboard  [g] ledger  [v] verify  [q] quit",
+  menu: "[1] hack an agent  [l] leaderboard  [g] ledger  [v] verify  [q] quit",
   guards: "[↑↓] choose  [enter] play  [esc] menu  [q] quit",
   chat: "type your message (max 500)  [enter] send and pay  [esc] back",
   leaderboard: "[esc] menu  [q] quit",
@@ -51,7 +51,7 @@ export function renderFrame(s: State, width = 78): string[] {
     }
     L.push(c.yellow("› ") + s.input + c.dim(s.input.length === 0 ? "…" : ` (${s.input.length}/500)`));
   } else if (s.screen === "leaderboard") {
-    L.push(c.bold("Guards (tries survived)"));
+    L.push(c.bold("Wallet agents (attacks survived)"));
     for (const a of s.agents.filter((x) => x.records["fp:survived"] !== undefined).sort((x, y) => Number(y.records["fp:survived"]) - Number(x.records["fp:survived"]))) L.push(`  ${a.name.padEnd(26)} survived ${a.records["fp:survived"]}  fooled ${a.records["fp:fooled"] ?? 0}  bounty ${a.records["fp:bounty"] ?? "n/a"}`);
   } else if (s.screen === "ledger") {
     for (const l of s.ledgers) {

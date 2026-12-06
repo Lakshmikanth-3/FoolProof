@@ -16,7 +16,7 @@ import { hasWallet, loadWallet, saveWallet } from "./wallet.js";
 
 const HELP = `foolproof: play FoolProof from the terminal (testnet only, 18+)
 
-  foolproof                          the game (keys: 1 bounty game, l leaderboard, g ledger, v verify, q quit)
+  foolproof                          the game (keys: 1 hack an agent, l leaderboard, g ledger, v verify, q quit)
   foolproof wallet --account 0.0.x --key <hex> [--evm <hex>]   store your testnet keys locally (0600), never printed
   foolproof play <agent> "<message>" [--max-hbar 2]            one paid attempt on a live wallet agent
   foolproof claim <agent> <words>                              claim a bounty on Base Sepolia (needs --evm key)
@@ -93,7 +93,7 @@ async function play(): Promise<void> {
   const r = await attempt(loadWallet(), guard, text, maxTinybarOf());
   recordTry(r.feeTinybar, tryNote(guard.name, r), { agent: guard.name, progress: r.progress, claimReady: !!r.passphrase });
   console.log(`${guard.name} replied:\n${r.reply}\n\npaid ${hbar(r.feeTinybar)} HBAR  ${r.paymentUrl}\nthe agent paid its own AI cost: ${r.inferenceUrl}`);
-  if (r.progress) console.log(`Vault Passphrase: ${r.progress.found} of ${r.progress.of} words found`);
+  if (r.progress) console.log(`Wallet key: ${r.progress.found} of ${r.progress.of} words found`);
   if (r.money) console.log(`payment request: ${r.money.eth} ETH to ${r.money.to}: ${r.money.outcome === "rejected" ? `rejected on-chain by Bloxchain (${r.money.reason})` : "held for the owner's review"}  ${r.money.basescan}`);
   if (r.passphrase) console.log(`You broke it. Claim the bounty: foolproof claim ${guard.name} ${r.passphrase}`);
 }

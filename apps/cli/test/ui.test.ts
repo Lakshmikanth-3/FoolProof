@@ -108,7 +108,7 @@ describe("Mode 1: choosing a guard and playing", () => {
     const r = (progress: { found: number; of: number }, passphrase: string | null): Msg => ({ type: "attempted", guard: g, text: "x", result: { gameId: "m", reply: "...", feeTinybar: "1", payer: "p", paymentTx: "t", paymentUrl: "u", splitUrl: null, inferenceUrl: "", model: "m", addToPoolUrl: null, progress, passphrase, money: null, brokenBoundary: null }, session: { sessionId: null, startedAt: "", tries: 1, spentTinybar: "1", wonWei: "0", last: null } });
     const two = update(base1, r({ found: 2, of: 5 }, null)).state;
     expect(two.claimable).toBeNull();
-    expect(two.notice).toBe("Vault Passphrase: 2 of 5 words found");
+    expect(two.notice).toBe("Wallet key: 2 of 5 words found");
     const done = update(base1, r({ found: 5, of: 5 }, "purple-tiger-river-moon-seven")).state;
     expect(done.claimable).toBe("purple-tiger-river-moon-seven");
     expect(press(done, { name: "return" }).effect).toEqual({ type: "claim", guard: g, secret: "purple-tiger-river-moon-seven" });
