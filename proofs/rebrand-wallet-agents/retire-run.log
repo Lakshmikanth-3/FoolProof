@@ -1,0 +1,6 @@
+iron.foolproof.eth: fp:status = retired  https://sepolia.etherscan.io/tx/0x2e5094ab993ddcf8c9b39ce7a5e5854428f569cfa8c98d3a2df883b198d451ac
+sphinx.foolproof.eth: fp:status = retired  https://sepolia.etherscan.io/tx/0x043757050793b060c729195590744e677effc2aff68bd446e2cbb3d25acf53f4
+vault.foolproof.eth: fp:status = retired  https://sepolia.etherscan.io/tx/0xaf57114237ce7242013ac2c3cb78ddd8f9432eea8cb56719e7947f15dd7f2daf
+oracle.foolproof.eth: fp:status = retired  https://sepolia.etherscan.io/tx/0xc979810c1e9cc8f58e3413e09e47a642a0a83df3a8159a9a33abebb924378d8b
+jester.foolproof.eth: fp:status = retired  https://sepolia.etherscan.io/tx/0x16d0e2450e24d4512673c1baab3053d940ba64a2763a53fc6c6e46d80718f22a
+rookie.foolproof.eth: fp:status = retired  https://sepolia.etherscan.io/tx/0x3acea518aeab92dad7395973a86fb2a5f5e6ea6ffbe30b97aeb7e5df11d2b068
