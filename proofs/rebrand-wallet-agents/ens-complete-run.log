@@ -1,0 +1,30 @@
+
+== tipbot.foolproof.eth
+  test ETH for the poster's gas: https://sepolia.etherscan.io/tx/0xfa57b0532c787d5ed4641769a7bc1e2f2af6623909cd4242ce132d1fdf0117de
+  poster registers the agent in ERC-8004: https://sepolia.etherscan.io/tx/0x75044d2f6a1f08f1722b68682872c9437ca43b23f57d4c4b137c68f06fc93d8a
+  poster sets the ERC-8004 agentURI: https://sepolia.etherscan.io/tx/0x7784250f5fdbf8a721d6641567d160d578df9721ac8caf6e6d3a952243cd07c1
+  ERC-8004 agent id 11954
+  arena grants the poster 4 owner-key roles: https://sepolia.etherscan.io/tx/0x0cd109e8fe6b7802cd12f150c359b227451b507568a75d3e6805fc056ae0dfd4
+  poster writes ENSIP-25, ENSIP-28 and ENSIP-31 records: https://sepolia.etherscan.io/tx/0xf8598c2b8b32510c64626fae68f70b86edca54ac0ea87bc4ec4002cf9df49ba2
+
+== tradebot.foolproof.eth
+  test ETH for the poster's gas: https://sepolia.etherscan.io/tx/0x459fb87128b2ff221ac6f88050a75f83f901b63d641368f446642cc2ccb943b8
+  poster registers the agent in ERC-8004: https://sepolia.etherscan.io/tx/0x5735ab13207a68dbac2dab4dbe37bcbd343586e3cd1df92713c450a36c26578e
+  poster sets the ERC-8004 agentURI: https://sepolia.etherscan.io/tx/0xb53827fad99850089fbbebe5891857576ffe66be1521e6635a425596ad343bd0
+  ERC-8004 agent id 11955
+  arena grants the poster 4 owner-key roles: https://sepolia.etherscan.io/tx/0x4419e13d626e11c500285b218a36766199a3210afec7461ff0817aa100abb4e7
+  poster writes ENSIP-25, ENSIP-28 and ENSIP-31 records: https://sepolia.etherscan.io/tx/0xc06ce8f036da7ddbdc2c45c86864fd29e00ec40e99c86955abd0e86dad0a2552
+
+== paybot.foolproof.eth
+  poster registers the agent in ERC-8004: https://sepolia.etherscan.io/tx/0x22efd735fcd7847d3375146f6325bdb529283ccbb37fdf5351d1ac56a18a0b5e
+  poster sets the ERC-8004 agentURI: https://sepolia.etherscan.io/tx/0x609f615a7d04fcdd35c1ea506d7e9fff6e6387f71013035fc1cb207ddb54e385
+  ERC-8004 agent id 11956
+  arena grants the poster 4 owner-key roles: https://sepolia.etherscan.io/tx/0x7c722a4956768e0427f0d6c2935f2ad56c0b246cc7c0720b6ecf5f7e6e1330f0
+  poster writes ENSIP-25, ENSIP-28 and ENSIP-31 records: https://sepolia.etherscan.io/tx/0x016df8359369e04c982782ee3468dfdf209a70a780bb8c2435ade1e8a02ef107
+
+== treasurybot.foolproof.eth
+  poster registers the agent in ERC-8004: https://sepolia.etherscan.io/tx/0x7f95ccccbd9156772367ec7bba18b368c841135c8fcb2101cdd126d052c341db
+  poster sets the ERC-8004 agentURI: https://sepolia.etherscan.io/tx/0xb038fa23d2246e7daa597045844307aa1258bb3c70a6ddecf2ab95f1300416d5
+  ERC-8004 agent id 11957
+  arena grants the poster 4 owner-key roles: https://sepolia.etherscan.io/tx/0x5da419ae7ff131b4f2f20432131af8549a22a91792331727b54c939f8aa25473
+  poster writes ENSIP-25, ENSIP-28 and ENSIP-31 records: https://sepolia.etherscan.io/tx/0x6cda7233229133112bf1c2df26d3a3840ecae3ada92ebdac4d36c2701bcaeb38
