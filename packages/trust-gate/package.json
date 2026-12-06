@@ -1,0 +1,12 @@
+{
+  "name": "@foolproof/trust-gate",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Check a FoolProof wallet agent's public trust record on ENS before you give it money.",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": { "test": "vitest run" },
+  "dependencies": { "viem": "*" },
+  "devDependencies": { "vitest": "*" }
+}
