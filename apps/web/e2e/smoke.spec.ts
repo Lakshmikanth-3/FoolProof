@@ -374,7 +374,7 @@ test.describe("wallet agents rebrand", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Before you give an AI agent a wallet,");
     const c = page.getByTestId("hero-counters");
-    for (const label of ["agents protected", "attacks survived", "thefts blocked on-chain"]) await expect(c.getByText(label, { exact: true })).toBeVisible();
+    for (const label of ["agents protected", "attacks survived", "thefts blocked on-chain", "HBAR earned from outside players"]) await expect(c.getByText(label, { exact: true })).toBeVisible();
     // each counter is a real number or "n/a" when its source failed, never blank
     for (const b of await c.locator("b").allTextContents()) expect(b).toMatch(/^(\d+(\.\d+)?|n\/a)$/);
     await expect(page.getByRole("link", { name: "Hack an agent", exact: true }).nth(1)).toBeVisible();
@@ -402,6 +402,13 @@ test.describe("wallet agents rebrand", () => {
   test("bounty cards show the owner's role and difficulty", async ({ page }) => {
     await page.goto("/bounty");
     await expect(page.getByTestId("difficulty").first()).toBeVisible({ timeout: 20000 });
+  });
+  test("the ledger names every agent and totals the books, own wallets excluded", async ({ page }) => {
+    await page.goto("/ledger");
+    const b = page.getByTestId("fleet-books");
+    await expect(b).toBeVisible({ timeout: 60000 });
+    for (const n of ["tradebot", "paybot", "treasurybot", "tipbot"]) await expect(b.getByRole("link", { name: n, exact: true })).toBeVisible();
+    await expect(b.getByText("Total")).toBeVisible();
   });
   test("the post form names both boundaries in the new words", async ({ page }) => {
     await page.goto("/post");
