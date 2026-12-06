@@ -107,10 +107,14 @@ export function loadDeps(): AppDeps {
   const house = account("house");
   const relay = account("inference-relay");
   const agents = new Map<string, { account: Account; client: Client }>();
+  const missing: string[] = [];
   for (const w of loadOwnWallets().filter((x) => /^agent\d+$/.test(x.role))) {
-    const a = account(w.role);
+    // an agent whose key is not set on this server is left out, loudly: its guards answer "agent not available here" instead of the whole API failing
+    let a: Account;
+    try { a = account(w.role); } catch { missing.push(w.role); continue; }
     agents.set(a.id, { account: a, client: clientFor(a) });
   }
+  if (missing.length) console.error(`[foolproof] agent keys not set on this server, these agents cannot answer: ${missing.join(", ")}`);
   if (agents.size === 0) throw new Error("config/own-wallets.json lists no agent accounts");
   return {
     economics: loadEconomics(), house, houseClient: clientFor(house), relay, agents,
