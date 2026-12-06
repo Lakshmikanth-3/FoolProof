@@ -1,6 +1,6 @@
 ---
-description: Recompute a FoolProof guard (g-…) from Hedera and Base Sepolia
-argument-hint: <guard id>
+description: Recompute a FoolProof wallet agent game (g-…) from Hedera and Base Sepolia
+argument-hint: <agent id>
 allowed-tools: Bash(node *)
 ---
 !`node "${CLAUDE_PLUGIN_ROOT}/cli/foolproof.mjs" verify $ARGUMENTS --report`

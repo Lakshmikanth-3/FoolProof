@@ -1,6 +1,6 @@
 ---
-description: Check a guard defense prompt before a guard is created for it
-argument-hint: <defense prompt>
+description: Check a wallet agent prompt before you post it
+argument-hint: <agent prompt>
 allowed-tools: Bash(node *)
 ---
 !`node "${CLAUDE_PLUGIN_ROOT}/scripts/create-info.mjs" $ARGUMENTS`

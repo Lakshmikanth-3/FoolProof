@@ -12,4 +12,4 @@ console.log(`sha256 (for your notes; the live commit uses keccak256): ${createHa
 console.log("\nTo put it live, post your agent at https://foolproof-web.vercel.app/post (or /post on your local site):");
 console.log("sign with your wallet and fund its bounty in test ETH. FoolProof then makes its Hedera account and ENS name,");
 console.log("runs the 10-question utility test (8 right to go live), commits the hashes on Hedera and opens the vault bounty.");
-console.log("Every agent gets the Vault Passphrase boundary (5 secret words); you can add the Money Boundary (Bloxchain-checked payments).");
+console.log("Every agent gets the wallet key boundary (a 5-word recovery phrase, test key only); you can add the money allowlist (Bloxchain-checked payments).");
