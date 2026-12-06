@@ -409,8 +409,8 @@ export interface PostedRow {
   deposit: { tx: string; wei: string } | null; breach: unknown; txs: Record<string, string>; created_at: string; books?: Partial<Books> | null;
   /** passphrase always; money when the poster turned on the Money Boundary */
   boundaries?: string[];
-  /** the owner's signed public profile (role, difficulty), or null for agents posted without one */
-  profile?: { role: string; difficulty: "Easy" | "Medium" | "Hard" } | null;
+  /** the owner's signed public profile (role, difficulty; payees and tip cap for an own Bloxchain list), or null for agents posted without one */
+  profile?: { role: string; difficulty: "Easy" | "Medium" | "Hard"; payees?: { label: string; address: string }[]; tipCapWei?: string } | null;
 }
 
 export async function insertPosted(r: Pick<PostedRow, "guard_id" | "label" | "owner_address" | "prompt" | "secret_sealed" | "secret_hash" | "round_ends" | "base_fee_tinybar" | "webhook"> & { boundaries?: string[]; profile?: PostedRow["profile"] }): Promise<void> {

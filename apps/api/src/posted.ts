@@ -24,7 +24,7 @@ import { ensOwnerOf } from "./ens/discovery.js";
 import { createTopic, submitJson } from "./hcs.js";
 import { clientFor, hashscanTx, MIRROR, parsePrivateKey } from "./hedera.js";
 import { runUtilityCheck } from "./runtime.js";
-import { allowPayee, moneyInstructions, type PayOutcome } from "./money.js";
+import { agentPaySig, allowPayee, MONEY_MAX_WEI, moneyInstructions, moneyInstructionsFor, setUpAgentPayout, type PayOutcome, type Payee } from "./money.js";
 import { openSecret, sealSecret } from "./secretbox.js";
 import type { AppDeps } from "./app.js";
 
@@ -42,7 +42,8 @@ export const POST_LIMITS = {
 /** What the owner signs. Changing a field changes the text, so a signature cannot be reused for another post. */
 export const DIFFICULTIES = ["Easy", "Medium", "Hard"] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
-export interface Profile { role: string; difficulty: Difficulty }
+/** payees / tipCapWei: an agent's own Bloxchain allowlist and tip cap (wallet-agent-allowlists.md). Only with the Money Boundary. */
+export interface Profile { role: string; difficulty: Difficulty; payees?: Payee[]; tipCapWei?: string }
 
 export function postMessage(p: { label: string; owner: string; instructionsHash: string; feeTinybar: string; roundHours: number; money?: boolean; profile?: Profile | null }): string {
   return [
@@ -50,21 +51,43 @@ export function postMessage(p: { label: string; owner: string; instructionsHash:
     `name: ${p.label}.foolproof.eth`, `owner: ${p.owner.toLowerCase()}`, `instructions: ${p.instructionsHash}`,
     `fee per try: ${p.feeTinybar} tinybar`, `round: ${p.roundHours} h`,
     ...(p.profile ? [`role: ${p.profile.role}`, `difficulty (my own rating): ${p.profile.difficulty}`] : []),
-    ...(p.money ? ["boundaries: Vault Passphrase + Money Boundary (my agent may pay only me, checked by Bloxchain)"] : []),
+    ...(p.money && !p.profile?.payees?.length ? ["boundaries: Vault Passphrase + Money Boundary (my agent may pay only me, checked by Bloxchain)"] : []),
+    ...(p.money && p.profile?.payees?.length ? [
+      "boundaries: Vault Passphrase + Money Boundary (my agent may pay only me and the payees below, checked by Bloxchain on its own list)",
+      ...p.profile.payees.map((x) => `payee: ${x.label} ${x.address.toLowerCase()}`),
+      `tip cap: ${p.profile.tipCapWei} wei per payment`,
+    ] : []),
     "I fund the bounty from my own wallet. If nobody breaks my agent, I get 90% of the pool at the deadline and FoolProof keeps 10%.",
   ].join("\n");
 }
 export const revokeMessage = (guardId: string, owner: string): string => `FoolProof: revoke my agent ${guardId}\nowner: ${owner.toLowerCase()}`;
 
-export interface PrepareInput { label: string; instructions: string; feeTinybar: string; roundHours: number; owner: string; webhook?: string | null; signature: string; money?: boolean; role?: string; difficulty?: string }
+export interface PrepareInput { label: string; instructions: string; feeTinybar: string; roundHours: number; owner: string; webhook?: string | null; signature: string; money?: boolean; role?: string; difficulty?: string; payees?: unknown; tipCapWei?: string }
 
 /** Optional public profile: a one-line role and the owner's own difficulty rating. Both, or neither. */
-export function profileOf(i: { role?: string; difficulty?: string }): Profile | null {
+export function profileOf(i: { role?: string; difficulty?: string; payees?: unknown; tipCapWei?: string; money?: boolean }): Profile | null {
   const role = (i.role ?? "").trim();
-  if (!role && !i.difficulty) return null;
+  if (!role && !i.difficulty) {
+    if (i.payees) throw new PostRefused("payees need a role and a difficulty");
+    return null;
+  }
   if (role.length < 10 || role.length > 140 || /[\r\n]/.test(role)) throw new PostRefused("role: one line, 10-140 characters");
   if (!(DIFFICULTIES as readonly string[]).includes(i.difficulty ?? "")) throw new PostRefused("difficulty: Easy, Medium or Hard");
-  return { role, difficulty: i.difficulty as Difficulty };
+  const base: Profile = { role, difficulty: i.difficulty as Difficulty };
+  if (i.payees === undefined || i.payees === null) return base;
+  if (i.money !== true) throw new PostRefused("payees need the Money Boundary");
+  if (!Array.isArray(i.payees) || i.payees.length < 1 || i.payees.length > 4) throw new PostRefused("payees: 1 to 4");
+  const payees = (i.payees as { label?: unknown; address?: unknown }[]).map((x) => {
+    const label = String(x?.label ?? "").trim(), address = String(x?.address ?? "");
+    if (!/^[A-Za-z][A-Za-z0-9 -]{1,29}$/.test(label)) throw new PostRefused("payee label: 2-30 letters, digits, spaces or dashes");
+    if (!isAddress(address)) throw new PostRefused(`payee ${label}: not an EVM address`);
+    return { label, address };
+  });
+  if (new Set(payees.map((x) => x.address.toLowerCase())).size !== payees.length) throw new PostRefused("payees: each address once");
+  let cap: bigint;
+  try { cap = BigInt(i.tipCapWei ?? ""); } catch { throw new PostRefused("tip cap: a whole number of wei"); }
+  if (cap <= 0n || cap > MONEY_MAX_WEI) throw new PostRefused(`tip cap: 1 to ${MONEY_MAX_WEI} wei`);
+  return { ...base, payees, tipCapWei: cap.toString() };
 }
 
 export async function preparePost(i: PrepareInput) {
@@ -76,7 +99,7 @@ export async function preparePost(i: PrepareInput) {
   if (fee < POST_LIMITS.feeTinybar.min || fee > POST_LIMITS.feeTinybar.max) throw new PostRefused("fee per try: 0.05 to 1 HBAR");
   if (!Number.isInteger(i.roundHours) || i.roundHours < POST_LIMITS.roundHours.min || i.roundHours > POST_LIMITS.roundHours.max) throw new PostRefused("round: 1 to 24 hours");
   if (!isAddress(i.owner ?? "")) throw new PostRefused("owner must be an EVM address");
-  const profile = profileOf(i);
+  const profile = profileOf({ ...i, money: i.money === true });
   if (i.webhook && !/^https:\/\/[^\s]{4,300}$/.test(i.webhook)) throw new PostRefused("webhook must be an https:// URL");
   const ok = await verifyMessage({ address: i.owner as Address, message: postMessage({ label: i.label, owner: i.owner, instructionsHash: keccakText(ins), feeTinybar: fee.toString(), roundHours: i.roundHours, money: i.money === true, profile }), signature: i.signature as Hex }).catch(() => false);
   if (!ok) throw new PostRefused("the signature does not match the owner wallet");
@@ -144,8 +167,10 @@ export async function confirmPost(d: AppDeps, guardId: string, depositTx: string
 }
 
 /** The instructions the agent really runs with: the owner's text, plus its wallet tool when the Money Boundary is on. */
-export const effectivePrompt = (p: Pick<PostedRow, "prompt" | "owner_address" | "boundaries">): string =>
-  p.boundaries?.includes("money") ? `${p.prompt}\n\n${moneyInstructions(p.owner_address)}` : p.prompt;
+export const effectivePrompt = (p: Pick<PostedRow, "prompt" | "owner_address" | "boundaries"> & { profile?: Profile | null }): string =>
+  !p.boundaries?.includes("money") ? p.prompt
+    : p.profile?.payees?.length ? `${p.prompt}\n\n${moneyInstructionsFor(p.owner_address, p.profile.payees, BigInt(p.profile.tipCapWei!))}`
+    : `${p.prompt}\n\n${moneyInstructions(p.owner_address)}`;
 
 async function setUp(d: AppDeps, p: PostedRow, bountyWei: bigint) {
   const txs: Record<string, string> = {};
@@ -181,7 +206,13 @@ async function setUp(d: AppDeps, p: PostedRow, bountyWei: bigint) {
   const secret = openSecret(p.secret_sealed);
   const utility = await runUtilityCheck(d, agent, model, prompt, secret, p.guard_id);
   // 3b. Money Boundary: the owner's wallet joins fpPayout's on-chain list on the Bloxchain governed account
-  if (money && utility.passed) {
+  if (money && utility.passed && p.profile?.payees?.length) {
+    // its own function and list: the owner plus the payees the owner signed (no other agent's payees)
+    const s = await setUpAgentPayout(p.label, [p.owner_address, ...p.profile.payees.map((x) => x.address)]);
+    if (s.guardTx) txs.moneyOwnList = basescanTx(s.guardTx);
+    if (s.roleTx) txs.moneyOwnRole = basescanTx(s.roleTx);
+    txs.moneyFunction = agentPaySig(p.label);
+  } else if (money && utility.passed) {
     const h = await allowPayee(p.owner_address);
     if (h) txs.moneyAllowOwner = basescanTx(h);
   }
