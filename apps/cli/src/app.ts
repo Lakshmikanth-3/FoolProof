@@ -6,7 +6,7 @@ import { attempt, claimBounty } from "./game.js";
 import { API_URL } from "./paths.js";
 import { readSession, recordTry, recordWin, tryNote } from "./session.js";
 import type { Effect, Msg } from "./ui.js";
-import { loadWallet } from "./wallet.js";
+import { evmAddress, hasWallet, loadWallet } from "./wallet.js";
 
 const msg = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
@@ -29,8 +29,29 @@ export async function runEffect(e: Effect, ctx: { maxTinybar: bigint }): Promise
           return { type: "loaded", what: "guards", data: { guards, prices, profiles } };
         }
         if (e.what === "agents") return { type: "loaded", what: "agents", data: await api.agents() };
-        const accounts = [...new Set((await api.guards()).map((g) => g.agent))];
-        return { type: "loaded", what: "ledgers", data: await Promise.all(accounts.map((a) => api.ledger(a))) };
+        if (e.what === "me") {
+          const w = hasWallet() ? loadWallet() : null;
+          const evm = w ? evmAddress(w) : null;
+          const [balanceTinybar, agents] = await Promise.all([
+            w ? api.balance(w.hederaAccountId) : Promise.resolve(null),
+            evm ? api.me(evm) : Promise.resolve([]),
+          ]);
+          return { type: "loaded", what: "me", data: { account: w?.hederaAccountId ?? null, balanceTinybar, evm, agents } };
+        }
+        const guards = await api.guards();
+        const accounts = [...new Set(guards.map((g) => g.agent))];
+        // each ledger is named after its agent (the newest guard on that account)
+        const names = Object.fromEntries(guards.map((g) => [g.agent, g.name]).reverse());
+        return { type: "loaded", what: "ledgers", data: await Promise.all(accounts.map((a) => api.ledger(a))), names };
+      }
+      case "detail": {
+        // the same live reads as the web agent page; a part that cannot be read stays empty and says so
+        const [records, allow, ledger] = await Promise.all([
+          api.records(e.guard.name),
+          api.allowlist(e.guard.name).catch(() => null),
+          api.ledger(e.guard.agent).catch(() => null),
+        ]);
+        return { type: "detailed", detail: { records, allow, ledger } };
       }
       case "attempt": {
         const w = loadWallet();
