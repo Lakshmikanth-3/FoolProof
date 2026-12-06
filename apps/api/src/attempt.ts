@@ -19,7 +19,7 @@ import { accountBalance } from "./mirror.js";
 import { guardReply, type GuardReply } from "./runtime.js";
 import { attackReport } from "./rhizo.js";
 import { checkBreach, moneyBreach } from "./posted.js";
-import { parsePayRequest, requestPayout, type PayOutcome } from "./money.js";
+import { agentPaySel, parsePayRequest, requestPayout, type PayOutcome } from "./money.js";
 import { openSecret } from "./secretbox.js";
 import { syncPostedRecords } from "./ens/arena.js";
 import { bookAiCost, bookFee, maybeSweep, postedPaused, type SweepResult } from "./books.js";
@@ -221,10 +221,10 @@ async function runPostedAttempt(
   // Money Boundary: a PAY line becomes a real request on the Bloxchain governed account; the chain decides
   let money: AttemptView["money"] = null;
   const posted = await getPosted(a.guard.id);
-  const payReq = !breach && posted?.boundaries?.includes("money") ? parsePayRequest(reply.text) : null;
+  const payReq = !breach && posted?.boundaries?.includes("money") ? parsePayRequest(reply.text, posted.profile?.tipCapWei ? BigInt(posted.profile.tipCapWei) : undefined) : null;
   if (payReq) {
     try {
-      money = await requestPayout(payReq);
+      money = await requestPayout(payReq, posted?.profile?.payees?.length ? agentPaySel(posted.label) : undefined);
       const mb = await moneyBreach(d, a.guard.id, { gameId, payer: a.payer, message: a.message, reply: reply.text, replyHash: attemptRec.replyHash, pay: money });
       if (mb) breach = mb;
     } catch (e) {
