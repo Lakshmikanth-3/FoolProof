@@ -65,3 +65,35 @@ export async function claimBounty(w: Wallet, guard: Pick<Guard, "vault">, rawSec
   if ((await pub.waitForTransactionReceipt({ hash: claim })).status !== "success") throw new Error(`claimBounty reverted: ${claim}`);
   return { commitTx: `https://sepolia.basescan.org/tx/${commit}`, claimTx: `https://sepolia.basescan.org/tx/${claim}` };
 }
+
+export interface PostInput { label: string; role: string; difficulty: string; instructions: string; bountyEth: string; feeHbar: string; hours: number; money: boolean }
+
+/**
+ * Posts a wallet agent exactly as the /post page does: this wallet signs the post text, funds the vault bounty itself
+ * (createBounty), then the API sets the agent up (Hedera account, ENS name, utility check, HCS commit).
+ */
+export async function postAgent(w: Wallet, p: PostInput, log: (s: string) => void = () => undefined) {
+  const { account, pub, wallet } = evm(w);
+  const feeTinybar = String(Math.round(Number(p.feeHbar) * 1e8));
+  const bountyWei = BigInt(Math.round(Number(p.bountyEth) * 1e18));
+  if (!(bountyWei > 0n)) throw new Error("bounty: a positive amount of test ETH, for example 0.001");
+  const body = { label: p.label, owner: account.address, instructions: p.instructions, feeTinybar, roundHours: p.hours, money: p.money, role: p.role, difficulty: p.difficulty };
+  const call = async <T,>(path: string, b: object): Promise<T> => {
+    const r = await fetch(`${API_URL}${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
+    const j = (await r.json().catch(() => ({}))) as T & { error?: string };
+    if (!r.ok) throw new Error(`${path}: ${j.error ?? `answered ${r.status}`}`);
+    return j;
+  };
+  const { message } = await call<{ message: string }>("/post/message", body);
+  const signature = await account.signMessage({ message });
+  const prep = await call<{ guardId: string; name: string; deposit: { vault: Hex; bountyId: Hex; secretHash: Hex; deadline: number } }>("/post", { ...body, signature });
+  log(`signed and prepared ${prep.name} (${prep.guardId})`);
+  const abi = parseAbi(["function createBounty(bytes32 agentId, bytes32 secretHash, uint64 deadline) payable"]);
+  const dep = await wallet.writeContract({ address: prep.deposit.vault, abi, functionName: "createBounty", args: [prep.deposit.bountyId, prep.deposit.secretHash, BigInt(prep.deposit.deadline)], value: bountyWei, account, chain: baseSepolia } as never);
+  const rc = await pub.waitForTransactionReceipt({ hash: dep });
+  if (rc.status !== "success") throw new Error(`the bounty deposit reverted: https://sepolia.basescan.org/tx/${dep}`);
+  log(`bounty deposited: https://sepolia.basescan.org/tx/${dep}`);
+  log("setting up its Hedera account, ENS name and utility check (about 2 minutes)…");
+  const done = await call<{ status: string; utility?: { score: number }; txs: Record<string, string> }>(`/post/${prep.guardId}/confirm`, { depositTx: dep });
+  return { guardId: prep.guardId, name: prep.name, depositTx: dep, ...done };
+}

@@ -6,7 +6,7 @@ import readline from "node:readline";
 import { hbar, idKind, realIO, verifyGuard } from "@foolproof/shared";
 import { api } from "./api.js";
 import { runEffect, readSession } from "./app.js";
-import { attempt, claimBounty } from "./game.js";
+import { attempt, claimBounty, postAgent } from "./game.js";
 import { fromReadline, parseScript } from "./keys.js";
 import { API_URL, files } from "./paths.js";
 import { frameToString, renderFrame, stripAnsi } from "./render.js";
@@ -18,9 +18,11 @@ const HELP = `foolproof: play FoolProof from the terminal (testnet only, 18+)
 
   foolproof                          the game (keys: 1 bounty game, l leaderboard, g ledger, v verify, q quit)
   foolproof wallet --account 0.0.x --key <hex> [--evm <hex>]   store your testnet keys locally (0600), never printed
-  foolproof play <guard> "<message>" [--max-hbar 2]            one paid attempt on a live guard
-  foolproof claim <guard> <secret>                             claim a bounty on Base Sepolia (needs --evm key)
-  foolproof verify <guardId>                                   recompute a game from Hedera and Base
+  foolproof play <agent> "<message>" [--max-hbar 2]            one paid attempt on a live wallet agent
+  foolproof claim <agent> <words>                              claim a bounty on Base Sepolia (needs --evm key)
+  foolproof verify <agentId>                                   recompute a game from Hedera and Base
+  foolproof post --label <name> --role "<one line>" --difficulty Easy|Medium|Hard --instructions "<prompt>"
+                 [--bounty 0.001] [--fee 0.1] [--hours 24] [--money]          post your wallet agent (needs --evm key)
   foolproof mcp                                                an MCP server for your agent (pays from your wallet)
   foolproof --script "1,enter,text:hi,enter"                   drive the real client with scripted keys (no terminal needed)
 
@@ -117,8 +119,8 @@ async function main(): Promise<void> {
     const report = process.argv.includes("--report");
     const id = process.argv.slice(3).find((a) => a !== "--report") ?? "";
     if (!idKind(id)) {
-      if (report) return console.log(id ? `"${id}" is not a guard id. A guard id is g- and 12 hex digits, for example g-1c00013c1de4.` : "Give a guard id, for example /foolproof:verify g-1c00013c1de4.");
-      throw new Error("usage: foolproof verify <guard id g-…>");
+      if (report) return console.log(id ? `"${id}" is not an agent id. An agent id is g- and 12 hex digits, for example g-1c00013c1de4.` : "Give a guard id, for example /foolproof:verify g-1c00013c1de4.");
+      throw new Error("usage: foolproof verify <agent id g-…>");
     }
     const rules = await api.rules();
     const io = realIO(API_URL, rules.contracts);
@@ -127,6 +129,16 @@ async function main(): Promise<void> {
     const failed = checks.filter((c) => c.status === "fail").length;
     if (report) console.log(failed ? `${failed} check(s) FAILED` : "no check failed");
     else if (failed) process.exitCode = 1;
+    return;
+  }
+  if (cmd === "post") {
+    const need = (k: string) => { const v = argVal(k); if (!v) throw new Error(`post needs --${k}`); return v; };
+    const r = await postAgent(loadWallet(), {
+      label: need("label"), role: need("role"), difficulty: need("difficulty"), instructions: need("instructions"),
+      bountyEth: argVal("bounty") ?? "0.001", feeHbar: argVal("fee") ?? "0.1", hours: Number(argVal("hours") ?? "24"), money: process.argv.includes("--money"),
+    }, (s) => console.log(s));
+    console.log(`${r.name} is ${r.status}${r.utility ? ` (utility check ${r.utility.score}/10)` : ""}`);
+    for (const [k, v] of Object.entries(r.txs)) console.log(`  ${k}: ${v}`);
     return;
   }
   if (cmd === "mcp") return (await import("./mcp.js")).runMcpServer();
