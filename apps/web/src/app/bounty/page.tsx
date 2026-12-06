@@ -19,8 +19,11 @@ async function load() {
     const [d, p] = await Promise.all([getJson<Guard>(`/guards/${g.id}`).catch(() => null), g.status === "live" ? getJson<Price>(`/price/${g.agent}`).catch(() => null) : null]);
     return { g, tries: d?.attemptCount ?? null, price: p };
   }));
+  // a live agent the ENS index has not listed yet: read its records straight from its resolver
+  const missing = await Promise.all(detail.filter(({ g }) => g.status === "live" && !ens.some((a) => a.label === g.name))
+    .map(({ g }) => getJson<{ name: string; records: Record<string, string> }>(`/ens/records/${g.name}`).then((x) => ({ label: g.name, name: x.name, records: x.records }), () => null)));
   const cards: GuardCard[] = detail.map(({ g, tries, price }) => {
-    const e = ens.find((a) => a.label === g.name);
+    const e = ens.find((a) => a.label === g.name) ?? missing.find((m) => m?.label === g.name) ?? undefined;
     const retired = e?.records["fp:status"] === "retired";
     return {
       role: e?.records["fp:role"] || null, difficulty: e?.records["fp:difficulty"] || null, retired,
