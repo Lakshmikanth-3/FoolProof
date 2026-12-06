@@ -17,7 +17,8 @@ const has = (bin) => spawnSync(process.platform === "win32" ? "where" : "which",
 const inEditor = process.env.CLAUDE_CODE_ENTRYPOINT === "claude-vscode" || process.env.TERM_PROGRAM === "vscode" || !!process.env.VSCODE_PID;
 if (inEditor && !process.argv.includes("--window")) {
   console.log("Play inside your editor: open the Terminal panel (Ctrl+` ), press + for a new terminal, and paste:");
-  console.log(`  ${command}`);
+  console.log("  npx foolproof-arena");
+  console.log(`  (or the copy inside this plugin: ${command})`);
   console.log("");
   console.log("Tip: drag that terminal tab next to the Claude panel (or use Split) to see both at once. Claude keeps working while you play.");
   console.log("Keys: 1 hack an agent · i agent details · l leaderboard · g ledger · m my wallet · r rules · v verify · q quit");
