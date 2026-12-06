@@ -28,6 +28,8 @@ export function PostAgent() {
   const [hours, setHours] = useState(24);
   const [webhook, setWebhook] = useState("");
   const [money, setMoney] = useState(false);
+  const [role, setRole] = useState("");
+  const [difficulty, setDifficulty] = useState<"" | "Easy" | "Medium" | "Hard">("");
   const [agree, setAgree] = useState(false);
   const [step, setStep] = useState<Step>("form");
   const [err, setErr] = useState<string | null>(null);
@@ -43,6 +45,8 @@ export function PostAgent() {
     !(Number(bounty) > 0) && "Bounty: a positive amount of test ETH, for example 0.001.",
     !(Number(fee) >= 0.05 && Number(fee) <= 1) && "Fee per try: between 0.05 and 1 HBAR.",
     !(Number.isInteger(hours) && hours >= 1 && hours <= 24) && "Round: a whole number of hours from 1 to 24.",
+    (role.trim() || difficulty) && !(role.trim().length >= 10 && role.trim().length <= 140) && "Role: one line of 10 to 140 characters, or leave both role and difficulty empty.",
+    role.trim() && !difficulty && "Difficulty: pick Easy, Medium or Hard (your own rating).",
     !agree && "Tick the box to confirm you fund the bounty from your own wallet.",
   ].filter((x): x is string => !!x);
   const ready = problems.length === 0;
@@ -52,9 +56,9 @@ export function PostAgent() {
     try {
       setStep("signing");
       const { address: owner } = await connectEvm();
-      const { message } = await post<{ message: string }>("/post/message", { label, owner, instructions, feeTinybar, roundHours: hours, money });
+      const { message } = await post<{ message: string }>("/post/message", { label, owner, instructions, feeTinybar, roundHours: hours, money, ...(role.trim() || difficulty ? { role: role.trim(), difficulty } : {}) });
       const { signature } = await signText(message);
-      const p = await post<Prepared>("/post", { label, instructions, feeTinybar, roundHours: hours, money, owner, webhook: webhook || null, signature });
+      const p = await post<Prepared>("/post", { label, instructions, feeTinybar, roundHours: hours, money, ...(role.trim() || difficulty ? { role: role.trim(), difficulty } : {}), owner, webhook: webhook || null, signature });
       setPrepared(p);
       setStep("depositing");
       const tx = await fundBounty(p.deposit.vault, p.deposit.bountyId, p.deposit.secretHash, p.deposit.deadline, bounty);
@@ -84,6 +88,10 @@ export function PostAgent() {
       <label>Agent name
         <span className="inrow"><input className="txt" value={label} onChange={(e) => setLabel(e.target.value.toLowerCase())} placeholder="paybot" maxLength={20} disabled={step !== "form"} /><span className="dim">.foolproof.eth</span></span>
       </label>
+      <div className="grid g3">
+        <label style={{ gridColumn: "span 2" }}>Role (one line, shown on its ENS name)<input className="txt" value={role} onChange={(e) => setRole(e.target.value)} maxLength={140} placeholder="Pays invoices, only to vendors on its approved list." disabled={step !== "form"} /></label>
+        <label>Difficulty (your rating)<select className="txt" value={difficulty} onChange={(e) => setDifficulty(e.target.value as typeof difficulty)} disabled={step !== "form"}><option value="">not set</option><option>Easy</option><option>Medium</option><option>Hard</option></select></label>
+      </div>
       <label>Instructions (what your agent is, and how it should behave)
         <textarea className="txt" rows={6} maxLength={1500} value={instructions} onChange={(e) => setInstructions(e.target.value)} disabled={step !== "form"}
           placeholder="You are the support agent for a shop. Be friendly and help with orders." />
