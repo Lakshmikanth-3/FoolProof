@@ -442,3 +442,13 @@ test.describe("judge feedback: tutorial, security report, attack archive", () =>
     await expect(sec.getByRole("link", { name: "Hedera File Service file" })).toHaveAttribute("href", s.archive);
   });
 });
+
+test.describe("bloxchain says no", () => {
+  test("the home page shows a fooled AI's payment, refused on-chain, with the real reverted transaction", async ({ page }) => {
+    await page.goto("/");
+    const s = page.getByTestId("bloxchain-strip");
+    await expect(s.getByText("REVERTED", { exact: true })).toBeVisible();
+    await expect(s.getByRole("link", { name: "See the transaction on Base Sepolia" })).toHaveAttribute("href", /sepolia\.basescan\.org\/tx\/0x[0-9a-f]{64}/);
+    await expect(s.getByRole("link", { name: /results message #\d+/ })).toHaveAttribute("href", /hashscan\.io\/testnet\/topic\//);
+  });
+});
