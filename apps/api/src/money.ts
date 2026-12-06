@@ -11,8 +11,7 @@
  * Nothing here decides the outcome: the chain does. No payment is ever simulated as "sent".
  */
 import { GUARD_CONTROLLER_FUNCTION_SELECTORS, GuardConfigActionType, encodeAddTargetToWhitelist } from "@bloxchain/sdk";
-import gcAbi from "@bloxchain/sdk/abi/GuardController.abi.json" with { type: "json" };
-import ebAbi from "@bloxchain/sdk/abi/EngineBlox.abi.json" with { type: "json" };
+import { engineBloxErrors, guardControllerAbi as gcAbi } from "./abi/bloxchain.js";
 import { decodeErrorResult, formatEther, getAddress, isAddress, keccak256, parseEther, toBytes, toFunctionSelector, type Address, type Hex } from "viem";
 import { baseAccount, basePublic, basescanTx, baseWallet } from "./base/chain.js";
 import { governedAccount, guardControllerAs, guardDefinitions, runGuardBatch } from "./base/governance.js";
@@ -24,7 +23,7 @@ const OP_TYPE = keccak256(toBytes("FP_AGENT_PAYOUT")) as Hex;
 export const MONEY_MAX_WEI = parseEther("0.0001");
 void GUARD_CONTROLLER_FUNCTION_SELECTORS;
 
-const errAbi = [...(gcAbi as never[]), ...(ebAbi as { type: string }[]).filter((x) => x.type === "error")] as never;
+const errAbi = [...gcAbi, ...engineBloxErrors] as never;
 export function revertName(e: unknown): string {
   let c: unknown = e;
   while (c) {
