@@ -12,7 +12,7 @@ import {
 import type { AppDeps } from "./app.js";
 import { addPoolShare, vaultAddress, weiPerHbar } from "./base/vault.js";
 import { basescanTx } from "./base/chain.js";
-import { insertAttempt, liveGuardFor, recentAttemptTimes, setAttemptReply, type GuardRow } from "./db.js";
+import { insertAttempt, liveGuardFor, recentAttemptTimes, setAttemptReply, type GuardRow, setAttackLabel } from "./db.js";
 import { submitJson } from "./hcs.js";
 import { hashscanTx, MIRROR, toMirrorTxId } from "./hedera.js";
 import { accountBalance } from "./mirror.js";
@@ -268,7 +268,9 @@ async function runPostedAttempt(
 }
 
 /** Logs a paid outside AI report on the agent's HCS ledger and in its books. */
-export async function logOutsideAi(d: AppDeps, guardId: string, agentId: string, gameId: string, r: { tx: string; payTo: string }) {
+export async function logOutsideAi(d: AppDeps, guardId: string, agentId: string, gameId: string, r: { tx: string; payTo: string; label?: string }) {
+  // the attack type is kept for the agent's security report (what tricks it meets, what to fix)
+  if (r.label) await setAttackLabel(gameId, r.label, r.tx);
   const paidOut = await mirrorTx(r.tx);
   const spent = -BigInt(paidOut.transfers.filter((t) => t.account === agentId).reduce((x, t) => x + t.amount, 0));
   const cost: LedgerRecord = { v: 1, type: "ledger", gameId, agent: agentId, kind: "inference-cost", counterparty: r.payTo, hederaTx: r.tx, tinybar: spent.toString(), ts: new Date().toISOString() };

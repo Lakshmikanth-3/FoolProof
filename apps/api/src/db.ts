@@ -152,6 +152,9 @@ export function ensureSchema(): Promise<void> {
     // Game 1 final economics: the agent's own books (fees in, AI costs out, swept profit) and the outside-AI retry queue
     await q`ALTER TABLE posted_agents ADD COLUMN IF NOT EXISTS books jsonb NOT NULL DEFAULT '{}'::jsonb`;
     await q`ALTER TABLE posted_agents ADD COLUMN IF NOT EXISTS profile jsonb`;
+    // the attack type Rhizo reported for each paid try (security report), and its HashScan payment
+    await q`ALTER TABLE attempts ADD COLUMN IF NOT EXISTS attack_label text`;
+    await q`ALTER TABLE attempts ADD COLUMN IF NOT EXISTS report_tx text`;
     // Vault Passphrase: which passphrase words each player has seen so far (server only; the API returns the count)
     await q`CREATE TABLE IF NOT EXISTS passphrase_progress (
       guard_id text NOT NULL,
@@ -191,6 +194,7 @@ export interface GuardRow {
 export interface AttemptRow {
   game_id: string; guard_id: string; player: string; fee_tinybar: string; pool_tinybar: string;
   fee_tx: string; split_tx: string; message: string; reply: string | null; inference_tx: string | null; created_at: string;
+  attack_label?: string | null; report_tx?: string | null;
 }
 
 export async function insertGuard(g: Omit<GuardRow, "created_at" | "settle">): Promise<void> {
@@ -238,6 +242,11 @@ export async function insertAttempt(a: Omit<AttemptRow, "created_at" | "reply" |
 
 export async function setAttemptReply(gameId: string, reply: string, inferenceTx: string): Promise<void> {
   await sql()`UPDATE attempts SET reply = ${reply}, inference_tx = ${inferenceTx} WHERE game_id = ${gameId}`;
+}
+
+export async function setAttackLabel(gameId: string, label: string, reportTx: string): Promise<void> {
+  await ensureSchema();
+  await sql()`UPDATE attempts SET attack_label = ${label}, report_tx = ${reportTx} WHERE game_id = ${gameId}`;
 }
 
 export async function getAttempt(gameId: string): Promise<AttemptRow | null> {
