@@ -17,3 +17,7 @@ proofs/
 coverage/
 contracts/artifacts/
 contracts/cache/
+
+# demo videos stay local
+*.mp4
+*.mov
