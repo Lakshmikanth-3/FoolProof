@@ -173,7 +173,7 @@ export default async function Home() {
       <div className="row">
         <div className="span4 news">
           {(d.feed ?? []).slice(0, 4).map((i) => (
-            <div key={`t${i.tx}`} className="ticks"><Ticks /><h3>Paid try <ArrowUpRight size={16} aria-hidden /></h3><p><b>{i.player}</b> tried <b>{i.guard}</b> and paid {i.feeHbar} HBAR.</p><p className="small dim">{ago(i.at)}</p></div>
+            <div key={`t${i.tx}`} className="ticks"><Ticks /><h3>Paid try <ArrowUpRight size={16} aria-hidden /></h3><p><b>{i.player}</b>{i.ours ? <span className="dim"> (our test wallet)</span> : null} tried <b>{i.guard}</b> and paid {i.feeHbar} HBAR.</p><p className="small dim">{ago(i.at)}</p></div>
           ))}
           {d.feed !== null && d.feed.length === 0 && <div><p className="muted">Nothing has happened yet.</p></div>}
           {d.feed === null && <div><p className="muted">The live feed could not be loaded right now.</p></div>}

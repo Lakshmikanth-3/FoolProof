@@ -27,4 +27,4 @@ export interface EnsVerify {
   ensip28: { chainId: number; account: string; ok: boolean; why: string }[]; ensip31: { chainId: string; token: string | null }[] }
 
 export type FeedItem =
-  | { kind: "try"; at: string; guard: string; guardId: string; player: string; feeHbar: number; poolHbar: number; tx: string };
+  | { kind: "try"; at: string; guard: string; guardId: string; player: string; ours?: boolean; feeHbar: number; poolHbar: number; tx: string };

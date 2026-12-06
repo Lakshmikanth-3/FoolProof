@@ -328,7 +328,9 @@ export function buildApp(d: AppDeps): Hono<Vars> {
   // the newest paid tries on every agent (message texts stay sealed until a round ends)
   app.get("/feed", async (c) => {
     const tries = await recentAttemptsPublic(25);
-    return c.json({ items: tries.map((t) => ({ kind: "try" as const, at: new Date(t.created_at).toISOString(), guard: t.name, guardId: t.guard_id, player: t.player, feeHbar: Number(t.fee_tinybar) / 1e8, poolHbar: Number(t.pool_tinybar) / 1e8, tx: t.fee_tx })) });
+    // ours: the player is one of our own test wallets (config/own-wallets.json), never counted as outside revenue
+    const own = new Set(loadOwnWallets().map((w) => w.id));
+    return c.json({ items: tries.map((t) => ({ kind: "try" as const, at: new Date(t.created_at).toISOString(), guard: t.name, guardId: t.guard_id, player: t.player, ours: own.has(t.player), feeHbar: Number(t.fee_tinybar) / 1e8, poolHbar: Number(t.pool_tinybar) / 1e8, tx: t.fee_tx })) });
   });
 
   // the MCP endpoint for other agents (free tools, plus one x402-paid attack tool per live guard)

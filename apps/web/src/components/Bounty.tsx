@@ -91,7 +91,7 @@ export function LiveFeed() {
       {items === null && !err && <p className="small muted">Loading…</p>}
       <ul>
         {list.map((i) => (
-          <li key={`t${i.tx}`}><b>{i.player}</b> tried <b>{i.guard}</b> · paid {i.feeHbar} HBAR · <a href={hashscan(i.tx)} target="_blank" rel="noreferrer">tx</a> <span className="dim">{ago(i.at)}</span></li>
+          <li key={`t${i.tx}`}><b>{i.player}</b>{i.ours ? <span className="dim"> (our test wallet)</span> : null} tried <b>{i.guard}</b> · paid {i.feeHbar} HBAR · <a href={hashscan(i.tx)} target="_blank" rel="noreferrer">tx</a> <span className="dim">{ago(i.at)}</span></li>
         ))}
         {items !== null && list.length === 0 && <li>Nothing yet.</li>}
       </ul>
