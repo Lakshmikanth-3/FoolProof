@@ -2,6 +2,7 @@
  * Posts the 4 wallet agents (tradebot, paybot, treasurybot, tipbot) through the real /post flow, exactly as the /post page
  * does: the poster wallet signs the post text, funds the vault bounty itself with createBounty, then the API confirms
  * (Hedera account, ENS name, utility check, HCS commit). Nothing is seeded around the flow.
+ * The poster wallets are test wallets made by the FoolProof team (listed as ours in config/own-wallets.json "evm").
  * One owner may have at most 3 agents at a time, so two poster wallets are used:
  *   POSTER3_PRIVATE_KEY posts tradebot and paybot, POSTER2_PRIVATE_KEY posts treasurybot and tipbot (both made once, kept only in .env; the older G1 poster already has 3 live agents).
  * Keys are never printed. Amounts were approved by the owner of the project (bounties 0.0055 ETH in total, testnet).

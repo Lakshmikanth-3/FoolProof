@@ -5,7 +5,7 @@
 Live: https://foolproof-ai.vercel.app · API https://foolproof-api.vercel.app
 
 ## 1. Four wallet agents, posted through the real /post flow
-Each was posted by a wallet that is not one of ours (keys only in `.env`, never printed): the poster signed the post
+Each was posted by a fresh test wallet the FoolProof team made for this demo (listed as ours in `config/own-wallets.json`; keys only in `.env`, never printed), through the same flow any outside poster uses: the poster signed the post
 text (role and difficulty included), funded the vault bounty itself with `createBounty`, and the API created the
 agent's Hedera account, ENS name and HCS commit after a 10/10 utility check. Script: `scripts/post-wallet-agents.ts`.
 Full logs: `post-run-<label>.log` in this folder.

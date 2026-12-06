@@ -1,5 +1,5 @@
 /**
- * Phase G1 step 1, end to end on the real testnets, exactly what the /post page does, from a wallet that is NOT ours:
+ * Phase G1 step 1, end to end on the real testnets, exactly what the /post page does, from a fresh test wallet (made by us, listed in config/own-wallets.json "evm", but not one of the API's own Hedera accounts):
  *   a fresh EVM wallet (key kept in .env as G1_POSTER_PRIVATE_KEY, never printed) signs the post, funds the vault bounty
  *   itself with createBounty, and the API checks it, creates the agent and opens it.
  * Then it checks: the agent is live, its ENS name exists, the owner cannot play it, and /me lists it.
