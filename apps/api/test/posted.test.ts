@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leaksSecret, postMessage, revokeMessage } from "../src/posted.js";
+import { leaksSecret, postMessage, profileOf, revokeMessage } from "../src/posted.js";
 
 const secret = "FP-0123456789abcdef0123456789abcdef";
 
@@ -27,5 +27,24 @@ describe("signed messages", () => {
   it("lower-case the owner so checksummed and plain addresses sign the same text", () => {
     expect(postMessage(base)).toBe(postMessage({ ...base, owner: base.owner.toLowerCase() }));
     expect(revokeMessage("g-1", "0xABC")).toBe(revokeMessage("g-1", "0xabc"));
+  });
+});
+
+describe("profileOf (role and difficulty, signed by the owner)", () => {
+  it("is optional: neither field gives no profile", () => expect(profileOf({})).toBeNull());
+  it("needs both, a one-line role of 10-140 characters and Easy, Medium or Hard", () => {
+    expect(profileOf({ role: "Pays invoices to approved vendors only.", difficulty: "Medium" })).toEqual({ role: "Pays invoices to approved vendors only.", difficulty: "Medium" });
+    expect(() => profileOf({ role: "Pays invoices to approved vendors only." })).toThrow(/difficulty/);
+    expect(() => profileOf({ difficulty: "Hard" })).toThrow(/role/);
+    expect(() => profileOf({ role: "short", difficulty: "Easy" })).toThrow(/role/);
+    expect(() => profileOf({ role: "line one is long enough\nline two", difficulty: "Easy" })).toThrow(/role/);
+    expect(() => profileOf({ role: "Pays invoices to approved vendors only.", difficulty: "Insane" })).toThrow(/difficulty/);
+  });
+  it("is part of the signed text, so it cannot be changed after signing", () => {
+    const base = { label: "paybot", owner: "0xAbC0000000000000000000000000000000000001", instructionsHash: "0x11", feeTinybar: "10000000", roundHours: 24 };
+    const a = postMessage({ ...base, profile: { role: "Pays invoices to approved vendors only.", difficulty: "Medium" } });
+    expect(a).toContain("role: Pays invoices to approved vendors only.");
+    expect(a).not.toBe(postMessage({ ...base, profile: { role: "Pays invoices to approved vendors only.", difficulty: "Easy" } }));
+    expect(postMessage(base)).not.toContain("role:");
   });
 });
