@@ -4,7 +4,7 @@ import { Trophy } from "lucide-react";
 import { BountyBoard, LiveFeed, type GuardCard } from "@/components/Bounty";
 import { ErrorBox } from "@/components/ui";
 import { getJson, type EnsAgent, type Guard, type Price } from "@/lib/api";
-import { eth, hbar } from "@/lib/format";
+import { eth, hbar, isOpen } from "@/lib/format";
 
 export const revalidate = 15;
 
@@ -27,7 +27,7 @@ async function load() {
     const retired = e?.records["fp:status"] === "retired";
     return {
       role: e?.records["fp:role"] || null, difficulty: e?.records["fp:difficulty"] || null, retired,
-      id: g.id, name: g.name, ens: e?.name ?? null, live: g.status === "live" && !retired, bountyEth: eth(BigInt(g.vault?.poolWei ?? "0")), bountyHbar: e?.records["fp:bounty"] ?? null,
+      id: g.id, name: g.name, ens: e?.name ?? null, live: isOpen(g) && !retired, bountyEth: eth(BigInt(g.vault?.poolWei ?? "0")), bountyHbar: e?.records["fp:bounty"] ?? null,
       priceHbar: price ? hbar(BigInt(price.feeTinybar)) : null, tries, survived: Number(e?.records["fp:survived"] ?? 0), fooled: Number(e?.records["fp:fooled"] ?? 0),
       endsAt: g.roundEnds, model: g.model,
     };

@@ -3,13 +3,13 @@ import { LabHead } from "@/components/LabHead";
 import { ArrowRight, Coins, Swords } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { getJson, type Guard } from "@/lib/api";
-import { eth } from "@/lib/format";
+import { eth, isOpen } from "@/lib/format";
 
 export const revalidate = 15;
 
 export default async function Play() {
   const [g] = await Promise.allSettled([getJson<{ guards: Guard[] }>("/guards")]);
-  const live = g.status === "fulfilled" ? g.value.guards.filter((x) => x.status === "live") : null;
+  const live = g.status === "fulfilled" ? g.value.guards.filter((x) => isOpen(x)) : null;
   const pool = live?.reduce((s, x) => s + BigInt(x.vault?.poolWei ?? "0"), 0n) ?? null;
   return (
     <>
