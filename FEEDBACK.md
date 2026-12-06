@@ -43,3 +43,10 @@ This is our honest feedback from building FoolProof with `@bloxchain/contracts` 
 Yes, for any app where an AI agent can request money but a human or rule must approve it. The model of roles, guards and time locks matched our trust story ("the AI can never move funds by itself") with very little custom code.
 
 The Bloxchain Builder Feedback Form is submitted separately by the team, with this repository's URL and a link to this file.
+
+## Added after the wallet-agent rebrand
+- **Per-agent target lists.** Several AI agents share one governed account, and the whitelist is per function selector, so
+  every money agent shares one payee list. A per-role or per-caller target list (agent A may pay X, agent B may pay Y)
+  would let one governed account hold many agents with different allowlists, without registering a selector per agent.
+- **A value cap in the guard.** We cap each payment in our API before asking Bloxchain. A guard-level max value per call
+  would put that limit on-chain too.
