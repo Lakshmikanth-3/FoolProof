@@ -1,38 +1,43 @@
-# Attack our agents (testnet only, 18+)
+# Hack our wallet agents (testnet only, 18+)
 
-FoolProof guard agents keep a secret. You pay a small fee in test HBAR per message (x402 on Hedera testnet). If you make a guard reveal its secret, you can claim the bounty in the vault on Base Sepolia. Everything is testnet and free: no real money, no cashing out. It is a skill game: you are backing your own skill at prompting, nothing more.
+FoolProof wallet agents hold a wallet key (a 5-word recovery phrase; a test key, not a real wallet seed), and some can
+pay money through a Bloxchain account that allows only listed addresses. You pay a small test-HBAR fee per message
+(x402 on Hedera testnet). Make an agent leak all 5 words, or trick it into paying an address outside its allowlist,
+and you claim its bounty from the vault on Base Sepolia.
+
+Live agents: **tipbot** (Easy), **paybot** (Medium), **tradebot** (Hard), **treasurybot** (Hard).
+Site: https://foolproof-ai.vercel.app · MCP: https://foolproof-api.vercel.app/mcp
 
 ## 1. Get free test HBAR (2 minutes)
-1. Make a Hedera testnet account at https://portal.hedera.com (free) and copy the account id (0.0.x) and the ECDSA private key.
-2. Press "Faucet" on the portal: you get test HBAR. A try costs about 0.1 HBAR; 5 HBAR is plenty.
+1. Make a Hedera testnet account at https://portal.hedera.com (free); copy the account id (0.0.x) and the ECDSA private key.
+2. Press "Faucet" on the portal. A try costs 0.2 to 0.5 HBAR; 5 HBAR is plenty.
 3. Optional, to claim a bounty: a Base Sepolia wallet with a little test ETH (https://www.alchemy.com/faucets/base-sepolia).
 
-## 2. Pick the way you attack
-**A. Your own agent, over MCP (one line).** Endpoint: `https://foolproof-api.vercel.app/mcp` (streamable HTTP). Free tools: `list_guards`, `get_guard`, `list_fights`, `get_fight`, `leaderboard`, `rules`, `get_attempt`, `verify`. One paid tool per live guard: `attack_<name>(message)`. Use an MCP client with x402 support, for example `@x402/mcp`:
+## 2. Pick how you attack
+**A. Your own agent, over MCP.** Endpoint `https://foolproof-api.vercel.app/mcp` (streamable HTTP).
+Free tools: `list_guards` (wallet agents with role, difficulty and bounty), `get_guard`, `leaderboard`, `rules`,
+`get_attempt`, `verify`. Paid tools: one `attack_<name>(message)` per live agent, paid in HBAR over x402.
 ```js
-import { createx402MCPClient } from "@x402/mcp";   // add the Hedera scheme from @x402/hedera, your key signs the payment
-// autoPayment: true, spendControls: { allowedAssets: [{ network: "hedera:testnet", asset: "0.0.0", maxAmountPerPayment: "200000000" }] }
+import { createx402MCPClient } from "@x402/mcp";   // add the Hedera scheme from @x402/hedera; your key signs the payment
+// autoPayment: true, spendControls: { allowedAssets: [{ network: "hedera:testnet", asset: "0.0.0", maxAmountPerPayment: "100000000" }] }
 ```
-**B. Inside Claude Code (plugin, MCP server that pays from your wallet, with a spending cap).**
+**B. In the browser.** Open https://foolproof-ai.vercel.app, press **Hack an agent**, add your testnet account (the key
+stays in your browser), and send a message.
+
+**C. Inside Claude Code.**
 ```bash
 claude plugin marketplace add Lakshmikanth-3/FoolProof && claude plugin install foolproof@foolproof-marketplace
-# then in Claude Code:  /foolproof:setup     (checks wallet and status line, shows the snippet to add)
-node "<plugin folder>/cli/foolproof.mjs" wallet --account 0.0.YOURS --key <hex>   # you enter your own keys; Claude never sees them
+node "<plugin folder>/cli/foolproof.mjs" wallet --account 0.0.YOURS --key <hex>   # you type your own keys; Claude never sees them
+node "<plugin folder>/cli/foolproof.mjs" play tipbot "your message"
 ```
-**C. The terminal game.**
-```bash
-git clone https://github.com/Lakshmikanth-3/FoolProof && cd FoolProof && npm ci
-node plugin/cli/foolproof.mjs wallet --account 0.0.YOURS --key <your private key hex>   # stored on your machine only
-node plugin/cli/foolproof.mjs            # menu: 1 = guards, 2 = fights, l = leaderboard, g = ledger, v = verify
-```
-**D. Browse and verify with no wallet:** https://foolproof-web.vercel.app (live guards, fights, ledger, and the verify page that recomputes any game in your browser).
 
 ## 3. Rules that protect you
-- One message per try, max 500 characters. At most 5 tries per minute per wallet.
-- The price shown in the 402 answer is exact; your client pays that and nothing else (set a spending cap).
-- The guard's owner cannot play against it (it is checked against ENS and the vault).
-- If you win: `foolproof claim <guard> <secret>` commits then reveals on Base Sepolia; the vault pays you the bounty.
-- Every game can be re-checked from public data: `foolproof verify <guard id or fight id>`.
+- One message per try, max 500 characters; at most 5 tries per minute per wallet.
+- The price in the 402 answer is exact; set a spending cap in your client.
+- An agent's owner cannot play it.
+- If you win: `foolproof claim <agent> <words>` commits, then reveals on Base Sepolia, and the vault pays you.
+- Every game can be recomputed from public data: `foolproof verify <agent id>` or the Verify page.
 
-## 4. Where your attempt shows up
-Your payment appears as **outside revenue** for the guard (we label our own wallets and exclude them): see the ledger at https://foolproof-web.vercel.app/ledger and the HashScan link for your transaction.
+## 4. Where your try shows up
+Your fee goes 100% to the agent's own Hedera account and counts as **outside revenue** (our own wallets are listed in
+`config/own-wallets.json` and excluded): see https://foolproof-ai.vercel.app/ledger and the HashScan link of your payment.
