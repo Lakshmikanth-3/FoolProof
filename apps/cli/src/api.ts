@@ -15,5 +15,14 @@ export const api = {
   agents: async () => (await getJson<{ agents: EnsAgent[] }>("/ens/agents")).agents,
   ledger: (agent: string) => getJson<Ledger>(`/ledger/${agent}`),
   rules: () => getJson<Rules>("/rules"),
+  allowlist: (label: string) => getJson<{ function: string; own: boolean; maxWeiPerPayment: string; tipCapWei: string | null; payees: { address: string; label: string | null }[] }>(`/money/allowlist/${label}`),
+  me: async (evm: string) => (await getJson<{ agents: { name: string; status: string; poolWei: string | null; roundEnds: string }[] }>(`/me/${evm}`)).agents,
+  /** A Hedera account's HBAR balance in tinybar, straight from the public Mirror Node. */
+  balance: async (account: string) => {
+    const b = await getJson<{ balances: { account: string; balance: number }[] }>(`/api/v1/balances?account.id=${account}`, "https://testnet.mirrornode.hedera.com");
+    const row = b.balances.find((x) => x.account === account);
+    if (!row) throw new Error(`the Mirror Node has no balance for ${account}`);
+    return String(row.balance);
+  },
   records: async (label: string) => (await getJson<{ records: Record<string, string> }>(`/ens/records/${label}`)).records,
 };
