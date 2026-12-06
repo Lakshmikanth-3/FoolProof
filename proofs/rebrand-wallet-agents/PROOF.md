@@ -53,10 +53,11 @@ They leave the home page, the bounty list, the main leaderboard and the plugin s
   paths were checked against the live API (missing field, invalid difficulty).
 
 ## 5. Not done, waiting for approval (docs/proposals, local)
-- `wallet-agent-allowlists.md`: per-agent exchange / vendor / creator payees and a tip cap. Today one shared Bloxchain
-  list holds the posters' wallets, with a 0.0001 ETH cap per payment; the agent page says so.
-- `trust-score-and-trust-gate.md`: a 0-100 score on ENS and `packages/trust-gate`. Today pages show the raw records.
-- `retire-agents.md`: the retired status, used once with the owner's OK.
+Approved by the owner on 2026-12-06 (see sections 6 and 7 for what is built):
+- `trust-score-and-trust-gate.md`: built (section 7).
+- `retire-agents.md`: used once, section 2.
+- `wallet-agent-allowlists.md`: approved; per-agent payees apply to new posts only, because each prompt hash is
+  already committed on Hedera. Today one shared Bloxchain list holds the posters' wallets, 0.0001 ETH per payment.
 
 ## Index lag (resolved)
 The ENS agent list (`GET /ens/agents`) is built from Blockscout's index of registry logs. For about an hour after
@@ -68,3 +69,30 @@ Its round ended 2026-12-05 17:32 UTC unbroken, so the vault paid its bounty out 
 poster, 10% to FoolProof): [settleExpired tx](https://sepolia.basescan.org/tx/0xe9b5dc9ccfe5efa0bd0e11fcd7e62a2bad93f6084aaff749e3675f0634d8b012)
 (status success, block 68080382), HCS record `round-settle` on [topic 0.0.11717311 message 118](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11717311/messages/118).
 After it: `GET /guards/g-78d3b2b0dc75` says settled, vault settled on-chain, pool 0; ENS fp:status = ended.
+
+## 6. ENS identity completed for the 4 wallet agents (2026-12-06)
+`/post` writes everything the arena may write; the owner-side records need the poster's own key. The posters are test
+wallets the team made (listed in `config/own-wallets.json`), so `scripts/ens-complete-posted.ts` signs as them, as an
+outside poster would from their own wallet. Full log: [ens-complete-run.log](ens-complete-run.log).
+
+| Agent | ERC-8004 id | Poster registers | Poster writes ENSIP-25/28/31 |
+|---|---|---|---|
+| tipbot | 11954 | [tx](https://sepolia.etherscan.io/tx/0x75044d2f6a1f08f1722b68682872c9437ca43b23f57d4c4b137c68f06fc93d8a) | [tx](https://sepolia.etherscan.io/tx/0xf8598c2b8b32510c64626fae68f70b86edca54ac0ea87bc4ec4002cf9df49ba2) |
+| tradebot | 11955 | [tx](https://sepolia.etherscan.io/tx/0x5735ab13207a68dbac2dab4dbe37bcbd343586e3cd1df92713c450a36c26578e) | [tx](https://sepolia.etherscan.io/tx/0xc06ce8f036da7ddbdc2c45c86864fd29e00ec40e99c86955abd0e86dad0a2552) |
+| paybot | 11956 | [tx](https://sepolia.etherscan.io/tx/0x22efd735fcd7847d3375146f6325bdb529283ccbb37fdf5351d1ac56a18a0b5e) | [tx](https://sepolia.etherscan.io/tx/0x016df8359369e04c982782ee3468dfdf209a70a780bb8c2435ade1e8a02ef107) |
+| treasurybot | 11957 | [tx](https://sepolia.etherscan.io/tx/0x7f95ccccbd9156772367ec7bba18b368c841135c8fcb2101cdd126d052c341db) | [tx](https://sepolia.etherscan.io/tx/0x6cda7233229133112bf1c2df26d3a3840ecae3ada92ebdac4d36c2701bcaeb38) |
+
+Before each write the arena (resolver admin) granted the poster only those 4 setter roles; `fp:*` stays arena-only.
+Each agent passes the ENSIP-25, 26, 28 and 31 checks on its page.
+
+## 7. Trust score and trust-gate (2026-12-06)
+- `packages/shared/src/trust.ts`: one tested function. Survived up to 45, money at stake up to 30, boundaries 10 or
+  25; 0 once broken, revoked, retired or fooled. 5 unit tests.
+- The arena writes it as `fp:trust` with the rest of the scorecard. On ENS now: tipbot 26, tradebot 31, paybot 28,
+  treasurybot 16; vault-7ai0 and wallet-w7av 0 (broken).
+- `packages/trust-gate`: `checkTrust(name, { minScore })` reads `fp:trust`, `fp:status`, `fp:fooled` from Sepolia ENS.
+  Its 4 tests run against real names: tradebot passes, iron (retired) and vault-7ai0 (broken) are refused, an unknown
+  name is refused.
+- The agent page shows the score and how it is made up; the leaderboard ranks posted agents by it; MCP `list_guards`
+  returns it.
+- What it means: an agent that has been tested with money at stake. It does not prove an agent is safe.

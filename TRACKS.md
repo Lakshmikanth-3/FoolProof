@@ -10,7 +10,9 @@ sphinx, vault, oracle, jester, rookie) are retired on ENS and their proofs below
 | 4 wallet agents posted through the real /post flow (role, difficulty, own bounty, ENS, Hedera, HCS commit) | ✅ | tradebot, paybot, treasurybot, tipbot with every tx: [proof](proofs/rebrand-wallet-agents/PROOF.md) |
 | Old agents retired honestly (ENS fp:status, nothing deleted) | ✅ | 6 Sepolia txs: [proof](proofs/rebrand-wallet-agents/PROOF.md) |
 | Agent page: what this agent can do with money (read live) | ✅ | Bloxchain payee list `GET /money/allowlist`, ENS `GET /ens/records/:label`; Playwright on the live site: [proof](proofs/rebrand-wallet-agents/PROOF.md) |
-| Per-agent allowlists, tip cap, trust score, trust-gate | ⚠️ | Proposed, waiting for the owner's approval; today one shared Bloxchain list and raw ENS records |
+| ENSIP-25/28/31 for the 4 wallet agents, signed by each poster | ✅ | ERC-8004 ids 11954-11957, every tx: [proof](proofs/rebrand-wallet-agents/PROOF.md) |
+| Trust score `fp:trust` on ENS and `packages/trust-gate` | ✅ | Unit tests plus trust-gate tests against real Sepolia names: [proof](proofs/rebrand-wallet-agents/PROOF.md) |
+| Per-agent allowlists, tip cap | ⚠️ | Approved; for new posts only (committed prompt hashes). Today one shared Bloxchain list, 0.0001 ETH per payment |
 
 Legend: ✅ done and proven · ⚠️ partial or explained (reason in the row). 🚫 in a requirement name means "must be rejected".
 A row is marked ✅ only when it links to a proof file **and** an explorer URL.
