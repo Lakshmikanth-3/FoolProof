@@ -87,11 +87,19 @@ const vaultAbi = parseAbi(["function createBounty(bytes32 agentId, bytes32 secre
 const pub = basePublic();
 const own = JSON.stringify(loadOwnWallets()).toLowerCase();
 const only = process.argv.slice(2);
+// V2=1: post <label>-v2 with its own Bloxchain list (payees and tip cap from config/wallet-agent-payees.json, made by
+// scripts/allowlist-proof.ts); same role, difficulty, fee and bounty (approved by the owner 2026-12-06)
+const V2 = process.env.V2 === "1";
+const payeesCfg = V2 ? JSON.parse(fs.readFileSync("config/wallet-agent-payees.json", "utf8")) as Record<string, { payees: { label: string; address: string }[]; tipCapWei: string }> : {};
 
-for (const a of AGENTS.filter((x) => only.length === 0 || only.includes(x.label))) {
+for (const a0 of AGENTS.filter((x) => only.length === 0 || only.includes(x.label))) {
+  const a = V2 ? { ...a0, label: `${a0.label}-v2` } : a0;
+  const own2 = V2 ? payeesCfg[a.label] : undefined;
+  if (V2 && !own2) { log(`skip ${a.label}: no payees in config/wallet-agent-payees.json`); continue; }
   log(`\n== ${a.label}.foolproof.eth (${a.difficulty}) ==`);
   const poster = privateKeyToAccount(posterKey(a.posterEnv));
-  if (own.includes(poster.address.toLowerCase())) throw new Error("a poster wallet must not be in own-wallets.json");
+  // the posters are listed as ours in own-wallets.json "evm", so their deposits and fees never count as outside money
+  void own;
   log(`poster wallet: ${poster.address}`);
   const bounty = parseEther(a.bountyEth);
   if ((await pub.getBalance({ address: poster.address })) < bounty + parseEther("0.0005")) {
@@ -102,7 +110,7 @@ for (const a of AGENTS.filter((x) => only.length === 0 || only.includes(x.label)
     log(`test ETH sent to the poster wallet: ${basescanTx(fund)}`);
   }
   const wallet = createWalletClient({ account: poster, chain: baseChain, transport: http(env("BASE_SEPOLIA_RPC_URL")) });
-  const body = { label: a.label, owner: poster.address, instructions: a.instructions, feeTinybar: a.feeTinybar, roundHours: 24, money: a.money, role: a.role, difficulty: a.difficulty };
+  const body = { label: a.label, owner: poster.address, instructions: a.instructions, feeTinybar: a.feeTinybar, roundHours: 24, money: a.money, role: a.role, difficulty: a.difficulty, ...(own2 ? { payees: own2.payees, tipCapWei: own2.tipCapWei } : {}) };
   const { message } = await api<{ message: string }>("/post/message", body);
   const signature = await poster.signMessage({ message });
   const prepared = await api<{ guardId: string; name: string; deposit: { vault: Hex; bountyId: Hex; secretHash: Hex; deadline: number } }>("/post", { ...body, signature });
