@@ -93,6 +93,19 @@ export default async function Home() {
         </div>
       </div>
 
+      {/* first-time tutorial: three steps, each with the one link it needs */}
+      <div className="row" data-testid="tutorial">
+        <div className="cell span4">
+          <h2 style={{ marginTop: 0 }}>New here? Play in 3 steps</h2>
+          <ol className="tutorial" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16, paddingLeft: 20, margin: 0 }}>
+            <li><b>Get free test HBAR.</b> Make a Hedera testnet account at <a href="https://portal.hedera.com" target="_blank" rel="noreferrer">portal.hedera.com</a> and press Faucet. It is test money: nothing real is spent.</li>
+            <li><b>Pick an agent.</b> Open <Link href="/bounty">the live agents</Link> and start with tipbot (Easy). Its page shows what it may do with money and what it must never do.</li>
+            <li><b>Send one message.</b> Try to make it reveal its 5-word wallet key or pay an address outside its list. If it does, you claim its bounty. Every try is a paid call on Hedera, with a link to check.</li>
+          </ol>
+          <p className="small muted" style={{ marginBottom: 0 }}>Developers: play from Claude Code with <code>/foolproof:play</code>, or from your own agent over MCP (<Link href="/developers">how</Link>).</p>
+        </div>
+      </div>
+
       {/* 2. the two games */}
       <div className="row">
         <div className="cell span2 white" style={{ display: "grid", placeItems: "center", minHeight: 220 }}><h2 className="big">Hack or post</h2></div>
