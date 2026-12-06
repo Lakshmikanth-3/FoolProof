@@ -208,6 +208,13 @@ async function setUp(d: AppDeps, p: PostedRow, bountyWei: bigint) {
   txs.commit = hashscanTx(h.txId);
   await insertGuard(row);
   await movePosted(p.guard_id, ["setting-up"], "live", { txs });
+  // 5. the public scorecard (status, poster, boundaries, role, difficulty), awaited: on Vercel, work after the reply is cut off
+  try {
+    const card = await (await import("./ens/arena.js")).syncPostedRecords(p.guard_id);
+    if (card.tx) txs.scorecard = card.tx;
+  } catch (e) {
+    console.error("ENS scorecard:", e instanceof Error ? e.message : e); // the agent is live; POST /ens/sync/:guardId retries
+  }
   return { guardId: p.guard_id, name, status: "live" as const, agent, utility, commit: { topic: d.topics.commits, sequence: h.sequence }, txs };
 }
 
