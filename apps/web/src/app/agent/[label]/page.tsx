@@ -26,7 +26,8 @@ export default async function AgentPage({ params }: { params: Promise<{ label: s
           {([["ensip25", "ENSIP-25 registry link"], ["ensip26", "ENSIP-26 endpoints"], ["ensip28", "ENSIP-28 owned accounts"], ["ensip31", "ENSIP-31 payment"]] as const).map(([k, t]) => <Chip key={k} tone={v.checks[k] ? "live" : "bad"}>{t}: {v.checks[k] ? "verified" : "missing"}</Chip>)}
         </div>
         <p className="small muted">Checked just now from Sepolia, not from our database. Owner <code>{v.owner}</code>.</p>
-        <p><ExtLink href={ensApp(a.name)}>Open in the ENS app</ExtLink> · <ExtLink href={etherscanTx(a.registeredTx)}>registration transaction</ExtLink>{guardId && <> · <Link href={`/mode1/${guardId}`}>agent page</Link></>}{r["fp:wins"] !== undefined && <> · <Link href="/war">Agent war</Link></>}</p>
+        {guardId && <p><Link href={`/mode1/${guardId}`} className="btn" data-testid="hack-link">Hack {a.label} →</Link></p>}
+        <p><ExtLink href={ensApp(a.name)}>Open in the ENS app</ExtLink> · <ExtLink href={etherscanTx(a.registeredTx)}>registration transaction</ExtLink>{r["fp:wins"] !== undefined && <> · <Link href="/war">Agent war</Link></>}</p>
 
         <h2>Reputation <span className="muted small">(written by the arena only)</span></h2>
         <div className="card">

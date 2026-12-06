@@ -35,7 +35,7 @@ export default async function GuardPage({ params }: { params: Promise<{ id: stri
             <dt>Committed on Hedera</dt><dd>{g.commit ? <ExtLink href={hashscanTopic(g.commit.topic)}>topic {g.commit.topic}, message {g.commit.sequence}</ExtLink> : "not committed"}</dd>
             {g.vault && <>
               <dt>Vault</dt><dd><ExtLink href={basescanAddress(g.vault.address)}>{g.vault.address}</ExtLink> (Base Sepolia)</dd>
-              <dt>Bounty pool</dt><dd>{g.vault.poolWei ? `${eth(g.vault.poolWei)} test ETH = ${weiToHbar(g.vault.poolWei, rules.weiPerHbar)} HBAR at ${rules.weiPerHbar} wei per HBAR (fixed, labelled)` : "n/a"}{g.vault.settledOnChain ? " · settled" : ""}</dd>
+              <dt>Bounty pool</dt><dd>{g.vault.poolWei ? `${eth(g.vault.poolWei)} test ETH (shown as ${weiToHbar(g.vault.poolWei, rules.weiPerHbar)} HBAR at a fixed demo rate)` : "n/a"}{g.vault.settledOnChain ? " · settled" : ""}</dd>
               <dt>Opened</dt><dd><ExtLink href={basescanTx(g.vault.bountyTx)}>bounty transaction</ExtLink></dd>
             </>}
           </dl>
