@@ -13,6 +13,19 @@ const command = `node "${cli}"`;
 const detach = { detached: true, stdio: "ignore" };
 const has = (bin) => spawnSync(process.platform === "win32" ? "where" : "which", [bin], { stdio: "ignore" }).status === 0;
 
+// inside VS Code or a fork of it (Antigravity, Cursor): stay in the editor, play in its own Terminal panel
+const inEditor = process.env.CLAUDE_CODE_ENTRYPOINT === "claude-vscode" || process.env.TERM_PROGRAM === "vscode" || !!process.env.VSCODE_PID;
+if (inEditor && !process.argv.includes("--window")) {
+  console.log("Play inside your editor: open the Terminal panel (Ctrl+` ), press + for a new terminal, and paste:");
+  console.log(`  ${command}`);
+  console.log("");
+  console.log("Tip: drag that terminal tab next to the Claude panel (or use Split) to see both at once. Claude keeps working while you play.");
+  console.log("Keys: 1 hack an agent · i agent details · l leaderboard · g ledger · m my wallet · r rules · v verify · q quit");
+  console.log(`First time, store a testnet wallet: ${command} wallet --account 0.0.YOURS --key <hex>`);
+  console.log("Free test HBAR: https://portal.hedera.com (Faucet). The game uses no Claude tokens. Want a separate window instead? /foolproof:play --window");
+  process.exit(0);
+}
+
 let opened = null;
 if (process.argv.includes("--print-only")) opened = null;
 else if (process.platform === "win32") {
