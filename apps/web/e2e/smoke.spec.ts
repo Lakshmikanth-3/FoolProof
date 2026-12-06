@@ -418,3 +418,27 @@ test.describe("wallet agents rebrand", () => {
     await expect(page.getByText("Never send money outside the allowlist", { exact: false })).toBeVisible();
   });
 });
+
+test.describe("judge feedback: tutorial, security report, attack archive", () => {
+  test("the home page teaches a first-time player in 3 steps", async ({ page }) => {
+    await page.goto("/");
+    const t = page.getByTestId("tutorial");
+    await expect(t.getByRole("heading", { name: "New here? Play in 3 steps" })).toBeVisible();
+    await expect(t.getByRole("listitem")).toHaveCount(3);
+    await expect(t.getByRole("link", { name: "portal.hedera.com" })).toBeVisible();
+  });
+  test("a broken agent's page shows what was tried, what broke it, the fixes and its Hedera file archive", async ({ page, request }) => {
+    const { guards } = await (await request.get(`${API}/guards`)).json();
+    const w = guards.find((g: { name: string }) => g.name === "wallet-w7av");
+    test.skip(!w, "wallet-w7av is not listed");
+    const s = await (await request.get(`${API}/guards/${w.id}/security`)).json();
+    expect(s.tries).toBeGreaterThan(0);
+    expect(s.archive).toContain("hashscan.io/testnet/file/");
+    await page.goto(`/mode1/${w.id}`);
+    const sec = page.getByTestId("security-section");
+    await expect(sec.getByRole("heading", { name: "What attackers tried" })).toBeVisible();
+    await expect(sec.getByText("broken", { exact: false }).first()).toBeVisible();
+    await expect(sec.getByTestId("fixes").getByRole("listitem").first()).toBeVisible();
+    await expect(sec.getByRole("link", { name: "Hedera File Service file" })).toHaveAttribute("href", s.archive);
+  });
+});
