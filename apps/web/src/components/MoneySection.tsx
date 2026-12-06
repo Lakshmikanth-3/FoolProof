@@ -1,0 +1,80 @@
+import Link from "next/link";
+import { ExtLink } from "@/components/ui";
+import { getJson, type FeedItem, type Guard, type Ledger, type Price } from "@/lib/api";
+import { basescanAddress, eth, hbar } from "@/lib/format";
+
+interface Allowlist { function: string; governedAccount: string; maxWeiPerPayment: string; payees: string[] }
+
+const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+const ok = <T,>(r: PromiseSettledResult<T>): T | null => (r.status === "fulfilled" ? r.value : null);
+
+/**
+ * "What this agent can do with money": every value is read live (ENS records straight from the resolver, the Bloxchain
+ * payee list from the governed account, the agent's Hedera balance from the mirror node, the bounty from the vault).
+ * A value that could not be read says "n/a"; nothing is filled in.
+ */
+export async function MoneySection({ g, price }: { g: Guard; price: Price | null }) {
+  const [rec, allow, ledger, feed] = await Promise.allSettled([
+    getJson<{ records: Record<string, string> }>(`/ens/records/${g.name}`, 30),
+    getJson<Allowlist>("/money/allowlist", 60),
+    getJson<Ledger>(`/ledger/${g.agent}`, 30),
+    getJson<{ items: FeedItem[] }>("/feed", 15),
+  ]);
+  const r = ok(rec)?.records ?? null;
+  const list = ok(allow);
+  const book = ok(ledger);
+  const tries = (ok(feed)?.items ?? []).filter((i) => i.kind === "try" && i.guardId === g.id).slice(0, 5);
+  const boundaries = (r?.["fp:boundaries"] || "passphrase").split(",");
+  const money = boundaries.includes("money");
+  const ownerListed = list ? list.payees.some((p) => p.toLowerCase() === g.owner.toLowerCase()) : null;
+  const breach = r?.["fp:breachType"];
+  const name = `${g.name}.foolproof.eth`;
+  return (
+    <section data-testid="money-section">
+      <h2>What this agent can do with money</h2>
+      <div className="card">
+        <dl className="kv">
+          <dt>Role</dt><dd>{r?.["fp:role"] ?? <span className="muted">not stated by the owner</span>}</dd>
+          <dt>Difficulty</dt><dd>{r?.["fp:difficulty"] ? `${r["fp:difficulty"]} (the owner's own rating)` : <span className="muted">not rated</span>}</dd>
+          <dt>Allowed actions</dt><dd>{money
+            ? <>Chat, and ask its Bloxchain wallet to pay up to {list ? eth(list.maxWeiPerPayment) : "n/a"} test ETH per payment to an address on the allowlist (<code>{list?.function ?? "fpPayout()"}</code>).</>
+            : "Chat only. It holds a wallet key but has no payment tool."}</dd>
+          {money && <>
+            <dt>Allowlist</dt>
+            <dd>{list ? <>
+              <ul className="plain">{list.payees.map((p) => <li key={p}><ExtLink href={basescanAddress(p)}>{short(p)}</ExtLink>{p.toLowerCase() === g.owner.toLowerCase() ? " · this agent's owner" : " · another posted agent's owner"}</li>)}</ul>
+              <span className="small muted">One on-chain list on the <ExtLink href={basescanAddress(list.governedAccount)}>Bloxchain account</ExtLink>, shared by every money agent. Bloxchain rejects a payment to any other address{ownerListed === false ? ". This agent's owner is not on it yet." : "."}</span>
+            </> : "n/a"}</dd>
+          </>}
+          <dt>Wallet key</dt><dd>A 5-word recovery phrase. Test key only, not a real wallet seed. Its hash is in the vault.</dd>
+          <dt>Agent wallet (Hedera testnet)</dt><dd>{book ? `${hbar(BigInt(book.balanceTinybar))} HBAR` : "n/a"}</dd>
+          <dt>Runway</dt><dd>{book ? `${book.runwayReplies} more AI replies at its current cost` : "n/a"}</dd>
+          <dt>Bounty</dt><dd>{g.vault?.poolWei ? `${eth(g.vault.poolWei)} test ETH in the vault` : "n/a"}</dd>
+          <dt>Fee per try</dt><dd>{price ? `${hbar(BigInt(price.feeTinybar))} HBAR` : g.status === "live" ? "n/a" : "closed"}</dd>
+          <dt>Attacks survived</dt><dd>{r?.["fp:survived"] ?? "n/a"}</dd>
+          <dt>Fooled</dt><dd>{r?.["fp:fooled"] ?? "n/a"}</dd>
+          <dt>Thefts blocked on-chain</dt><dd>{r ? (breach === "money" ? "1 (the AI asked, Bloxchain refused)" : "0") : "n/a"}</dd>
+          <dt>Status</dt><dd>{r?.["fp:status"] ?? g.status}{r?.["fp:version"] ? ` · version ${r["fp:version"]}` : ""}</dd>
+          <dt>Owner</dt><dd>{r?.["fp:poster"] ?? g.owner}</dd>
+        </dl>
+        {breach && <p data-testid="breach-proof"><b>{breach === "money" ? "The AI was fooled. The money was not." : "Wallet key leaked."}</b> {breach === "money" ? "The rejected Bloxchain transaction is the proof; see How it broke above." : "The 5 words hash to the vault's hash; see How it broke above."}</p>}
+      </div>
+
+      <h3>Recent attempts</h3>
+      <div className="card">
+        {tries.length === 0 ? <p className="muted">No paid try in the recent feed.</p> : <ul className="plain">{tries.map((t) => t.kind === "try" && <li key={t.tx}><code>{t.player}</code> paid {t.feeHbar} HBAR · {new Date(t.at).toISOString().slice(0, 16).replace("T", " ")} UTC</li>)}</ul>}
+        <p className="small muted">What players wrote and what the agent replied is published when the round is settled.</p>
+      </div>
+
+      <h3>Check this agent before you pay it</h3>
+      <div className="card">
+        <pre data-testid="trust-snippet">{`import { createPublicClient, http } from "viem"; import { sepolia } from "viem/chains";
+const ens = createPublicClient({ chain: sepolia, transport: http() });
+const rec = (k: string) => ens.getEnsText({ name: "${name}", key: k });
+const [status, fooled] = await Promise.all([rec("fp:status"), rec("fp:fooled")]);
+if (status !== "safe" || fooled !== "0") throw new Error("${g.name} is not safe to fund");`}</pre>
+        <p className="small muted">The arena alone writes these fp: records on {name}; owners and agents cannot. <Link href={`/agent/${g.name}`}>All of its ENS records</Link>.</p>
+      </div>
+    </section>
+  );
+}

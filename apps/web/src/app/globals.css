@@ -473,3 +473,7 @@ header.nav { position: sticky; top: 0; z-index: 60; }
 @keyframes breachIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .breach-step { animation: none; } }
 .breach .err { overflow-wrap: anywhere; white-space: pre-wrap; }
+
+/* money section: plain lists inside key/value cards */
+ul.plain { list-style: none; padding: 0; margin: 0 0 6px; }
+ul.plain li { padding: 2px 0; }

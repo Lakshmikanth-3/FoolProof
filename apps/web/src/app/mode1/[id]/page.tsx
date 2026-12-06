@@ -4,6 +4,7 @@ import { Countdown } from "@/components/Countdown";
 import { getJson, type Guard, type Price, type Rules } from "@/lib/api";
 import { GuardStage } from "@/components/GuardStage";
 import { BreachTimeline } from "@/components/BreachTimeline";
+import { MoneySection } from "@/components/MoneySection";
 import { basescanAddress, basescanTx, eth, hashscanTopic, weiToHbar } from "@/lib/format";
 
 export const revalidate = 15;
@@ -19,6 +20,8 @@ export default async function GuardPage({ params }: { params: Promise<{ id: stri
         <p className="muted">Wallet agent <code>{g.id}</code> · <Link href={`/agent/${g.name}`}>ENS profile</Link> · <Link href={`/verify?id=${g.id}`}>Verify this agent</Link></p>
         <GuardStage g={{ name: g.name, agent: g.agent, live: g.status === "live", feeTinybar: price?.feeTinybar ?? null, vault: g.vault ? { address: g.vault.address, bountyId: g.vault.bountyId } : null }} />
         {g.status === "broken" && g.vault && <BreachTimeline guard={{ id: g.id, agent: g.agent, vault: { address: g.vault.address, bountyId: g.vault.bountyId, bountyTx: g.vault.bountyTx } }} topics={{ commits: rules.topics.commits, results: rules.topics.results }} />}
+        <MoneySection g={g} price={price} />
+        <h2>Round and commitments</h2>
         <div className="card">
           <dl className="kv">
             <dt>Round</dt><dd>{g.status === "live" ? <Countdown until={g.roundEnds} /> : `ended ${g.roundEnds}`}</dd>
