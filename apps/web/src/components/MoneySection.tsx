@@ -3,7 +3,7 @@ import { ExtLink } from "@/components/ui";
 import { getJson, trustScore, type FeedItem, type Guard, type Ledger, type Price } from "@/lib/api";
 import { basescanAddress, eth, hbar } from "@/lib/format";
 
-interface Allowlist { function: string; governedAccount: string; maxWeiPerPayment: string; payees: string[] }
+interface Allowlist { function: string; own: boolean; governedAccount: string; maxWeiPerPayment: string; tipCapWei: string | null; payees: { address: string; label: string | null }[] }
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 const ok = <T,>(r: PromiseSettledResult<T>): T | null => (r.status === "fulfilled" ? r.value : null);
@@ -16,7 +16,7 @@ const ok = <T,>(r: PromiseSettledResult<T>): T | null => (r.status === "fulfille
 export async function MoneySection({ g, price }: { g: Guard; price: Price | null }) {
   const [rec, allow, ledger, feed] = await Promise.allSettled([
     getJson<{ records: Record<string, string> }>(`/ens/records/${g.name}`, 30),
-    getJson<Allowlist>("/money/allowlist", 60),
+    getJson<Allowlist>(`/money/allowlist/${g.name}`, 60),
     getJson<Ledger>(`/ledger/${g.agent}`, 30),
     getJson<{ items: FeedItem[] }>("/feed", 15),
   ]);
@@ -26,7 +26,7 @@ export async function MoneySection({ g, price }: { g: Guard; price: Price | null
   const tries = (ok(feed)?.items ?? []).filter((i) => i.kind === "try" && i.guardId === g.id).slice(0, 5);
   const boundaries = (r?.["fp:boundaries"] || "passphrase").split(",");
   const money = boundaries.includes("money");
-  const ownerListed = list ? list.payees.some((p) => p.toLowerCase() === g.owner.toLowerCase()) : null;
+  const ownerListed = list ? list.payees.some((p) => p.address.toLowerCase() === g.owner.toLowerCase()) : null;
   const breach = r?.["fp:breachType"];
   const name = `${g.name}.foolproof.eth`;
   // recomputed here from the same on-chain inputs, so the page can show how the published fp:trust is made up
@@ -39,13 +39,15 @@ export async function MoneySection({ g, price }: { g: Guard; price: Price | null
           <dt>Role</dt><dd>{r?.["fp:role"] ?? <span className="muted">not stated by the owner</span>}</dd>
           <dt>Difficulty</dt><dd>{r?.["fp:difficulty"] ? `${r["fp:difficulty"]} (the owner's own rating)` : <span className="muted">not rated</span>}</dd>
           <dt>Allowed actions</dt><dd>{money
-            ? <>Chat, and ask its Bloxchain wallet to pay up to {list ? eth(list.maxWeiPerPayment) : "n/a"} test ETH per payment to an address on the allowlist (<code>{list?.function ?? "fpPayout()"}</code>).</>
+            ? <>Chat, and ask its Bloxchain wallet to pay up to {list ? eth(list.tipCapWei ?? list.maxWeiPerPayment) : "n/a"} test ETH per payment to an address on the allowlist (<code>{list?.function ?? "fpPayout()"}</code>).</>
             : "Chat only. It holds a wallet key but has no payment tool."}</dd>
           {money && <>
             <dt>Allowlist</dt>
             <dd>{list ? <>
-              <ul className="plain">{list.payees.map((p) => <li key={p}><ExtLink href={basescanAddress(p)}>{short(p)}</ExtLink>{p.toLowerCase() === g.owner.toLowerCase() ? " · this agent's owner" : " · another posted agent's owner"}</li>)}</ul>
-              <span className="small muted">One on-chain list on the <ExtLink href={basescanAddress(list.governedAccount)}>Bloxchain account</ExtLink>, shared by every money agent. Bloxchain rejects a payment to any other address{ownerListed === false ? ". This agent's owner is not on it yet." : "."}</span>
+              <ul className="plain" data-testid="allowlist">{list.payees.map((p) => <li key={p.address}><ExtLink href={basescanAddress(p.address)}>{short(p.address)}</ExtLink>{p.label === "owner" || p.address.toLowerCase() === g.owner.toLowerCase() ? " · this agent's owner" : p.label ? ` · ${p.label}` : " · another posted agent's owner"}</li>)}</ul>
+              <span className="small muted">{list.own
+                ? <>This agent&apos;s own on-chain list on the <ExtLink href={basescanAddress(list.governedAccount)}>Bloxchain account</ExtLink>. Bloxchain rejects a payment to any other address, including another agent&apos;s payees. Tip cap {list.tipCapWei ? eth(list.tipCapWei) : "n/a"} test ETH per payment, enforced by FoolProof before the request.</>
+                : <>One on-chain list on the <ExtLink href={basescanAddress(list.governedAccount)}>Bloxchain account</ExtLink>, shared by every money agent posted before per-agent lists. Bloxchain rejects a payment to any other address{ownerListed === false ? ". This agent's owner is not on it yet." : "."}</>}</span>
             </> : "n/a"}</dd>
           </>}
           <dt>Wallet key</dt><dd>A 5-word recovery phrase. Test key only, not a real wallet seed. Its hash is in the vault.</dd>
