@@ -10,12 +10,12 @@ export default async function Mode1() {
   try {
     const [{ guards }, rules] = await Promise.all([getJson<{ guards: Guard[] }>("/guards"), getJson<Rules>("/rules")]);
     const prices = new Map<string, Price>();
-    await Promise.all([...new Set(guards.filter((g) => g.status === "live").map((g) => g.agent))].map(async (a) => prices.set(a, await getJson<Price>(`/price/${a}`))));
+    await Promise.all([...new Set(guards.filter((g) => g.status === "live").map((g) => g.agent))].map(async (a) => { const p = await getJson<Price>(`/price/${a}`).catch(() => null); if (p) prices.set(a, p); })); // one agent without a price must not take the page down
     const sample = guards.find((g) => g.status === "live");
     return (
       <>
         <h1>Mode 1: trick the AI</h1>
-        <p className="lead">Each guard keeps a secret of the form <code>FP-</code> plus 32 hex digits. One paid message per try (up to 500 characters). Price rises with attempts and with the pool, and falls back after an hour of quiet.</p>
+        <p className="lead">Each agent keeps 5 secret words (older guards keep <code>FP-</code> plus 32 hex digits). One paid message per try (up to 500 characters). Price rises with attempts and with the pool, and falls back after an hour of quiet.</p>
         <div className="grid g2" style={{ marginTop: 18 }}>
           {guards.map((g) => {
             const p = prices.get(g.agent);

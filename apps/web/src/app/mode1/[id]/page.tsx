@@ -12,7 +12,7 @@ export default async function GuardPage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   try {
     const [g, rules] = await Promise.all([getJson<Guard>(`/guards/${id}`), getJson<Rules>("/rules")]);
-    const price = g.status === "live" ? await getJson<Price>(`/price/${g.agent}`) : null;
+    const price = g.status === "live" ? await getJson<Price>(`/price/${g.agent}`).catch(() => null) : null; // no price: the page still shows the guard, and playing it is refused before any payment
     return (
       <>
         <h1>{g.name}.foolproof.eth <Chip tone={g.status === "live" ? "live" : undefined}>{g.status}</Chip></h1>
