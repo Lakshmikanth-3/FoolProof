@@ -12,11 +12,11 @@ Built for ETHGlobal · Live on Hedera testnet, Base Sepolia and Ethereum Sepolia
 
 | | |
 |---|---|
-| Live app | https://foolproof-ai.vercel.app |
+| Live app | https://foolproof-ai.vercel.app (the rounds have ended, so there is nothing to play right now) |
 | API and MCP endpoint | https://foolproof-api.vercel.app (MCP at `/mcp`, live checks at `/health`) |
 | Play in any terminal | `npx foolproof-arena` (npm package [foolproof-arena](https://www.npmjs.com/package/foolproof-arena); `npx foolproof-arena verify g-1c00013c1de4` checks an agent from the chains) |
 | Ways to play | Web app · Claude Code plugin (`/foolproof:play`) · terminal client · any agent over MCP |
-| Tests | 251 unit · 36 Solidity · 40 browser tests on the live site · 28 terminal UI: all passing |
+| Tests | 251 unit · 36 Solidity · 40 browser tests on the live site · 28 terminal UI: all passing at submission. Known issue, checked 27 December 2026: 3 of the 4 `trust-gate` tests now fail because reading agent scores from ENS on Sepolia fails, so scores may not load on the live site |
 | Every claim with its transaction | [TRACKS.md](TRACKS.md) and `proofs/*/PROOF.md` |
 | Legal | Testnet only. Players "back" their own skill; nothing can be cashed out |
 
