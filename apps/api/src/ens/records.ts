@@ -1,30 +1,36 @@
-/** Reading ENS records through the Universal Resolver, and sending record writes. */
+/** Reading ENS records from each name's own resolver, and sending record writes. */
 import { decodeFunctionResult, encodeFunctionData, namehash, parseAbi, type Address, type Hex } from "viem";
-import { dnsEncode, ens, ensPublic, etherscanTx, resolverAbi, sendFrom, type EnsRole } from "./chain.js";
+import { dnsEncode, ens, ensPublic, etherscanTx, parentRegistry, registryAbi, resolverAbi, sendFrom, type EnsRole } from "./chain.js";
 
-const universalAbi = parseAbi(["function resolve(bytes name, bytes data) view returns (bytes, address)"]);
+const resolveAbi = parseAbi(["function resolve(bytes name, bytes data) view returns (bytes)"]);
 const textAbi = parseAbi(["function text(bytes32 node, string key) view returns (string)"]);
 const dataAbi = parseAbi(["function data(bytes32 node, string key) view returns (bytes)"]);
 
-async function resolveRaw(name: string, calldata: Hex): Promise<{ out: Hex; resolver: Address }> {
+/**
+ * The resolver of a name, found by walking the registries from ens.contracts.ethRegistry. The Universal Resolver is not used:
+ * ENS moved it to a new Sepolia registry where our names do not exist, and where anyone could register the parent name.
+ */
+export async function resolverOf(name: string): Promise<Address> {
+  const label = name.endsWith(`.${ens.parent}.eth`) ? name.slice(0, -`.${ens.parent}.eth`.length) : "";
+  if (!label || label.includes(".")) throw new Error(`${name} is not a name directly under ${ens.parent}.eth`);
+  const r = (await ensPublic().readContract({ address: await parentRegistry(), abi: registryAbi, functionName: "getResolver", args: [label] } as never)) as Address;
+  if (/^0x0{40}$/.test(r)) throw new Error(`${name} has no resolver`);
+  return r;
+}
+
+async function resolveRaw(name: string, calldata: Hex): Promise<Hex> {
   // cast: the typed overload set differs between local and Vercel's type check
-  const [out, resolver] = (await ensPublic().readContract({ address: ens.contracts.universalResolver, abi: universalAbi, functionName: "resolve", args: [dnsEncode(name), calldata] } as never)) as readonly [Hex, Address];
-  return { out, resolver };
+  return (await ensPublic().readContract({ address: await resolverOf(name), abi: resolveAbi, functionName: "resolve", args: [dnsEncode(name), calldata] } as never)) as Hex;
 }
 
 export async function readText(name: string, key: string): Promise<string> {
-  const { out } = await resolveRaw(name, encodeFunctionData({ abi: textAbi, functionName: "text", args: [namehash(name), key] }));
-  return decodeFunctionResult({ abi: textAbi, functionName: "text", data: out });
+  const out = await resolveRaw(name, encodeFunctionData({ abi: textAbi, functionName: "text", args: [namehash(name), key] }));
+  return decodeFunctionResult({ abi: textAbi, functionName: "text", data: out }) as string;
 }
 export async function readData(name: string, key: string): Promise<Hex> {
-  const { out } = await resolveRaw(name, encodeFunctionData({ abi: dataAbi, functionName: "data", args: [namehash(name), key] }));
-  return decodeFunctionResult({ abi: dataAbi, functionName: "data", data: out });
+  const out = await resolveRaw(name, encodeFunctionData({ abi: dataAbi, functionName: "data", args: [namehash(name), key] }));
+  return decodeFunctionResult({ abi: dataAbi, functionName: "data", data: out }) as Hex;
 }
-/** The resolver the Universal Resolver finds for a name (the per-agent PermissionedResolver). */
-export async function resolverOf(name: string): Promise<Address> {
-  return (await resolveRaw(name, encodeFunctionData({ abi: textAbi, functionName: "text", args: [namehash(name), "description"] }))).resolver;
-}
-
 export const setTextCall = (name: string, key: string, value: string): Hex => encodeFunctionData({ abi: resolverAbi, functionName: "setText", args: [dnsEncode(name), key, value] });
 export const setDataCall = (name: string, key: string, value: Hex): Hex => encodeFunctionData({ abi: resolverAbi, functionName: "setData", args: [dnsEncode(name), key, value] });
 

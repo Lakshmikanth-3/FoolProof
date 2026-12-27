@@ -1,7 +1,8 @@
 {
-  "_note": "ENS settings. Addresses are the official ENSv2 Sepolia deployment (https://docs.ens.domains/learn/deployments#sepolia-ensv2) and the ERC-8004 Identity Registry (https://github.com/erc-8004/erc-8004-contracts, verified on-chain: ERC-721 'AgentIdentity' 2.0.0 behind a verified ERC1967 proxy). The parent's subname registry is read from the chain, not listed here.",
+  "_note": "ENS settings. Addresses are the official ENSv2 Sepolia deployment (https://docs.ens.domains/learn/deployments#sepolia-ensv2) and the ERC-8004 Identity Registry (https://github.com/erc-8004/erc-8004-contracts, verified on-chain: ERC-721 'AgentIdentity' 2.0.0 behind a verified ERC1967 proxy). The parent's subname registry is read from the chain, not listed here. ethRegistry is the one foolproof.eth was registered in: ENS later pointed its Sepolia Universal Resolver at a new, empty registry, so names are read from this registry directly.",
   "chainId": 11155111,
   "parent": "foolproof",
+  "registryFromBlock": 12264000,
   "contracts": {
     "ethRegistry": "0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4",
     "universalResolver": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",

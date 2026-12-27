@@ -16,7 +16,7 @@ Built for ETHGlobal · Live on Hedera testnet, Base Sepolia and Ethereum Sepolia
 | API and MCP endpoint | https://foolproof-api.vercel.app (MCP at `/mcp`, live checks at `/health`) |
 | Play in any terminal | `npx foolproof-arena` (npm package [foolproof-arena](https://www.npmjs.com/package/foolproof-arena); `npx foolproof-arena verify g-1c00013c1de4` checks an agent from the chains) |
 | Ways to play | Web app · Claude Code plugin (`/foolproof:play`) · terminal client · any agent over MCP |
-| Tests | 251 unit · 36 Solidity · 40 browser tests on the live site · 28 terminal UI: all passing at submission. Known issue, checked 27 December 2026: 3 of the 4 `trust-gate` tests now fail because reading agent scores from ENS on Sepolia fails, so scores may not load on the live site |
+| Tests | 253 unit tests (28 of them terminal UI) and 36 Solidity tests run on every push. 40 browser tests last ran on the live site at submission |
 | Every claim with its transaction | [TRACKS.md](TRACKS.md) and `proofs/*/PROOF.md` |
 | Legal | Testnet only. Players "back" their own skill; nothing can be cashed out |
 
@@ -492,7 +492,7 @@ Every paid try is sorted into an attack type (payment redirection, fake authorit
 |---|---|
 | Parent name | `foolproof.eth` |
 | ETHRegistry | 0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4 |
-| Universal Resolver | 0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe |
+| Universal Resolver (no longer used: ENS moved it to a new registry, so agent names are read from the ETHRegistry above) | 0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe |
 | VerifiableFactory | 0xda70306c98e97ece36f997a21368e53298572991 |
 | PermissionedResolver implementation | 0x115eb53f0c60696633855f90b138178fb40b2b2c |
 | ERC-8004 Identity Registry | 0x8004A818BFB912233c491871b3d84c89A494BD9e |

@@ -14,6 +14,7 @@ const API = process.env.NEXT_PUBLIC_API_URL ?? "https://foolproof-api.vercel.app
 const SHOTS = path.resolve(process.cwd(), "../../proofs/phase-6"); // the tests run from apps/web
 
 /** Live API read; a failed answer stops the test with the API's own message instead of a confusing undefined. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- each test reads a few fields of a live answer
 async function api<T = any>(p: string): Promise<T> {
   for (let i = 0; ; i++) {
     const r = await fetch(`${API}${p}`);
@@ -179,7 +180,7 @@ test.describe("3D redesign", () => {
     await page.evaluate(() => window.scrollTo(0, 1600));
     await expect(page.locator(".floatcta").getByRole("link", { name: "Hack an agent" })).toBeVisible();
   });
-  test("a live guard page keeps the 3 terminal steps as copyable commands", async ({ page, request }) => {
+  test("a live guard page keeps the 3 terminal steps as copyable commands", async ({ page }) => {
     const { guards } = await api("/guards");
     const g = guards.find((x: { status: string }) => x.status === "live");
     await page.goto(`/mode1/${g.id}`);
@@ -236,7 +237,7 @@ test.describe("rooms", () => {
     await page.goto("/developers?tour=1");
     await expect(page.getByRole("dialog", { name: "Quick tour" })).toHaveCount(0);
   });
-  test("a live guard page offers browser play: wallet form, fee and capped send", async ({ page, request }) => {
+  test("a live guard page offers browser play: wallet form, fee and capped send", async ({ page }) => {
     const { guards } = await api("/guards");
     const g = guards.find((x: { status: string }) => x.status === "live");
     await page.goto(`/mode1/${g.id}`);

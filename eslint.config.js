@@ -8,6 +8,16 @@ export default tseslint.config(
   {
     // plain Node scripts (the plugin's hooks and the bundler) run outside TypeScript
     files: ["plugin/scripts/**/*.mjs", "apps/cli/scripts/**/*.mjs"],
-    languageOptions: { globals: { process: "readonly", console: "readonly", fetch: "readonly", AbortSignal: "readonly", URL: "readonly" } },
+    languageOptions: { globals: { process: "readonly", console: "readonly", fetch: "readonly", AbortSignal: "readonly", URL: "readonly", Buffer: "readonly" } },
+  },
+  {
+    // the screenshot script runs in Node, with callbacks that run in the browser page
+    files: ["apps/web/scripts/shots.mjs"],
+    languageOptions: { globals: { process: "readonly", console: "readonly", localStorage: "readonly", document: "readonly", window: "readonly" } },
+  },
+  {
+    files: ["scripts/**/*.cjs"],
+    languageOptions: { globals: { require: "readonly", console: "readonly" } },
+    rules: { "@typescript-eslint/no-require-imports": "off" },
   },
 );

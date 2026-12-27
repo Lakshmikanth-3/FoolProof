@@ -1,72 +1,46 @@
 /**
  * Discovery (PRD 12.5): the agent list is built ONLY by reading the foolproof.eth subtree from chain data.
  *  1. the parent's subname registry is read from the ETHRegistry (not configured);
- *  2. Blockscout lists that registry's events (no block-range limit, which free node plans lack);
- *  3. each listed event is re-checked in the node's own transaction receipt (Blockscout is an index, not the authority);
- *  4. unregistered labels are dropped; each live name's records are read through the Universal Resolver.
+ *  2. the transactions with that registry's events come from a saved list plus a public node for newer blocks;
+ *  3. the events themselves are read from our own node's transaction receipts (the list is an index, not the authority);
+ *  4. unregistered labels are dropped; each live name's records are read from the name's own resolver.
  */
-import { decodeEventLog, keccak256, toBytes, type Address, type Hex } from "viem";
+import { createPublicClient, decodeEventLog, http, keccak256, toBytes, type Address, type Hex } from "viem";
+import { sepolia } from "viem/chains";
+import savedTxs from "../../../../config/ens-registry-txs.json" with { type: "json" };
 import { ARENA_KEYS_LIST } from "./keys.js";
-import { BLOCKSCOUT, ens, ensName, ensPublic, etherscanTx, registryAbi } from "./chain.js";
+import { ensName, ensPublic, LOGS_RPC, parentRegistry, registryAbi } from "./chain.js";
 import { readText } from "./records.js";
+
+export { parentRegistry };
 
 export interface LiveName { label: string; name: string; tokenId: bigint; registeredTx: Hex }
 
-export async function parentRegistry(): Promise<Address> {
-  const r = (await ensPublic().readContract({ address: ens.contracts.ethRegistry, abi: registryAbi, functionName: "getSubregistry", args: [ens.parent] } as never)) as Address;
-  if (/^0x0{40}$/.test(r)) throw new Error(`${ens.parent}.eth has no subname registry attached`);
-  return r;
-}
+const LOG_RANGE = 49_000; // the public node refuses ranges above 50,000 blocks
 
-type BsLog = { transaction_hash: Hex; topics: (Hex | null)[]; data: Hex; index: number };
-
-/** fetch with at most two retries on a dropped connection or a 5xx. Each retry is logged; a third failure throws. */
-async function fetchRetry(url: string): Promise<Response> {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      const res = await fetch(url);
-      if (res.status < 500 || attempt >= 3) return res;
-      console.warn(`[ens] ${url} answered ${res.status}; retry ${attempt} of 2`);
-    } catch (e) {
-      if (attempt >= 3) throw e;
-      console.warn(`[ens] ${url} failed (${(e as Error).message}); retry ${attempt} of 2`);
-    }
-    await new Promise((r) => setTimeout(r, 2000));
-  }
-}
-
-async function registryLogs(registry: Address): Promise<BsLog[]> {
-  const out: BsLog[] = [];
-  let params = "";
-  for (let page = 0; page < 20; page++) {
-    const res = await fetchRetry(`${BLOCKSCOUT}/addresses/${registry}/logs${params}`);
-    if (!res.ok) throw new Error(`Blockscout HTTP ${res.status} for ${registry}`);
-    const body = (await res.json()) as { items?: BsLog[]; next_page_params?: Record<string, string | number> | null };
-    out.push(...(body.items ?? []));
-    if (!body.next_page_params) return out;
-    params = "?" + new URLSearchParams(Object.entries(body.next_page_params).map(([k, v]) => [k, String(v)])).toString();
-  }
-  throw new Error("Blockscout returned more than 20 pages of registry logs; raise the page cap");
+/** Every transaction with an event in the registry, oldest first: the saved list, then newer blocks from the public node. */
+async function registryTxs(registry: Address): Promise<Hex[]> {
+  const client = createPublicClient({ chain: sepolia, transport: http(LOGS_RPC, { retryCount: 3, retryDelay: 500 }) });
+  const head = Number(await client.getBlockNumber());
+  const ranges: [number, number][] = [];
+  for (let from = savedTxs.toBlock + 1; from <= head; from += LOG_RANGE) ranges.push([from, Math.min(from + LOG_RANGE - 1, head)]);
+  const newer = await Promise.all(ranges.map(([from, to]) => client.getLogs({ address: registry, fromBlock: BigInt(from), toBlock: BigInt(to) })));
+  return [...new Set([...savedTxs.txs, ...(newer.flat() as { transactionHash: Hex }[]).map((l) => l.transactionHash)])] as Hex[];
 }
 
 export async function listNames(): Promise<LiveName[]> {
   const registry = await parentRegistry();
-  const items = (await registryLogs(registry)).reverse(); // oldest first
+  const hashes = await registryTxs(registry);
   const pub = ensPublic();
   const live = new Map<string, LiveName>(); // by labelHash
   // receipts are fetched together (one batched RPC request per 50) and then walked in order
-  const receipts = await Promise.all([...new Set(items.map((it) => it.transaction_hash))].map(async (h) => [h, await pub.getTransactionReceipt({ hash: h })] as const));
-  const receiptOf = new Map(receipts);
-  for (const it of items) {
-    const receipt = receiptOf.get(it.transaction_hash)!;
-    // cast: the log type differs between local and Vercel's type check
-    const nodeLogs = receipt.logs as unknown as { address: string; data: Hex; topics: [Hex, ...Hex[]] }[];
-    const onNode = nodeLogs.find((l) => l.address.toLowerCase() === registry.toLowerCase() && l.data === it.data && l.topics[0] === it.topics[0]);
-    if (!onNode) throw new Error(`Blockscout log not found in the node's receipt: ${etherscanTx(it.transaction_hash)}`);
+  const receipts = await Promise.all(hashes.map((hash) => pub.getTransactionReceipt({ hash })));
+  for (const receipt of receipts) for (const log of receipt.logs as unknown as { address: string; data: Hex; topics: [Hex, ...Hex[]] }[]) { // cast: the log type differs between local and Vercel's type check
+    if (log.address.toLowerCase() !== registry.toLowerCase()) continue;
     let ev;
-    try { ev = decodeEventLog({ abi: registryAbi, data: onNode.data, topics: onNode.topics }); } catch { continue; } // other registry events
+    try { ev = decodeEventLog({ abi: registryAbi, data: log.data, topics: log.topics }); } catch { continue; } // other registry events
     if (ev.eventName === "LabelRegistered") {
-      live.set(ev.args.labelHash, { label: ev.args.label, name: ensName(ev.args.label), tokenId: ev.args.tokenId, registeredTx: it.transaction_hash });
+      live.set(ev.args.labelHash, { label: ev.args.label, name: ensName(ev.args.label), tokenId: ev.args.tokenId, registeredTx: receipt.transactionHash });
     } else if (ev.eventName === "LabelUnregistered") {
       for (const [h, v] of live) if (v.tokenId >> 32n === ev.args.tokenId >> 32n) live.delete(h); // token ids change versions in the low 32 bits
     }
@@ -101,7 +75,7 @@ export async function agentRecords(label: string): Promise<Record<string, string
 export const labelHashOf = (label: string): Hex => keccak256(toBytes(label));
 
 /**
- * Polls the discovered set until `done(names)` holds. Blockscout indexes a new event some seconds after the block, and the
+ * Polls the discovered set until `done(names)` holds. The public node may list a new event some seconds after the block, and the
  * node receipt check cannot see an event the index has not listed yet, so callers that just wrote a name wait for it here.
  */
 export async function waitForNames(done: (names: LiveName[]) => boolean, what: string, timeoutMs = 180_000): Promise<LiveName[]> {

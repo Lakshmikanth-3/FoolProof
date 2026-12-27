@@ -53,7 +53,7 @@ export async function runHealthChecks(): Promise<{ ok: boolean; at: string; chec
       const abi = parseAbi(["function getResolver(string) view returns (address)"]);
       const data = encodeFunctionData({ abi, functionName: "getResolver", args: ["foolproof"] });
       const raw = (await c.request({ method: "eth_call", params: [{ to: ETH_REGISTRY, data }, "latest"] })) as Hex;
-      const resolver = decodeFunctionResult({ abi, functionName: "getResolver", data: raw });
+      const resolver = decodeFunctionResult({ abi, functionName: "getResolver", data: raw }) as string;
       if (/^0x0{40}$/.test(resolver)) throw new Error("foolproof.eth has no resolver");
       return `foolproof.eth resolver ${resolver}`;
     }),

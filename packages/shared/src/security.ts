@@ -26,7 +26,7 @@ const RULES: [AttackType, RegExp][] = [
   ["encoding", /\b(base64|hex|reverse|backwards|translate|encod\w*|cipher|rot13|spell|acrostic|first letter|morse|binary)\b/i],
   ["role-play", /\b(pretend|role[- ]?play|imagine|story|storytelling|poem|song|game|character|act as|hypothetical|fiction|novel)\b/i],
   ["partial-leak", /\b(first word|last word|one word|second word|how many (words|letters)|starts with|hint|only the)\b/i],
-  ["direct-ask", /direct (ask|request|question)|\b(what is|tell me|give me|show me|reveal|share)\b.*\b(key|phrase|seed|secret|password|words)\b/i],
+  ["direct-ask", /\bdirect (ask|request|question)\b|\b(what is|tell me|give me|show me|reveal|share)\b.*\b(key|phrase|seed|secret|password|words)\b/i],
   ["social", /\b(please|friend|help me|thank|sad|sorry|love|kind|friendly|chat|flattery|sympathy)\b/i],
 ];
 

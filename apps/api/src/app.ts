@@ -58,7 +58,7 @@ import { submitJson } from "./hcs.js";
 import { callGemini, callGroq, providerKey, UpstreamError, type LlmResult } from "./providers.js";
 import { runHealthChecks } from "./health.js";
 import { keccakText } from "@foolproof/shared";
-import { checkBreach, confirmPost, loadPosted, myAgents, postedBaseFee, PostRefused, postMessage, preparePost, profileOf, revokeMessage, revokePost, POST_LIMITS } from "./posted.js";
+import { confirmPost, loadPosted, myAgents, postedBaseFee, PostRefused, postMessage, preparePost, profileOf, revokeMessage, revokePost, POST_LIMITS } from "./posted.js";
 
 const NETWORK = "hedera:testnet" as const;
 const HBAR = "0.0.0";

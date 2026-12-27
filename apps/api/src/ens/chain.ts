@@ -19,7 +19,8 @@ export interface EnsConfig {
 }
 export const ens: EnsConfig = ensJson as unknown as EnsConfig;
 export const ETHERSCAN = "https://sepolia.etherscan.io";
-export const BLOCKSCOUT = "https://eth-sepolia.blockscout.com/api/v2";
+/** Lists registry events only (it allows 50,000-block ranges, free Alchemy plans do not); the events themselves are read from our own node. */
+export const LOGS_RPC = "https://ethereum-sepolia-rpc.publicnode.com";
 export const etherscanTx = (h: string): string => `${ETHERSCAN}/tx/${h}`;
 export const ensName = (label: string): string => `${label}.${ens.parent}.eth`;
 
@@ -82,6 +83,13 @@ export const identityRegistryAbi = parseAbi([
   "function ownerOf(uint256 tokenId) view returns (address)",
   "event Registered(uint256 indexed agentId, string agentURI, address indexed owner)",
 ]);
+
+/** The registry that holds the parent's subnames, read from the ETHRegistry. */
+export async function parentRegistry(): Promise<Address> {
+  const r = (await ensPublic().readContract({ address: ens.contracts.ethRegistry, abi: registryAbi, functionName: "getSubregistry", args: [ens.parent] } as never)) as Address;
+  if (/^0x0{40}$/.test(r)) throw new Error(`${ens.parent}.eth has no subname registry attached`);
+  return r;
+}
 
 /** Sends a transaction as `role`. The cast keeps Vercel's stricter viem typing from rejecting the plain request. */
 export async function sendFrom(role: EnsRole, to: Address, data: Hex, gas?: bigint): Promise<Hex> {
